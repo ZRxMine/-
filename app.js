@@ -1,102 +1,80 @@
 
-const SUPABASE_URL = "https://kzjslikrpddgdfrsmpbz.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_l4jXV8OsTFfpXANDGVckAA_cvaWi5IF";
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 
 const sb = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-function message(id, text) {
-  $(id).textContent = text;
-}
-
-// ثبت نام
-$("signup").addEventListener("click", async () => {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  const { error } = await sb.auth.signUp({
-    email,
-    password
-  });
-
-  message("authMessage", error
-    ? error.message
-    : "ثبت‌نام انجام شد. اگر تأیید ایمیل فعال است، ایمیلت را بررسی کن."
-  );
-});
-
-// ورود
-$("login").addEventListener("click", async () => {
-  const { error } = await sb.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
-
-  message("authMessage", error
-    ? error.message
-    : "با موفقیت وارد شدی.");
-
-  if (!error) await refresh();
-});
-
-// خروج
-$("logout").addEventListener("click", async () => {
-  const { error } = await sb.auth.signOut();
-
-  message("authMessage", error
-    ? error.message
-    : "از حساب خارج شدی.");
-
-  await refresh();
-});
-
-// ارسال خبر
+// ارسال خبر بدون ثبت نام
 $("newsForm").addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const { data: { user }, error: userError } =
-    await sb.auth.getUser();
-
-  if (userError || !user) {
-    message("submitMessage", "ابتدا وارد حساب کاربری شو.");
-    return;
-  }
+  const button = $("sendButton");
+  const message = $("submitMessage");
 
   const title = $("title").value.trim();
   const content = $("content").value.trim();
   const image = $("image").value.trim();
 
   if (!title || !content) {
-    message("submitMessage", "عنوان و متن خبر الزامی است.");
+    message.textContent = "عنوان و متن خبر الزامی است.";
     return;
   }
 
-  const { error } = await sb.from("news").insert({
-    title,
-    content,
-    image_url: image || null,
-    author_id: user.id,
-    status: "pending"
-  });
-
-  if (error) {
-    message("submitMessage", "خطا: " + error.message);
+  if (title.length > 150 || content.length > 20000) {
+    message.textContent = "متن یا عنوان بیش از حد طولانی است.";
     return;
   }
 
-  $("newsForm").reset();
+  // فقط لینک HTTPS برای عکس پذیرفته می‌شود
+  if (image) {
+    try {
+      const url = new URL(image);
 
-  message("submitMessage",
-    "خبر ارسال شد و منتظر تأیید مدیر است.");
+      if (url.protocol !== "https:") {
+        throw new Error("Invalid image URL");
+      }
+    } catch {
+      message.textContent = "لینک عکس معتبر نیست.";
+      return;
+    }
+  }
 
-  await loadMyNews();
+  button.disabled = true;
+  message.textContent = "در حال ارسال خبر...";
+
+  try {
+    const { error } = await sb
+      .from("news")
+      .insert({
+        title: title,
+        content: content,
+        image_url: image || null,
+        author_id: null,
+        status: "pending"
+      });
+
+    if (error) throw error;
+
+    $("newsForm").reset();
+
+    message.textContent =
+      "خبر با موفقیت ارسال شد و منتظر تأیید مدیر است.";
+
+  } catch (error) {
+    console.error(error);
+    message.textContent =
+      "ارسال خبر انجام نشد. تنظیمات دیتابیس را بررسی کنید.";
+  } finally {
+    button.disabled = false;
+  }
 });
 
-// نمایش اخبار تأییدشده
+// نمایش اخبار منتشرشده
 async function loadNews() {
   const container = $("newsList");
 
@@ -110,17 +88,18 @@ async function loadNews() {
 
   if (error) {
     container.textContent = "خطا در دریافت اخبار.";
+    console.error(error);
     return;
   }
 
   container.replaceChildren();
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     container.textContent = "هنوز خبری منتشر نشده است.";
     return;
   }
 
-  data.forEach((news) => {
+  data.forEach(news => {
     const card = document.createElement("article");
     card.className = "news-card";
 
@@ -135,89 +114,24 @@ async function loadNews() {
     date.textContent = new Date(news.created_at)
       .toLocaleDateString("fa-IR");
 
-    card.append(title);
+    card.appendChild(title);
 
     if (news.image_url) {
-      try {
-        const url = new URL(news.image_url);
-
-        if (url.protocol === "https:") {
-          const img = document.createElement("img");
-          img.src = url.href;
-          img.alt = news.title;
-          img.loading = "lazy";
-          card.append(img);
-        }
-      } catch {
-        // آدرس عکس نامعتبر است؛ عکس نمایش داده نمی‌شود.
-      }
+      const img = document.createElement("img");
+      img.src = news.image_url;
+      img.alt = news.title;
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = () => img.remove();
+      card.appendChild(img);
     }
 
-    card.append(content, date);
-    container.append(card);
+    card.appendChild(content);
+    card.appendChild(date);
+
+    container.appendChild(card);
   });
 }
-
-// نمایش خبرهای ارسال شده توسط کاربر
-async function loadMyNews() {
-  const container = $("myNews");
-
-  const { data: { user } } = await sb.auth.getUser();
-
-  if (!user) {
-    container.textContent = "برای مشاهده وارد حساب شو.";
-    return;
-  }
-
-  const { data, error } = await sb
-    .from("news")
-    .select("title,status,created_at")
-    .eq("author_id", user.id)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    container.textContent = "خطا در دریافت خبرهای شما.";
-    return;
-  }
-
-  container.replaceChildren();
-
-  if (!data.length) {
-    container.textContent = "هنوز خبری ارسال نکرده‌ای.";
-    return;
-  }
-
-  data.forEach((news) => {
-    const item = document.createElement("p");
-    item.textContent =
-      news.title + " — " + statusText(news.status);
-    container.append(item);
-  });
-}
-
-function statusText(status) {
-  const labels = {
-    pending: "در انتظار تأیید",
-    published: "منتشر شده",
-    rejected: "رد شده"
-  };
-
-  return labels[status] || status;
-}
-
-// بررسی وضعیت ورود
-async function refresh() {
-  const { data: { user } } = await sb.auth.getUser();
-
-  $("logout").hidden = !user;
-
-  await loadNews();
-  await loadMyNews();
-}
-
-sb.auth.onAuthStateChange(() => {
-  refresh();
-});
 
 // اجرای اولیه
-refresh();
+loadNews();
