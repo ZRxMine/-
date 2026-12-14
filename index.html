@@ -3,8 +3,8 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>خبرستان | رسانه خبری</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>خبرستان | اخبار روز</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -12,59 +12,55 @@
 
 <header>
   <h1>📰 خبرستان</h1>
-  <p>رسانه‌ای برای همه</p>
+  <p>صدای آزاد اخبار</p>
+
   <nav>
     <a href="#home">صفحه اصلی</a>
     <a href="#submit">ارسال خبر</a>
-    <a href="#account">حساب کاربری</a>
   </nav>
 </header>
 
 <main>
-  <section id="account" class="panel">
-    <h2>ورود یا ثبت‌نام</h2>
-    <input id="email" type="email" placeholder="ایمیل">
-    <input id="password" type="password" placeholder="رمز عبور">
-    <button id="signup">ثبت‌نام</button>
-    <button id="login">ورود</button>
-    <button id="logout" hidden>خروج</button>
-    <p id="authMessage"></p>
-  </section>
 
   <section id="submit" class="panel">
-    <h2>ارسال خبر جدید</h2>
+    <h2>✍️ ارسال خبر جدید</h2>
+
     <form id="newsForm">
+
+      <label>عنوان خبر</label>
       <input id="title" type="text"
-        placeholder="عنوان خبر" maxlength="150" required>
+        maxlength="150" required placeholder="عنوان خبر را بنویسید">
 
+      <label>لینک عکس خبر (اختیاری)</label>
       <input id="image" type="url"
-        placeholder="لینک عکس (اختیاری)">
+        placeholder="https://example.com/image.jpg">
 
+      <label>متن خبر</label>
       <textarea id="content"
-        placeholder="متن کامل خبر" required></textarea>
+        required placeholder="متن کامل خبر را بنویسید"></textarea>
 
-      <button type="submit">ارسال برای بررسی</button>
+      <button type="submit" id="sendButton">
+        ارسال خبر
+      </button>
+
     </form>
+
     <p id="submitMessage"></p>
+    <small>خبر شما پس از بررسی مدیر منتشر خواهد شد.</small>
   </section>
 
   <section id="home">
-    <h2>آخرین اخبار</h2>
-    <div id="newsList">
-      در حال دریافت اخبار...
-    </div>
+    <h2>🔥 آخرین اخبار</h2>
+    <div id="newsList">در حال دریافت اخبار...</div>
   </section>
 
-  <section class="panel">
-    <h2>خبرهای من</h2>
-    <div id="myNews">برای مشاهده وارد حساب شو.</div>
-  </section>
 </main>
 
 <footer>
-  <p>خبرستان | اخبار با مشارکت کاربران</p>
+  خبرستان © تمامی حقوق محفوظ است
 </footer>
 
 <script src="app.js"></script>
+
 </body>
 </html>
