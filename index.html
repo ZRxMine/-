@@ -1,38 +1,70 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>سایت خبری من</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>خبرستان | رسانه خبری</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-    <header>
-        <h1>خبرگزاری آنلاین</h1>
-        <p>آخرین اخبار و اتفاقات روز</p>
-    </header>
+<header>
+  <h1>📰 خبرستان</h1>
+  <p>رسانه‌ای برای همه</p>
+  <nav>
+    <a href="#home">صفحه اصلی</a>
+    <a href="#submit">ارسال خبر</a>
+    <a href="#account">حساب کاربری</a>
+  </nav>
+</header>
 
-    <div class="container">
-        <!-- پنل مدیریت برای تو -->
-        <section id="admin-panel" class="admin-section">
-            <h2>📝 پنل مدیریت (انتشار خبر)</h2>
-            <input type="text" id="news-title" placeholder="عنوان خبر را اینجا بنویسید...">
-            <textarea id="news-content" rows="5" placeholder="متن کامل خبر..."></textarea>
-            <button onclick="publishNews()">انتشار خبر در سایت</button>
-        </section>
+<main>
+  <section id="account" class="panel">
+    <h2>ورود یا ثبت‌نام</h2>
+    <input id="email" type="email" placeholder="ایمیل">
+    <input id="password" type="password" placeholder="رمز عبور">
+    <button id="signup">ثبت‌نام</button>
+    <button id="login">ورود</button>
+    <button id="logout" hidden>خروج</button>
+    <p id="authMessage"></p>
+  </section>
 
-        <div class="divider"></div>
+  <section id="submit" class="panel">
+    <h2>ارسال خبر جدید</h2>
+    <form id="newsForm">
+      <input id="title" type="text"
+        placeholder="عنوان خبر" maxlength="150" required>
 
-        <!-- بخش نمایش اخبار برای کاربران -->
-        <section id="news-display">
-            <h2>📰 آخرین اخبار منتشر شده</h2>
-            <div id="news-container">
-                <!-- اخبار توسط جاوااسکریپت اینجا ساخته می‌شوند -->
-            </div>
-        </section>
+      <input id="image" type="url"
+        placeholder="لینک عکس (اختیاری)">
+
+      <textarea id="content"
+        placeholder="متن کامل خبر" required></textarea>
+
+      <button type="submit">ارسال برای بررسی</button>
+    </form>
+    <p id="submitMessage"></p>
+  </section>
+
+  <section id="home">
+    <h2>آخرین اخبار</h2>
+    <div id="newsList">
+      در حال دریافت اخبار...
     </div>
+  </section>
 
-    <script src="script.js"></script>
+  <section class="panel">
+    <h2>خبرهای من</h2>
+    <div id="myNews">برای مشاهده وارد حساب شو.</div>
+  </section>
+</main>
+
+<footer>
+  <p>خبرستان | اخبار با مشارکت کاربران</p>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>
