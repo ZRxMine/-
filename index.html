@@ -9,7 +9,6 @@
   html, body { margin:0; height:100%; overflow:hidden; font-family: Tahoma, sans-serif; background:#000; touch-action:none; }
   #game { position:fixed; inset:0; }
 
-  /* ---------- منو ---------- */
   #menu {
     position:fixed; inset:0; z-index:100;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -18,44 +17,33 @@
   }
   #menu.hidden { display:none; }
   #menu h1 {
-    font-size:56px; margin:0 0 8px; letter-spacing:4px;
+    font-size:52px; margin:0 0 8px; letter-spacing:4px;
     background: linear-gradient(90deg,#ffd166,#ff6b6b,#8ecae6);
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
   #menu p.sub { color:#9fb1cc; margin:0 0 36px; font-size:16px; }
   .btn {
-    width:260px; padding:15px; margin:7px; border:none; border-radius:14px;
-    font-size:19px; font-family:inherit; cursor:pointer; color:#fff;
+    width:250px; padding:14px; margin:7px; border:none; border-radius:14px;
+    font-size:18px; font-family:inherit; cursor:pointer; color:#fff;
     background: linear-gradient(135deg,#2d4a7a,#1b2a4a);
     border:1px solid rgba(255,255,255,.15);
     transition: transform .15s, box-shadow .15s;
   }
-  .btn:hover { transform: translateY(-3px); box-shadow:0 10px 30px rgba(142,202,230,.35); }
+  .btn:active { transform: scale(.96); }
   .btn.primary { background: linear-gradient(135deg,#ff8c42,#ff5e5e); }
 
-  /* ---------- تنظیمات ---------- */
-  #settings {
+  #settings, #about {
     position:fixed; inset:0; z-index:110; display:none;
     flex-direction:column; align-items:center; justify-content:center;
-    background:rgba(5,10,20,.95); color:#fff;
+    background:rgba(5,10,20,.96); color:#fff; text-align:center; padding:20px;
   }
-  #settings.open { display:flex; }
-  #settings h2 { font-size:30px; margin-bottom:20px; }
-  .row { display:flex; align-items:center; gap:16px; margin:12px; font-size:17px; }
-  .row input[type=range] { width:200px; }
+  #settings.open, #about.open { display:flex; }
+  #settings h2, #about h2 { font-size:28px; margin-bottom:20px; }
+  #about p { max-width:520px; line-height:1.9; color:#cfe; }
+  .row { display:flex; align-items:center; gap:16px; margin:10px; font-size:17px; }
+  .row input[type=range] { width:180px; }
   .row input[type=checkbox] { width:22px; height:22px; }
 
-  /* ---------- درباره ---------- */
-  #about {
-    position:fixed; inset:0; z-index:110; display:none;
-    flex-direction:column; align-items:center; justify-content:center;
-    background:rgba(5,10,20,.95); color:#fff; text-align:center; padding:20px;
-  }
-  #about.open { display:flex; }
-  #about h2 { font-size:30px; margin-bottom:16px; }
-  #about p { max-width:520px; line-height:1.9; color:#cfe; }
-
-  /* ---------- HUD ---------- */
   #hud { position:fixed; inset:0; pointer-events:none; z-index:50; display:none; }
   #hud.active { display:block; }
   #crosshair {
@@ -64,48 +52,46 @@
     background:rgba(255,255,255,.7); box-shadow:0 0 6px #000;
   }
   #compass {
-    position:absolute; top:16px; left:50%; transform:translateX(-50%);
-    width:240px; height:42px; border-radius:21px;
+    position:absolute; top:14px; left:50%; transform:translateX(-50%);
+    width:230px; height:40px; border-radius:20px;
     background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.2);
     display:flex; align-items:center; justify-content:center;
-    color:#ffd166; font-size:15px; gap:8px;
+    color:#ffd166; font-size:14px; gap:8px;
   }
-  #compass .arrow { display:inline-block; font-size:19px; }
+  #compass .arrow { display:inline-block; font-size:18px; }
 
-  /* ---------- پنل تسک‌ها ---------- */
   #tasks {
-    position:absolute; top:70px; left:14px;
-    width:240px; background:rgba(10,15,25,.85);
+    position:absolute; top:64px; left:12px;
+    width:230px; background:rgba(10,15,25,.85);
     border:1px solid rgba(255,255,255,.15);
     border-left:3px solid #ffd166;
-    border-radius:14px; padding:12px 14px; color:#fff;
+    border-radius:14px; padding:11px 13px; color:#fff;
     box-shadow:0 8px 30px rgba(0,0,0,.5);
   }
-  #tasks h3 { margin:0 0 8px; font-size:15px; color:#ffd166; }
+  #tasks h3 { margin:0 0 8px; font-size:14px; color:#ffd166; }
   .task {
-    display:flex; align-items:center; gap:10px;
-    padding:7px 4px; font-size:13px; line-height:1.6;
+    display:flex; align-items:center; gap:9px;
+    padding:6px 4px; font-size:12.5px; line-height:1.5;
     border-top:1px solid rgba(255,255,255,.08);
   }
   .task:first-of-type { border-top:none; }
   .task .check {
-    width:19px; height:19px; border-radius:50%;
-    border:2px solid #8ecae6; flex:0 0 19px;
+    width:18px; height:18px; border-radius:50%;
+    border:2px solid #8ecae6; flex:0 0 18px;
     display:flex; align-items:center; justify-content:center;
-    font-size:12px; color:#0b1a2a;
+    font-size:11px; color:#0b1a2a;
   }
   .task.done .check { background:#2ecc71; border-color:#2ecc71; }
   .task.done .check::after { content:'✓'; }
   .task.done .label { text-decoration: line-through; opacity:.6; }
 
-  /* ---------- بنر خوش‌آمد ---------- */
   #welcome {
-    position:absolute; top:70px; left:50%; transform:translateX(-50%);
-    padding:16px 36px; border-radius:16px;
+    position:absolute; top:64px; left:50%; transform:translateX(-50%);
+    padding:14px 34px; border-radius:16px;
     background: linear-gradient(135deg, rgba(255,140,66,.95), rgba(255,94,94,.95));
-    color:#fff; font-size:24px; font-weight:bold;
+    color:#fff; font-size:22px; font-weight:bold;
     box-shadow:0 10px 40px rgba(255,94,94,.5);
-    opacity:0; pointer-events:none;
+    opacity:0; pointer-events:none; white-space:nowrap;
   }
   #welcome.show { animation: welcomeAnim 4s ease forwards; }
   @keyframes welcomeAnim {
@@ -116,48 +102,60 @@
   }
 
   #hint {
-    position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
-    background:rgba(0,0,0,.5); color:#cfe; padding:7px 14px;
-    border-radius:10px; font-size:12px; text-align:center;
+    position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+    background:rgba(0,0,0,.5); color:#cfe; padding:6px 12px;
+    border-radius:10px; font-size:11px; text-align:center;
+    white-space:nowrap;
   }
   #dialog {
-    position:absolute; bottom:80px; left:50%; transform:translateX(-50%);
-    width:min(680px, 90vw); background:rgba(10,15,25,.92);
+    position:absolute; bottom:90px; left:50%; transform:translateX(-50%);
+    width:min(680px, 90vw); background:rgba(10,15,25,.94);
     border:1px solid rgba(255,255,255,.2); border-radius:16px;
-    padding:16px 20px; color:#fff; font-size:17px; line-height:1.8;
+    padding:16px 20px; color:#fff; font-size:16px; line-height:1.8;
     display:none; box-shadow:0 10px 40px rgba(0,0,0,.5);
-    pointer-events:auto; cursor:pointer; z-index:60;
+    pointer-events:auto; cursor:pointer; z-index:80;
   }
   #dialog.show { display:block; }
   #dialog .name { color:#ffd166; font-weight:bold; margin-bottom:6px; display:block; }
-  #dialog .next { text-align:left; color:#8ecae6; font-size:13px; margin-top:6px; }
+  #dialog .next { text-align:left; color:#8ecae6; font-size:12px; margin-top:6px; }
 
   /* ---------- کنترل موبایل ---------- */
   #mobileControls { display:none; }
   #mobileControls.active { display:block; }
   #joystick {
-    position:fixed; bottom:30px; left:30px; width:130px; height:130px;
+    position:fixed; bottom:24px; left:24px; width:140px; height:140px;
     border-radius:50%; background:rgba(255,255,255,.12);
-    border:2px solid rgba(255,255,255,.3); z-index:70;
+    border:2px solid rgba(255,255,255,.3); z-index:120;
     pointer-events:auto; touch-action:none;
   }
   #joystickBase {
-    position:absolute; top:50%; left:50%; width:54px; height:54px;
-    margin:-27px 0 0 -27px; border-radius:50%;
+    position:absolute; top:50%; left:50%; width:60px; height:60px;
+    margin:-30px 0 0 -30px; border-radius:50%;
     background:rgba(255,255,255,.55); box-shadow:0 0 16px rgba(0,0,0,.4);
+    pointer-events:none;
   }
   #lookArea {
-    position:fixed; top:0; right:0; width:55%; height:100%;
-    z-index:65; pointer-events:auto; touch-action:none;
+    position:fixed; top:0; right:0; width:50%; height:100%;
+    z-index:60; pointer-events:auto; touch-action:none;
+  }
+  .actionBtn {
+    position:fixed; border-radius:50%; color:#fff;
+    font-family:inherit; z-index:120; pointer-events:auto;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid rgba(255,255,255,.4);
+    text-shadow:0 1px 3px #000; touch-action:none;
+    user-select:none;
   }
   #jumpBtn {
-    position:fixed; bottom:50px; right:40px; width:72px; height:72px;
-    border-radius:50%; background:rgba(255,140,66,.65);
-    border:2px solid rgba(255,255,255,.4); color:#fff;
-    font-size:15px; font-family:inherit; z-index:70;
-    pointer-events:auto; display:flex; align-items:center; justify-content:center;
+    bottom:150px; right:30px; width:72px; height:72px;
+    font-size:15px; background:rgba(255,140,66,.7);
   }
-  #jumpBtn:active { background:rgba(255,140,66,.95); }
+  #jumpBtn:active { background:rgba(255,140,66,.95); transform:scale(.95); }
+  #runBtn {
+    bottom:30px; right:130px; width:72px; height:72px;
+    font-size:15px; background:rgba(46,204,113,.7);
+  }
+  #runBtn.active { background:rgba(46,204,113,.95); box-shadow:0 0 20px rgba(46,204,113,.7); }
 </style>
 </head>
 <body>
@@ -181,7 +179,7 @@
 
 <div id="about">
   <h2>درباره بازی</h2>
-  <p>«شهر گمشده» یک بازی سه‌بعدی کوتاه است. در موبایل با جوی‌استیک سمت چپ راه برو، با کشیدن سمت راست صفحه بچرخ، با دکمه نارنجی بپر. در دسکتاپ با WASD و موس. دنبال خونه ننه جون بگرد و با او حرف بزن.</p>
+  <p>«شهر گمشده» یک بازی سه‌بعدی کوتاه است. در موبایل با جوی‌استیک سمت چپ راه برو، با کشیدن سمت راست صفحه بچرخ، با دکمه نارنجی بپر و با دکمه سبز بدو. در دسکتاپ با WASD و موس.</p>
   <button class="btn" id="btnAboutBack">بازگشت</button>
 </div>
 
@@ -194,14 +192,15 @@
     <div class="task" id="task1"><div class="check"></div><div class="label">دنبال خونه ننه جون بگرد</div></div>
     <div class="task" id="task2"><div class="check"></div><div class="label">با ننه جون حرف بزن</div></div>
   </div>
-  <div id="hint">موبایل: جوی‌استیک چپ = حرکت • کشیدن راست = دید • دکمه نارنجی = پرش</div>
+  <div id="hint">موبایل: جوی‌استیک چپ = حرکت • کشیدن راست = دید • سبز = دویدن • نارنجی = پرش</div>
   <div id="dialog"><span class="name"></span><span class="text"></span><span class="next">برای ادامه کلیک کن</span></div>
 </div>
 
 <div id="mobileControls">
   <div id="joystick"><div id="joystickBase"></div></div>
   <div id="lookArea"></div>
-  <button id="jumpBtn">پرش</button>
+  <div class="actionBtn" id="jumpBtn">پرش</div>
+  <div class="actionBtn" id="runBtn">دویدن</div>
 </div>
 
 <script type="importmap">
@@ -211,10 +210,7 @@
 <script type="module">
 import * as THREE from 'three';
 
-/* ================== تنظیمات ================== */
 const CONFIG = { sensitivity: 1, soundOn: true, shadowsOn: true };
-
-/* ================== تشخیص موبایل ================== */
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 /* ================== صحنه ================== */
@@ -415,12 +411,13 @@ for (let i=-3; i<=3; i++) {
 
 /* ================== جوی آب ================== */
 const streamPos = new THREE.Vector3(40, 0, 40);
-const streamGeo = new THREE.PlaneGeometry(6, 120, 1, 1);
-const streamMat = new THREE.MeshStandardMaterial({
-  color:0x2a6a9a, metalness:0.4, roughness:0.15,
-  emissive:0x0a2a4a, emissiveIntensity:0.4, transparent:true, opacity:0.85
-});
-const stream = new THREE.Mesh(streamGeo, streamMat);
+const stream = new THREE.Mesh(
+  new THREE.PlaneGeometry(6, 120),
+  new THREE.MeshStandardMaterial({
+    color:0x2a6a9a, metalness:0.4, roughness:0.15,
+    emissive:0x0a2a4a, emissiveIntensity:0.4, transparent:true, opacity:0.85
+  })
+);
 stream.rotation.x = -Math.PI/2;
 stream.rotation.z = 0.4;
 stream.position.copy(streamPos);
@@ -428,54 +425,43 @@ stream.receiveShadow = true;
 scene.add(stream);
 
 /* ================== خونه ننه جون ================== */
-const grandmaHouse = new THREE.Group();
 const ghPos = new THREE.Vector3(-80, 0, 90);
-
+const grandmaHouse = new THREE.Group();
 const ghBase = new THREE.Mesh(
   new THREE.BoxGeometry(16, 12, 14),
   new THREE.MeshStandardMaterial({ color:0xd9c4a3, roughness:0.85 })
 );
 ghBase.position.y = 6; ghBase.castShadow = true; ghBase.receiveShadow = true;
 grandmaHouse.add(ghBase);
-
 const ghRoof = new THREE.Mesh(
   new THREE.ConeGeometry(13, 6, 4),
   new THREE.MeshStandardMaterial({ color:0x8b2f2f, roughness:0.8 })
 );
 ghRoof.position.y = 15; ghRoof.rotation.y = Math.PI/4; ghRoof.castShadow = true;
 grandmaHouse.add(ghRoof);
-
 const ghDoor = new THREE.Mesh(
   new THREE.BoxGeometry(3, 5, 0.3),
   new THREE.MeshStandardMaterial({ color:0x5a3a1a, metalness:0.3, roughness:0.6 })
 );
 ghDoor.position.set(0, 2.5, 7.1);
 grandmaHouse.add(ghDoor);
-
 const ghWinMat = new THREE.MeshStandardMaterial({ color:0xfff3b0, emissive:0xffd166, emissiveIntensity:1.2 });
 for (const wx of [-5, 5]) {
   const win = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), ghWinMat);
-  win.position.set(wx, 6, 7.05);
-  grandmaHouse.add(win);
+  win.position.set(wx, 6, 7.05); grandmaHouse.add(win);
   const winFrame = new THREE.Mesh(
     new THREE.BoxGeometry(3, 3, 0.2),
     new THREE.MeshStandardMaterial({ color:0x5a3a1a })
   );
-  winFrame.position.set(wx, 6, 7.0);
-  grandmaHouse.add(winFrame);
+  winFrame.position.set(wx, 6, 7.0); grandmaHouse.add(winFrame);
 }
-
 const ghSign = new THREE.Mesh(
   new THREE.BoxGeometry(6, 1.5, 0.2),
   new THREE.MeshStandardMaterial({ color:0xffd166, emissive:0xffaa00, emissiveIntensity:0.6 })
 );
-ghSign.position.set(0, 9, 7.1);
-grandmaHouse.add(ghSign);
-
+ghSign.position.set(0, 9, 7.1); grandmaHouse.add(ghSign);
 const ghLight = new THREE.PointLight(0xffd166, 1.5, 20, 2);
-ghLight.position.set(0, 8, 8);
-grandmaHouse.add(ghLight);
-
+ghLight.position.set(0, 8, 8); grandmaHouse.add(ghLight);
 grandmaHouse.position.copy(ghPos);
 scene.add(grandmaHouse);
 
@@ -485,28 +471,21 @@ function makeGrandma() {
   const skinMat = new THREE.MeshStandardMaterial({ color:0xf2c9a0, roughness:0.6 });
   const dressMat = new THREE.MeshStandardMaterial({ color:0x6a4a8a, roughness:0.7 });
   const hairMat = new THREE.MeshStandardMaterial({ color:0xcccccc, roughness:0.7 });
-
   const dress = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.2, 24, 4), dressMat);
   dress.position.y = 1.6; dress.castShadow = true; g.add(dress);
-
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.0, 1.3, 20), dressMat);
   torso.position.y = 3.5; torso.castShadow = true; g.add(torso);
-
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.8, 32, 32), skinMat);
   head.position.y = 4.9; head.castShadow = true; g.add(head);
-
   const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.9, 32, 32, 0, Math.PI*2, 0, Math.PI*0.6),
-    hairMat
+    new THREE.SphereGeometry(0.9, 32, 32, 0, Math.PI*2, 0, Math.PI*0.6), hairMat
   );
   hair.position.y = 5.05; g.add(hair);
-
   const eyeMat = new THREE.MeshStandardMaterial({ color:0x1a1a2a });
   for (const sx of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), eyeMat);
     eye.position.set(sx*0.28, 5.0, 0.72); g.add(eye);
   }
-
   const armGeo = new THREE.CylinderGeometry(0.16, 0.14, 1.8, 12);
   for (const sx of [-1, 1]) {
     const arm = new THREE.Mesh(armGeo, skinMat);
@@ -534,6 +513,7 @@ camera.position.copy(player.pos);
 /* ================== ورودی‌ها ================== */
 const keys = {};
 const joy = { x: 0, y: 0, active: false };
+let running = false;
 
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -541,7 +521,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => keys[e.code] = false);
 
-// دسکتاپ: موس
+// موس (دسکتاپ)
 let pointerLocked = false;
 renderer.domElement.addEventListener('click', () => {
   if (!isTouch && !pointerLocked && !dialogActive && gameStarted) {
@@ -558,15 +538,25 @@ addEventListener('mousemove', e => {
   player.pitch = Math.max(-1.3, Math.min(1.3, player.pitch));
 });
 
-/* ---------- جوی‌استیک موبایل ---------- */
+/* ---------- جوی‌استیک ---------- */
 const joystickEl = document.getElementById('joystick');
 const joyBase = document.getElementById('joystickBase');
-let joyId = null, joyStart = { x:0, y:0 }, joyMax = 50;
 
-function joyStartHandler(e) {
-  const t = e.changedTouches ? e.changedTouches[0] : e;
-  joyId = t.identifier ?? 'mouse';
-  const rect = joystickEl.getBoundingClientRect();
-  joyStart.x = rect.left + rect.width/2;
-  joyStart.y = rect.top + rect.height/2;
-  joy.active = true
+joystickEl.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  joy.active = true;
+  joy.id = t.identifier;
+  updateJoy(t);
+}, { passive:false });
+joystickEl.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (!joy.active) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === joy.id) { updateJoy(t); break; }
+  }
+}, { passive:false });
+function endJoy(e) {
+  if (!joy.active) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier
