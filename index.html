@@ -2,11 +2,11 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>شهر گمشده</title>
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; overflow:hidden; font-family: Tahoma, sans-serif; background:#000; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; font-family: Tahoma, sans-serif; background:#000; touch-action:none; }
   #game { position:fixed; inset:0; }
 
   /* ---------- منو ---------- */
@@ -14,19 +14,18 @@
     position:fixed; inset:0; z-index:100;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     background: radial-gradient(circle at 50% 30%, #1b2a4a 0%, #070b14 70%);
-    color:#fff; transition: opacity .5s;
+    color:#fff;
   }
   #menu.hidden { display:none; }
   #menu h1 {
-    font-size:64px; margin:0 0 8px; letter-spacing:4px;
+    font-size:56px; margin:0 0 8px; letter-spacing:4px;
     background: linear-gradient(90deg,#ffd166,#ff6b6b,#8ecae6);
     -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:0 0 40px rgba(255,209,102,.3);
   }
-  #menu p.sub { color:#9fb1cc; margin:0 0 40px; font-size:18px; }
+  #menu p.sub { color:#9fb1cc; margin:0 0 36px; font-size:16px; }
   .btn {
-    width:280px; padding:16px; margin:8px; border:none; border-radius:14px;
-    font-size:20px; font-family:inherit; cursor:pointer; color:#fff;
+    width:260px; padding:15px; margin:7px; border:none; border-radius:14px;
+    font-size:19px; font-family:inherit; cursor:pointer; color:#fff;
     background: linear-gradient(135deg,#2d4a7a,#1b2a4a);
     border:1px solid rgba(255,255,255,.15);
     transition: transform .15s, box-shadow .15s;
@@ -41,9 +40,9 @@
     background:rgba(5,10,20,.95); color:#fff;
   }
   #settings.open { display:flex; }
-  #settings h2 { font-size:32px; margin-bottom:24px; }
-  .row { display:flex; align-items:center; gap:16px; margin:12px; font-size:18px; }
-  .row input[type=range] { width:220px; }
+  #settings h2 { font-size:30px; margin-bottom:20px; }
+  .row { display:flex; align-items:center; gap:16px; margin:12px; font-size:17px; }
+  .row input[type=range] { width:200px; }
   .row input[type=checkbox] { width:22px; height:22px; }
 
   /* ---------- درباره ---------- */
@@ -53,7 +52,7 @@
     background:rgba(5,10,20,.95); color:#fff; text-align:center; padding:20px;
   }
   #about.open { display:flex; }
-  #about h2 { font-size:32px; margin-bottom:16px; }
+  #about h2 { font-size:30px; margin-bottom:16px; }
   #about p { max-width:520px; line-height:1.9; color:#cfe; }
 
   /* ---------- HUD ---------- */
@@ -62,38 +61,38 @@
   #crosshair {
     position:absolute; top:50%; left:50%; width:8px; height:8px;
     margin:-4px 0 0 -4px; border-radius:50%;
-    background:rgba(255,255,255,.8); box-shadow:0 0 6px #000;
+    background:rgba(255,255,255,.7); box-shadow:0 0 6px #000;
   }
   #compass {
-    position:absolute; top:20px; left:50%; transform:translateX(-50%);
-    width:260px; height:44px; border-radius:22px;
+    position:absolute; top:16px; left:50%; transform:translateX(-50%);
+    width:240px; height:42px; border-radius:21px;
     background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.2);
     display:flex; align-items:center; justify-content:center;
-    color:#ffd166; font-size:16px; gap:8px;
+    color:#ffd166; font-size:15px; gap:8px;
   }
-  #compass .arrow { display:inline-block; transition: transform .1s; font-size:20px; }
+  #compass .arrow { display:inline-block; font-size:19px; }
 
   /* ---------- پنل تسک‌ها ---------- */
   #tasks {
-    position:absolute; top:80px; left:20px;
-    width:280px; background:rgba(10,15,25,.85);
+    position:absolute; top:70px; left:14px;
+    width:240px; background:rgba(10,15,25,.85);
     border:1px solid rgba(255,255,255,.15);
     border-left:3px solid #ffd166;
-    border-radius:14px; padding:14px 16px; color:#fff;
+    border-radius:14px; padding:12px 14px; color:#fff;
     box-shadow:0 8px 30px rgba(0,0,0,.5);
   }
-  #tasks h3 { margin:0 0 10px; font-size:16px; color:#ffd166; }
+  #tasks h3 { margin:0 0 8px; font-size:15px; color:#ffd166; }
   .task {
     display:flex; align-items:center; gap:10px;
-    padding:8px 6px; font-size:14px; line-height:1.6;
+    padding:7px 4px; font-size:13px; line-height:1.6;
     border-top:1px solid rgba(255,255,255,.08);
   }
   .task:first-of-type { border-top:none; }
   .task .check {
-    width:20px; height:20px; border-radius:50%;
-    border:2px solid #8ecae6; flex:0 0 20px;
+    width:19px; height:19px; border-radius:50%;
+    border:2px solid #8ecae6; flex:0 0 19px;
     display:flex; align-items:center; justify-content:center;
-    font-size:13px; color:#0b1a2a;
+    font-size:12px; color:#0b1a2a;
   }
   .task.done .check { background:#2ecc71; border-color:#2ecc71; }
   .task.done .check::after { content:'✓'; }
@@ -101,13 +100,12 @@
 
   /* ---------- بنر خوش‌آمد ---------- */
   #welcome {
-    position:absolute; top:80px; left:50%; transform:translateX(-50%);
-    padding:18px 40px; border-radius:16px;
+    position:absolute; top:70px; left:50%; transform:translateX(-50%);
+    padding:16px 36px; border-radius:16px;
     background: linear-gradient(135deg, rgba(255,140,66,.95), rgba(255,94,94,.95));
-    color:#fff; font-size:28px; font-weight:bold;
+    color:#fff; font-size:24px; font-weight:bold;
     box-shadow:0 10px 40px rgba(255,94,94,.5);
     opacity:0; pointer-events:none;
-    animation: none;
   }
   #welcome.show { animation: welcomeAnim 4s ease forwards; }
   @keyframes welcomeAnim {
@@ -118,31 +116,53 @@
   }
 
   #hint {
-    position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
-    background:rgba(0,0,0,.5); color:#cfe; padding:8px 16px;
-    border-radius:10px; font-size:13px;
+    position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+    background:rgba(0,0,0,.5); color:#cfe; padding:7px 14px;
+    border-radius:10px; font-size:12px; text-align:center;
   }
   #dialog {
     position:absolute; bottom:80px; left:50%; transform:translateX(-50%);
     width:min(680px, 90vw); background:rgba(10,15,25,.92);
     border:1px solid rgba(255,255,255,.2); border-radius:16px;
-    padding:18px 22px; color:#fff; font-size:18px; line-height:1.8;
+    padding:16px 20px; color:#fff; font-size:17px; line-height:1.8;
     display:none; box-shadow:0 10px 40px rgba(0,0,0,.5);
-    pointer-events:auto; cursor:pointer;
+    pointer-events:auto; cursor:pointer; z-index:60;
   }
   #dialog.show { display:block; }
   #dialog .name { color:#ffd166; font-weight:bold; margin-bottom:6px; display:block; }
-  #dialog .next { text-align:left; color:#8ecae6; font-size:14px; margin-top:8px; }
-  #fade {
-    position:fixed; inset:0; background:#000; opacity:0; pointer-events:none;
-    transition: opacity .8s; z-index:90;
+  #dialog .next { text-align:left; color:#8ecae6; font-size:13px; margin-top:6px; }
+
+  /* ---------- کنترل موبایل ---------- */
+  #mobileControls { display:none; }
+  #mobileControls.active { display:block; }
+  #joystick {
+    position:fixed; bottom:30px; left:30px; width:130px; height:130px;
+    border-radius:50%; background:rgba(255,255,255,.12);
+    border:2px solid rgba(255,255,255,.3); z-index:70;
+    pointer-events:auto; touch-action:none;
   }
+  #joystickBase {
+    position:absolute; top:50%; left:50%; width:54px; height:54px;
+    margin:-27px 0 0 -27px; border-radius:50%;
+    background:rgba(255,255,255,.55); box-shadow:0 0 16px rgba(0,0,0,.4);
+  }
+  #lookArea {
+    position:fixed; top:0; right:0; width:55%; height:100%;
+    z-index:65; pointer-events:auto; touch-action:none;
+  }
+  #jumpBtn {
+    position:fixed; bottom:50px; right:40px; width:72px; height:72px;
+    border-radius:50%; background:rgba(255,140,66,.65);
+    border:2px solid rgba(255,255,255,.4); color:#fff;
+    font-size:15px; font-family:inherit; z-index:70;
+    pointer-events:auto; display:flex; align-items:center; justify-content:center;
+  }
+  #jumpBtn:active { background:rgba(255,140,66,.95); }
 </style>
 </head>
 <body>
 <div id="game"></div>
 
-<!-- منو -->
 <div id="menu">
   <h1>شهر گمشده</h1>
   <p class="sub">راز درِ بزرگ را کشف کن</p>
@@ -151,7 +171,6 @@
   <button class="btn" id="btnAbout">درباره</button>
 </div>
 
-<!-- تنظیمات -->
 <div id="settings">
   <h2>تنظیمات</h2>
   <div class="row"><label>حساسیت موس</label><input type="range" id="sens" min="0.5" max="3" step="0.1" value="1"></div>
@@ -160,36 +179,30 @@
   <button class="btn" id="btnBack">بازگشت</button>
 </div>
 
-<!-- درباره -->
 <div id="about">
   <h2>درباره بازی</h2>
-  <p>«شهر گمشده» یک بازی سه‌بعدی کوتاه است که در آن باید در شهری مرموز به دنبال خونه ننه جون بگردی و راز درِ بزرگ را کشف کنی. با WASD راه برو، با موس نگاه کن، با Shift بدو و با Space بپر.</p>
+  <p>«شهر گمشده» یک بازی سه‌بعدی کوتاه است. در موبایل با جوی‌استیک سمت چپ راه برو، با کشیدن سمت راست صفحه بچرخ، با دکمه نارنجی بپر. در دسکتاپ با WASD و موس. دنبال خونه ننه جون بگرد و با او حرف بزن.</p>
   <button class="btn" id="btnAboutBack">بازگشت</button>
 </div>
 
-<!-- HUD -->
 <div id="hud">
   <div id="crosshair"></div>
   <div id="compass"><span>راهنما:</span><span class="arrow" id="arrow">▲</span><span id="dist">0m</span></div>
-
   <div id="welcome">خوش آمدی! 👋</div>
-
   <div id="tasks">
     <h3>📋 تسک‌ها</h3>
-    <div class="task" id="task1">
-      <div class="check"></div>
-      <div class="label">دنبال خونه ننه جون بگرد</div>
-    </div>
-    <div class="task" id="task2">
-      <div class="check"></div>
-      <div class="label">با ننه جون حرف بزن</div>
-    </div>
+    <div class="task" id="task1"><div class="check"></div><div class="label">دنبال خونه ننه جون بگرد</div></div>
+    <div class="task" id="task2"><div class="check"></div><div class="label">با ننه جون حرف بزن</div></div>
   </div>
-
-  <div id="hint">WASD حرکت • موس نگاه • Shift دویدن • Space پرش • Esc منو</div>
+  <div id="hint">موبایل: جوی‌استیک چپ = حرکت • کشیدن راست = دید • دکمه نارنجی = پرش</div>
   <div id="dialog"><span class="name"></span><span class="text"></span><span class="next">برای ادامه کلیک کن</span></div>
 </div>
-<div id="fade"></div>
+
+<div id="mobileControls">
+  <div id="joystick"><div id="joystickBase"></div></div>
+  <div id="lookArea"></div>
+  <button id="jumpBtn">پرش</button>
+</div>
 
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
@@ -200,6 +213,9 @@ import * as THREE from 'three';
 
 /* ================== تنظیمات ================== */
 const CONFIG = { sensitivity: 1, soundOn: true, shadowsOn: true };
+
+/* ================== تشخیص موبایل ================== */
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 /* ================== صحنه ================== */
 const scene = new THREE.Scene();
@@ -259,24 +275,19 @@ scene.add(ground);
 
 /* ================== شهر ================== */
 const CITY = { block: 34, road: 8, half: 150 };
-
 const roadMat = new THREE.MeshStandardMaterial({ color:0x1a1a1a, roughness:0.9 });
 const lineMat = new THREE.MeshStandardMaterial({ color:0xffd166, emissive:0x554400, emissiveIntensity:0.4 });
 
 for (let i = -4; i <= 4; i++) {
   const p = i * CITY.block;
   const rv = new THREE.Mesh(new THREE.PlaneGeometry(CITY.road, CITY.half*2), roadMat);
-  rv.rotation.x = -Math.PI/2; rv.position.set(p, 0.02, 0); rv.receiveShadow = true;
-  scene.add(rv);
+  rv.rotation.x = -Math.PI/2; rv.position.set(p, 0.02, 0); rv.receiveShadow = true; scene.add(rv);
   const lv = new THREE.Mesh(new THREE.PlaneGeometry(0.25, CITY.half*2), lineMat);
-  lv.rotation.x = -Math.PI/2; lv.position.set(p, 0.03, 0);
-  scene.add(lv);
+  lv.rotation.x = -Math.PI/2; lv.position.set(p, 0.03, 0); scene.add(lv);
   const rh = new THREE.Mesh(new THREE.PlaneGeometry(CITY.half*2, CITY.road), roadMat);
-  rh.rotation.x = -Math.PI/2; rh.position.set(0, 0.02, p); rh.receiveShadow = true;
-  scene.add(rh);
+  rh.rotation.x = -Math.PI/2; rh.position.set(0, 0.02, p); rh.receiveShadow = true; scene.add(rh);
   const lh = new THREE.Mesh(new THREE.PlaneGeometry(CITY.half*2, 0.25), lineMat);
-  lh.rotation.x = -Math.PI/2; lh.position.set(0, 0.03, p);
-  scene.add(lh);
+  lh.rotation.x = -Math.PI/2; lh.position.set(0, 0.03, p); scene.add(lh);
 }
 
 /* ================== بافت پنجره ================== */
@@ -402,11 +413,24 @@ for (let i=-3; i<=3; i++) {
   makeCar(i*CITY.block - 3.2, -25 + i*12, [0xff5e5e,0x4a90e2,0x2ecc71,0xf1c40f,0x9b59b6][(i+2)%5], -Math.PI/2);
 }
 
+/* ================== جوی آب ================== */
+const streamPos = new THREE.Vector3(40, 0, 40);
+const streamGeo = new THREE.PlaneGeometry(6, 120, 1, 1);
+const streamMat = new THREE.MeshStandardMaterial({
+  color:0x2a6a9a, metalness:0.4, roughness:0.15,
+  emissive:0x0a2a4a, emissiveIntensity:0.4, transparent:true, opacity:0.85
+});
+const stream = new THREE.Mesh(streamGeo, streamMat);
+stream.rotation.x = -Math.PI/2;
+stream.rotation.z = 0.4;
+stream.position.copy(streamPos);
+stream.receiveShadow = true;
+scene.add(stream);
+
 /* ================== خونه ننه جون ================== */
 const grandmaHouse = new THREE.Group();
-const ghPos = new THREE.Vector3(-80, 0, 90); // موقعیت خونه
+const ghPos = new THREE.Vector3(-80, 0, 90);
 
-// پایه
 const ghBase = new THREE.Mesh(
   new THREE.BoxGeometry(16, 12, 14),
   new THREE.MeshStandardMaterial({ color:0xd9c4a3, roughness:0.85 })
@@ -414,7 +438,6 @@ const ghBase = new THREE.Mesh(
 ghBase.position.y = 6; ghBase.castShadow = true; ghBase.receiveShadow = true;
 grandmaHouse.add(ghBase);
 
-// سقف شیب‌دار
 const ghRoof = new THREE.Mesh(
   new THREE.ConeGeometry(13, 6, 4),
   new THREE.MeshStandardMaterial({ color:0x8b2f2f, roughness:0.8 })
@@ -422,7 +445,6 @@ const ghRoof = new THREE.Mesh(
 ghRoof.position.y = 15; ghRoof.rotation.y = Math.PI/4; ghRoof.castShadow = true;
 grandmaHouse.add(ghRoof);
 
-// در
 const ghDoor = new THREE.Mesh(
   new THREE.BoxGeometry(3, 5, 0.3),
   new THREE.MeshStandardMaterial({ color:0x5a3a1a, metalness:0.3, roughness:0.6 })
@@ -430,7 +452,6 @@ const ghDoor = new THREE.Mesh(
 ghDoor.position.set(0, 2.5, 7.1);
 grandmaHouse.add(ghDoor);
 
-// پنجره‌ها
 const ghWinMat = new THREE.MeshStandardMaterial({ color:0xfff3b0, emissive:0xffd166, emissiveIntensity:1.2 });
 for (const wx of [-5, 5]) {
   const win = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), ghWinMat);
@@ -444,7 +465,6 @@ for (const wx of [-5, 5]) {
   grandmaHouse.add(winFrame);
 }
 
-// تابلوی خونه
 const ghSign = new THREE.Mesh(
   new THREE.BoxGeometry(6, 1.5, 0.2),
   new THREE.MeshStandardMaterial({ color:0xffd166, emissive:0xffaa00, emissiveIntensity:0.6 })
@@ -452,7 +472,6 @@ const ghSign = new THREE.Mesh(
 ghSign.position.set(0, 9, 7.1);
 grandmaHouse.add(ghSign);
 
-// چراغ بالای در
 const ghLight = new THREE.PointLight(0xffd166, 1.5, 20, 2);
 ghLight.position.set(0, 8, 8);
 grandmaHouse.add(ghLight);
@@ -460,7 +479,7 @@ grandmaHouse.add(ghLight);
 grandmaHouse.position.copy(ghPos);
 scene.add(grandmaHouse);
 
-/* ================== شخصیت ننه جون ================== */
+/* ================== ننه جون ================== */
 function makeGrandma() {
   const g = new THREE.Group();
   const skinMat = new THREE.MeshStandardMaterial({ color:0xf2c9a0, roughness:0.6 });
@@ -476,28 +495,24 @@ function makeGrandma() {
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.8, 32, 32), skinMat);
   head.position.y = 4.9; head.castShadow = true; g.add(head);
 
-  // موی سفید
   const hair = new THREE.Mesh(
     new THREE.SphereGeometry(0.9, 32, 32, 0, Math.PI*2, 0, Math.PI*0.6),
     hairMat
   );
   hair.position.y = 5.05; g.add(hair);
 
-  // چشم
   const eyeMat = new THREE.MeshStandardMaterial({ color:0x1a1a2a });
   for (const sx of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), eyeMat);
     eye.position.set(sx*0.28, 5.0, 0.72); g.add(eye);
   }
 
-  // دست‌ها
   const armGeo = new THREE.CylinderGeometry(0.16, 0.14, 1.8, 12);
   for (const sx of [-1, 1]) {
     const arm = new THREE.Mesh(armGeo, skinMat);
     arm.position.set(sx*1.1, 3.5, 0);
     arm.rotation.z = sx * 0.3; arm.castShadow = true; g.add(arm);
   }
-
   return g;
 }
 const grandma = makeGrandma();
@@ -516,17 +531,20 @@ const player = {
 };
 camera.position.copy(player.pos);
 
-/* ================== کنترل‌ها ================== */
+/* ================== ورودی‌ها ================== */
 const keys = {};
+const joy = { x: 0, y: 0, active: false };
+
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Escape') toggleMenu();
 });
 addEventListener('keyup', e => keys[e.code] = false);
 
+// دسکتاپ: موس
 let pointerLocked = false;
 renderer.domElement.addEventListener('click', () => {
-  if (!pointerLocked && !dialogActive && gameStarted) {
+  if (!isTouch && !pointerLocked && !dialogActive && gameStarted) {
     renderer.domElement.requestPointerLock();
   }
 });
@@ -540,268 +558,15 @@ addEventListener('mousemove', e => {
   player.pitch = Math.max(-1.3, Math.min(1.3, player.pitch));
 });
 
-/* ================== برخورد ================== */
-function collide(pos) {
-  for (const b of buildings) {
-    const dx = Math.abs(pos.x - b.x) - (b.w/2 + player.radius);
-    const dz = Math.abs(pos.z - b.z) - (b.d/2 + player.radius);
-    if (dx < 0 && dz < 0) {
-      if (Math.abs(dx) < Math.abs(dz)) pos.x += dx < 0 ? -dx : dx;
-      else pos.z += dz < 0 ? -dz : dz;
-    }
-  }
-  // برخورد با خونه ننه جون
-  const hx = Math.abs(pos.x - ghPos.x) - (8 + player.radius);
-  const hz = Math.abs(pos.z - ghPos.z) - (7 + player.radius);
-  if (hx < 0 && hz < 0) {
-    if (Math.abs(hx) < Math.abs(hz)) pos.x += hx < 0 ? -hx : hx;
-    else pos.z += hz < 0 ? -hz : hz;
-  }
-  const lim = CITY.half - 2;
-  pos.x = Math.max(-lim, Math.min(lim, pos.x));
-  pos.z = Math.max(-lim, Math.min(lim, pos.z));
-}
+/* ---------- جوی‌استیک موبایل ---------- */
+const joystickEl = document.getElementById('joystick');
+const joyBase = document.getElementById('joystickBase');
+let joyId = null, joyStart = { x:0, y:0 }, joyMax = 50;
 
-/* ================== دیالوگ ================== */
-const dialogEl = document.getElementById('dialog');
-const dialogName = dialogEl.querySelector('.name');
-const dialogText = dialogEl.querySelector('.text');
-let dialogActive = false;
-let dialogQueue = [];
-let dialogIndex = 0;
-let dialogOnEnd = null;
-
-function showDialog(lines, onEnd) {
-  dialogQueue = lines;
-  dialogIndex = 0;
-  dialogOnEnd = onEnd;
-  dialogActive = true;
-  dialogEl.classList.add('show');
-  if (document.pointerLockElement) document.exitPointerLock();
-  renderLine();
-}
-function renderLine() {
-  const line = dialogQueue[dialogIndex];
-  dialogName.textContent = line.who;
-  dialogText.textContent = line.text;
-  speak(line.text);
-}
-function nextLine() {
-  dialogIndex++;
-  if (dialogIndex >= dialogQueue.length) {
-    dialogEl.classList.remove('show');
-    dialogActive = false;
-    const cb = dialogOnEnd; dialogOnEnd = null;
-    if (cb) cb();
-  } else {
-    renderLine();
-  }
-}
-dialogEl.addEventListener('click', nextLine);
-
-/* ================== صدا ================== */
-function speak(text) {
-  if (!CONFIG.soundOn || !('speechSynthesis' in window)) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'fa-IR';
-    u.rate = 0.95;
-    u.pitch = 1.1;
-    const voices = speechSynthesis.getVoices();
-    const fa = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fa'));
-    if (fa) u.voice = fa;
-    speechSynthesis.speak(u);
-  } catch(err) { /* ignore */ }
-}
-// گاهی لازمه صداها لود بشن
-if ('speechSynthesis' in window) {
-  speechSynthesis.onvoiceschanged = () => {};
-  speechSynthesis.getVoices();
-}
-
-/* ================== داستان ================== */
-const STORY = {
-  grandmaTalk: [
-    { who:'ننه جون', text:'آخی پسرم، بالاخره اومدی دیدنم! خیلی وقته منتظرت بودم.' },
-    { who:'ننه جون', text:'می‌دونم دنبال راز این شهری. خونه من همیشه بازه به روی تو.' },
-    { who:'ننه جون', text:'خب، داستان شروع شد! برو سراغ درِ بزرگ، اونجا منتظرته.' },
-  ],
-};
-
-/* ================== وضعیت بازی ================== */
-let gameStarted = false;
-let storyStage = 'findHouse';
-const task1El = document.getElementById('task1');
-const task2El = document.getElementById('task2');
-const arrowEl = document.getElementById('arrow');
-const distEl = document.getElementById('dist');
-const welcomeEl = document.getElementById('welcome');
-
-function startGame() {
-  gameStarted = true;
-  document.getElementById('menu').classList.add('hidden');
-  document.getElementById('hud').classList.add('active');
-  renderer.domElement.requestPointerLock();
-
-  // بنر خوش‌آمد
-  welcomeEl.classList.remove('show');
-  void welcomeEl.offsetWidth; // restart animation
-  welcomeEl.classList.add('show');
-  speak('خوش آمدی به شهر گمشده');
-
-  updateCompass();
-}
-
-function toggleMenu() {
-  if (!gameStarted) return;
-  const menu = document.getElementById('menu');
-  if (menu.classList.contains('hidden')) {
-    menu.classList.remove('hidden');
-    if (document.pointerLockElement) document.exitPointerLock();
-  } else {
-    menu.classList.add('hidden');
-    renderer.domElement.requestPointerLock();
-  }
-}
-
-function completeTask1() {
-  task1El.classList.add('done');
-  storyStage = 'talkToGrandma';
-}
-
-/* ================== کامپس ================== */
-function updateCompass() {
-  let target;
-  if (storyStage === 'findHouse' || storyStage === 'talkToGrandma') {
-    target = ghPos;
-  } else {
-    target = ghPos;
-  }
-  const dx = target.x - player.pos.x;
-  const dz = target.z - player.pos.z;
-  const dist = Math.sqrt(dx*dx + dz*dz);
-  distEl.textContent = Math.round(dist) + 'm';
-
-  // زاویه بین جهت نگاه بازیکن و هدف
-  const targetAngle = Math.atan2(dx, dz);
-  const playerAngle = player.yaw;
-  let rel = targetAngle - (-playerAngle);
-  // normalize
-  while (rel > Math.PI) rel -= 2*Math.PI;
-  while (rel < -Math.PI) rel += 2*Math.PI;
-  arrowEl.style.transform = `rotate(${rel}rad)`;
-}
-
-/* ================== انیمیشن ================== */
-let last = performance.now();
-let grandmaBob = 0;
-let houseFound = false;
-let talkedToGrandma = false;
-
-function animate(now) {
-  requestAnimationFrame(animate);
-  const dt = Math.min((now - last) / 1000, 0.05);
-  last = now;
-
-  if (gameStarted && !dialogActive && pointerLocked) {
-    const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
-    const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
-    const move = new THREE.Vector3();
-    if (keys['KeyW'] || keys['ArrowUp']) move.add(forward);
-    if (keys['KeyS'] || keys['ArrowDown']) move.sub(forward);
-    if (keys['KeyD'] || keys['ArrowRight']) move.add(right);
-    if (keys['KeyA'] || keys['ArrowLeft']) move.sub(right);
-    const running = keys['ShiftLeft'] || keys['ShiftRight'];
-    const speed = running ? 18 : 10;
-    if (move.lengthSq() > 0) {
-      move.normalize().multiplyScalar(speed * dt);
-      player.pos.x += move.x;
-      player.pos.z += move.z;
-      collide(player.pos);
-    }
-    if (keys['Space'] && player.onGround) {
-      player.vel.y = 8;
-      player.onGround = false;
-    }
-  }
-
-  // گرانش
-  player.vel.y -= 25 * dt;
-  player.pos.y += player.vel.y * dt;
-  if (player.pos.y <= player.height) {
-    player.pos.y = player.height;
-    player.vel.y = 0;
-    player.onGround = true;
-  }
-
-  camera.position.copy(player.pos);
-  camera.rotation.order = 'YXZ';
-  camera.rotation.y = player.yaw;
-  camera.rotation.x = player.pitch;
-
-  // انیمیشن ننه جون
-  grandmaBob += dt;
-  grandma.position.y = Math.sin(grandmaBob * 1.5) * 0.08;
-
-  // چک تسک ۱: پیدا کردن خونه
-  if (gameStarted && storyStage === 'findHouse') {
-    const dx = player.pos.x - ghPos.x;
-    const dz = player.pos.z - ghPos.z;
-    const dist = Math.sqrt(dx*dx + dz*dz);
-    if (dist < 16 && !houseFound) {
-      houseFound = true;
-      completeTask1();
-    }
-  }
-
-  // چک تسک ۲: حرف زدن با ننه جون
-  if (gameStarted && storyStage === 'talkToGrandma' && !talkedToGrandma) {
-    const dx = player.pos.x - grandma.position.x;
-    const dz = player.pos.z - grandma.position.z;
-    const dist = Math.sqrt(dx*dx + dz*dz);
-    if (dist < 6) {
-      talkedToGrandma = true;
-      task2El.classList.add('done');
-      showDialog(STORY.grandmaTalk, () => {
-        storyStage = 'findDoor';
-      });
-    }
-  }
-
-  if (gameStarted) updateCompass();
-
-  renderer.render(scene, camera);
-}
-requestAnimationFrame(animate);
-
-/* ================== UI: منو و تنظیمات ================== */
-document.getElementById('btnStart').addEventListener('click', startGame);
-
-document.getElementById('btnSettings').addEventListener('click', () => {
-  document.getElementById('settings').classList.add('open');
-});
-document.getElementById('btnBack').addEventListener('click', () => {
-  document.getElementById('settings').classList.remove('open');
-  CONFIG.sensitivity = parseFloat(document.getElementById('sens').value);
-  CONFIG.soundOn = document.getElementById('soundOn').checked;
-  CONFIG.shadowsOn = document.getElementById('shadowsOn').checked;
-  renderer.shadowMap.enabled = CONFIG.shadowsOn;
-});
-
-document.getElementById('btnAbout').addEventListener('click', () => {
-  document.getElementById('about').classList.add('open');
-});
-document.getElementById('btnAboutBack').addEventListener('click', () => {
-  document.getElementById('about').classList.remove('open');
-});
-
-/* ================== resize ================== */
-addEventListener('resize', () => {
-  camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
-</script>
-</body>
-</html>
+function joyStartHandler(e) {
+  const t = e.changedTouches ? e.changedTouches[0] : e;
+  joyId = t.identifier ?? 'mouse';
+  const rect = joystickEl.getBoundingClientRect();
+  joyStart.x = rect.left + rect.width/2;
+  joyStart.y = rect.top + rect.height/2;
+  joy.active = true
