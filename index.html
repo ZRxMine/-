@@ -10,7 +10,7 @@
   #game { position:fixed; inset:0; }
 
   #menu {
-    position:fixed; inset:0; z-index:100;
+    position:fixed; inset:0; z-index:300;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     background: radial-gradient(circle at 50% 30%, #1b2a4a 0%, #070b14 70%);
     color:#fff;
@@ -27,13 +27,15 @@
     font-size:18px; font-family:inherit; cursor:pointer; color:#fff;
     background: linear-gradient(135deg,#2d4a7a,#1b2a4a);
     border:1px solid rgba(255,255,255,.15);
-    transition: transform .15s, box-shadow .15s;
+    touch-action:manipulation;
+    position:relative; z-index:301;
+    pointer-events:auto;
   }
   .btn:active { transform: scale(.96); }
   .btn.primary { background: linear-gradient(135deg,#ff8c42,#ff5e5e); }
 
   #settings, #about {
-    position:fixed; inset:0; z-index:110; display:none;
+    position:fixed; inset:0; z-index:310; display:none;
     flex-direction:column; align-items:center; justify-content:center;
     background:rgba(5,10,20,.96); color:#fff; text-align:center; padding:20px;
   }
@@ -120,42 +122,43 @@
   #dialog .next { text-align:left; color:#8ecae6; font-size:12px; margin-top:6px; }
 
   /* ---------- کنترل موبایل ---------- */
-  #mobileControls { display:none; }
+  #mobileControls { display:none; position:fixed; inset:0; z-index:70; pointer-events:none; }
   #mobileControls.active { display:block; }
+
   #joystick {
     position:fixed; bottom:24px; left:24px; width:140px; height:140px;
     border-radius:50%; background:rgba(255,255,255,.12);
-    border:2px solid rgba(255,255,255,.3); z-index:120;
+    border:2px solid rgba(255,255,255,.35);
     pointer-events:auto; touch-action:none;
   }
   #joystickBase {
     position:absolute; top:50%; left:50%; width:60px; height:60px;
     margin:-30px 0 0 -30px; border-radius:50%;
-    background:rgba(255,255,255,.55); box-shadow:0 0 16px rgba(0,0,0,.4);
+    background:rgba(255,255,255,.6); box-shadow:0 0 16px rgba(0,0,0,.4);
     pointer-events:none;
   }
   #lookArea {
     position:fixed; top:0; right:0; width:50%; height:100%;
-    z-index:60; pointer-events:auto; touch-action:none;
+    pointer-events:auto; touch-action:none;
   }
   .actionBtn {
     position:fixed; border-radius:50%; color:#fff;
-    font-family:inherit; z-index:120; pointer-events:auto;
+    font-family:inherit; pointer-events:auto;
     display:flex; align-items:center; justify-content:center;
-    border:2px solid rgba(255,255,255,.4);
+    border:2px solid rgba(255,255,255,.45);
     text-shadow:0 1px 3px #000; touch-action:none;
-    user-select:none;
+    user-select:none; font-size:15px; font-weight:bold;
   }
   #jumpBtn {
-    bottom:150px; right:30px; width:72px; height:72px;
-    font-size:15px; background:rgba(255,140,66,.7);
+    bottom:150px; right:30px; width:76px; height:76px;
+    background:rgba(255,140,66,.75);
   }
-  #jumpBtn:active { background:rgba(255,140,66,.95); transform:scale(.95); }
+  #jumpBtn:active { background:rgba(255,140,66,.98); transform:scale(.95); }
   #runBtn {
-    bottom:30px; right:130px; width:72px; height:72px;
-    font-size:15px; background:rgba(46,204,113,.7);
+    bottom:30px; right:130px; width:76px; height:76px;
+    background:rgba(46,204,113,.75);
   }
-  #runBtn.active { background:rgba(46,204,113,.95); box-shadow:0 0 20px rgba(46,204,113,.7); }
+  #runBtn.on { background:rgba(46,204,113,.98); box-shadow:0 0 24px rgba(46,204,113,.9); }
 </style>
 </head>
 <body>
@@ -164,23 +167,22 @@
 <div id="menu">
   <h1>شهر گمشده</h1>
   <p class="sub">راز درِ بزرگ را کشف کن</p>
-  <button class="btn primary" id="btnStart">شروع بازی</button>
-  <button class="btn" id="btnSettings">تنظیمات</button>
-  <button class="btn" id="btnAbout">درباره</button>
+  <button class="btn primary" id="btnStart" type="button">شروع بازی</button>
+  <button class="btn" id="btnSettings" type="button">تنظیمات</button>
+  <button class="btn" id="btnAbout" type="button">درباره</button>
 </div>
 
 <div id="settings">
   <h2>تنظیمات</h2>
   <div class="row"><label>حساسیت موس</label><input type="range" id="sens" min="0.5" max="3" step="0.1" value="1"></div>
-  <div class="row"><label>صدا</label><input type="checkbox" id="soundOn" checked></div>
   <div class="row"><label>سایه‌ها</label><input type="checkbox" id="shadowsOn" checked></div>
-  <button class="btn" id="btnBack">بازگشت</button>
+  <button class="btn" id="btnBack" type="button">بازگشت</button>
 </div>
 
 <div id="about">
   <h2>درباره بازی</h2>
-  <p>«شهر گمشده» یک بازی سه‌بعدی کوتاه است. در موبایل با جوی‌استیک سمت چپ راه برو، با کشیدن سمت راست صفحه بچرخ، با دکمه نارنجی بپر و با دکمه سبز بدو. در دسکتاپ با WASD و موس.</p>
-  <button class="btn" id="btnAboutBack">بازگشت</button>
+  <p>«شهر گمشده» یک بازی سه‌بعدی کوتاه است. در موبایل با جوی‌استیک سمت چپ راه برو، با کشیدن سمت راست صفحه بچرخ، با دکمه نارنجی بپر و با دکمه سبز بدو.</p>
+  <button class="btn" id="btnAboutBack" type="button">بازگشت</button>
 </div>
 
 <div id="hud">
@@ -203,6 +205,62 @@
   <div class="actionBtn" id="runBtn">دویدن</div>
 </div>
 
+<!-- ====== اسکریپت UI: قبل از ماژول Three.js، دکمه‌ها رو bind می‌کنه ====== -->
+<script>
+  // پرچم‌های سراسری برای ارتباط با ماژول
+  window.__gameStarted = false;
+  window.__callStartGame = null;   // ماژول این رو پر می‌کنه
+  window.__pendingStart = false;   // اگه کاربر قبل از آماده شدن ماژول کلیک کرد
+
+  function safeCall(fn) {
+    try { fn(); } catch (e) { console.error(e); }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // دکمه شروع: هم click هم touchend
+    var startBtn = document.getElementById('btnStart');
+    function onStartClick(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.__callStartGame) {
+        safeCall(window.__callStartGame);
+      } else {
+        window.__pendingStart = true; // ماژول آماده نشده، بعداً اجرا می‌شه
+      }
+    }
+    startBtn.addEventListener('click', onStartClick);
+    startBtn.addEventListener('touchend', onStartClick, { passive:false });
+
+    // تنظیمات
+    var settingsBtn = document.getElementById('btnSettings');
+    settingsBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('settings').classList.add('open');
+    });
+    var backBtn = document.getElementById('btnBack');
+    backBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('settings').classList.remove('open');
+      var sens = document.getElementById('sens');
+      if (sens && window.__setSensitivity) window.__setSensitivity(parseFloat(sens.value));
+      var sh = document.getElementById('shadowsOn');
+      if (sh && window.__setShadows) window.__setShadows(sh.checked);
+    });
+
+    // درباره
+    var aboutBtn = document.getElementById('btnAbout');
+    aboutBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('about').classList.add('open');
+    });
+    var aboutBackBtn = document.getElementById('btnAboutBack');
+    aboutBackBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('about').classList.remove('open');
+    });
+  });
+</script>
+
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
 </script>
@@ -210,7 +268,7 @@
 <script type="module">
 import * as THREE from 'three';
 
-const CONFIG = { sensitivity: 1, soundOn: true, shadowsOn: true };
+const CONFIG = { sensitivity: 1, shadowsOn: true };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 /* ================== صحنه ================== */
@@ -512,8 +570,9 @@ camera.position.copy(player.pos);
 
 /* ================== ورودی‌ها ================== */
 const keys = {};
-const joy = { x: 0, y: 0, active: false };
-let running = false;
+const joy = { x: 0, y: 0, active: false, id: null };
+let runToggle = false;
+let pointerLocked = false;
 
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -521,11 +580,9 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => keys[e.code] = false);
 
-// موس (دسکتاپ)
-let pointerLocked = false;
 renderer.domElement.addEventListener('click', () => {
   if (!isTouch && !pointerLocked && !dialogActive && gameStarted) {
-    renderer.domElement.requestPointerLock();
+    renderer.domElement.requestPointerLock?.();
   }
 });
 document.addEventListener('pointerlockchange', () => {
@@ -541,22 +598,323 @@ addEventListener('mousemove', e => {
 /* ---------- جوی‌استیک ---------- */
 const joystickEl = document.getElementById('joystick');
 const joyBase = document.getElementById('joystickBase');
+const joyMax = 50;
+
+function joyUpdate(clientX, clientY) {
+  const rect = joystickEl.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  let dx = clientX - cx;
+  let dy = clientY - cy;
+  const len = Math.hypot(dx, dy);
+  if (len > joyMax) { dx = dx/len*joyMax; dy = dy/len*joyMax; }
+  joyBase.style.transform = `translate(${dx}px, ${dy}px)`;
+  joy.x = dx / joyMax;
+  joy.y = dy / joyMax;
+}
+function joyReset() {
+  joy.x = 0; joy.y = 0; joy.active = false; joy.id = null;
+  joyBase.style.transform = 'translate(0,0)';
+}
 
 joystickEl.addEventListener('touchstart', e => {
   e.preventDefault();
   const t = e.changedTouches[0];
   joy.active = true;
   joy.id = t.identifier;
-  updateJoy(t);
+  joyUpdate(t.clientX, t.clientY);
 }, { passive:false });
 joystickEl.addEventListener('touchmove', e => {
   e.preventDefault();
-  if (!joy.active) return;
   for (const t of e.changedTouches) {
-    if (t.identifier === joy.id) { updateJoy(t); break; }
+    if (t.identifier === joy.id) { joyUpdate(t.clientX, t.clientY); break; }
   }
 }, { passive:false });
-function endJoy(e) {
-  if (!joy.active) return;
+joystickEl.addEventListener('touchend', e => {
+  e.preventDefault();
   for (const t of e.changedTouches) {
-    if (t.identifier
+    if (t.identifier === joy.id) { joyReset(); break; }
+  }
+}, { passive:false });
+joystickEl.addEventListener('touchcancel', e => {
+  e.preventDefault(); joyReset();
+}, { passive:false });
+
+joystickEl.addEventListener('pointerdown', e => {
+  if (isTouch) return;
+  joy.active = true; joy.id = 'mouse';
+  joyUpdate(e.clientX, e.clientY);
+});
+addEventListener('pointermove', e => {
+  if (joy.active && joy.id === 'mouse') joyUpdate(e.clientX, e.clientY);
+});
+addEventListener('pointerup', e => {
+  if (joy.active && joy.id === 'mouse') joyReset();
+});
+
+/* ---------- چرخش دید موبایل ---------- */
+const lookArea = document.getElementById('lookArea');
+let lookId = null, lookLastX = 0, lookLastY = 0;
+lookArea.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  lookId = t.identifier;
+  lookLastX = t.clientX; lookLastY = t.clientY;
+}, { passive:false });
+lookArea.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier === lookId) {
+      const dx = t.clientX - lookLastX;
+      const dy = t.clientY - lookLastY;
+      lookLastX = t.clientX; lookLastY = t.clientY;
+      player.yaw -= dx * 0.005 * CONFIG.sensitivity;
+      player.pitch -= dy * 0.005 * CONFIG.sensitivity;
+      player.pitch = Math.max(-1.3, Math.min(1.3, player.pitch));
+      break;
+    }
+  }
+}, { passive:false });
+lookArea.addEventListener('touchend', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === lookId) { lookId = null; break; }
+  }
+}, { passive:false });
+
+/* ---------- دکمه‌های پرش و دویدن ---------- */
+const jumpBtn = document.getElementById('jumpBtn');
+const runBtn = document.getElementById('runBtn');
+
+function doJump() {
+  if (player.onGround) {
+    player.vel.y = 8;
+    player.onGround = false;
+  }
+}
+jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); doJump(); });
+jumpBtn.addEventListener('touchstart', e => { e.preventDefault(); doJump(); }, { passive:false });
+
+let runOn = false;
+function setRun(v) {
+  runOn = v;
+  if (v) runBtn.classList.add('on');
+  else runBtn.classList.remove('on');
+}
+runBtn.addEventListener('pointerdown', e => { e.preventDefault(); setRun(!runOn); });
+runBtn.addEventListener('touchstart', e => { e.preventDefault(); setRun(!runOn); }, { passive:false });
+
+/* ================== برخورد ================== */
+function collide(pos) {
+  for (const b of buildings) {
+    const dx = Math.abs(pos.x - b.x) - (b.w/2 + player.radius);
+    const dz = Math.abs(pos.z - b.z) - (b.d/2 + player.radius);
+    if (dx < 0 && dz < 0) {
+      if (Math.abs(dx) < Math.abs(dz)) pos.x += dx < 0 ? -dx : dx;
+      else pos.z += dz < 0 ? -dz : dz;
+    }
+  }
+  const hx = Math.abs(pos.x - ghPos.x) - (8 + player.radius);
+  const hz = Math.abs(pos.z - ghPos.z) - (7 + player.radius);
+  if (hx < 0 && hz < 0) {
+    if (Math.abs(hx) < Math.abs(hz)) pos.x += hx < 0 ? -hx : hx;
+    else pos.z += hz < 0 ? -hz : hz;
+  }
+  const lim = CITY.half - 2;
+  pos.x = Math.max(-lim, Math.min(lim, pos.x));
+  pos.z = Math.max(-lim, Math.min(lim, pos.z));
+}
+
+/* ================== دیالوگ ================== */
+const dialogEl = document.getElementById('dialog');
+const dialogName = dialogEl.querySelector('.name');
+const dialogText = dialogEl.querySelector('.text');
+let dialogActive = false;
+let dialogQueue = [];
+let dialogIndex = 0;
+let dialogOnEnd = null;
+
+function showDialog(lines, onEnd) {
+  dialogQueue = lines;
+  dialogIndex = 0;
+  dialogOnEnd = onEnd;
+  dialogActive = true;
+  dialogEl.classList.add('show');
+  if (document.pointerLockElement) document.exitPointerLock();
+  renderLine();
+}
+function renderLine() {
+  const line = dialogQueue[dialogIndex];
+  dialogName.textContent = line.who;
+  dialogText.textContent = line.text;
+}
+function nextLine() {
+  dialogIndex++;
+  if (dialogIndex >= dialogQueue.length) {
+    dialogEl.classList.remove('show');
+    dialogActive = false;
+    const cb = dialogOnEnd; dialogOnEnd = null;
+    if (cb) cb();
+  } else {
+    renderLine();
+  }
+}
+dialogEl.addEventListener('click', nextLine);
+dialogEl.addEventListener('touchend', e => { e.preventDefault(); nextLine(); }, { passive:false });
+
+/* ================== وضعیت بازی ================== */
+let gameStarted = false;
+let storyStage = 'findHouse';
+let houseFound = false;
+let talkedToGrandma = false;
+let grandmaBob = 0;
+
+const task1El = document.getElementById('task1');
+const task2El = document.getElementById('task2');
+const arrowEl = document.getElementById('arrow');
+const distEl = document.getElementById('dist');
+const welcomeEl = document.getElementById('welcome');
+const mobileControls = document.getElementById('mobileControls');
+
+function startGame() {
+  if (gameStarted) return;
+  gameStarted = true;
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('hud').classList.add('active');
+  if (isTouch) {
+    mobileControls.classList.add('active');
+  } else {
+    renderer.domElement.requestPointerLock?.();
+  }
+  welcomeEl.classList.remove('show');
+  void welcomeEl.offsetWidth;
+  welcomeEl.classList.add('show');
+}
+
+function toggleMenu() {
+  if (!gameStarted) return;
+  const menu = document.getElementById('menu');
+  if (menu.classList.contains('hidden')) {
+    menu.classList.remove('hidden');
+    if (document.pointerLockElement) document.exitPointerLock();
+  } else {
+    menu.classList.add('hidden');
+    if (!isTouch) renderer.domElement.requestPointerLock?.();
+  }
+}
+
+/* ================== کامپس ================== */
+function updateCompass() {
+  const dx = ghPos.x - player.pos.x;
+  const dz = ghPos.z - player.pos.z;
+  const dist = Math.sqrt(dx*dx + dz*dz);
+  distEl.textContent = Math.round(dist) + 'm';
+  const targetAngle = Math.atan2(dx, dz);
+  let rel = targetAngle - (-player.yaw);
+  while (rel > Math.PI) rel -= 2*Math.PI;
+  while (rel < -Math.PI) rel += 2*Math.PI;
+  arrowEl.style.transform = `rotate(${rel}rad)`;
+}
+
+/* ================== انیمیشن ================== */
+let last = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+
+  if (gameStarted && !dialogActive) {
+    const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+    const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+    const move = new THREE.Vector3();
+
+    if (keys['KeyW'] || keys['ArrowUp']) move.add(forward);
+    if (keys['KeyS'] || keys['ArrowDown']) move.sub(forward);
+    if (keys['KeyD'] || keys['ArrowRight']) move.add(right);
+    if (keys['KeyA'] || keys['ArrowLeft']) move.sub(right);
+
+    if (joy.active) {
+      move.addScaledVector(forward, -joy.y);
+      move.addScaledVector(right, joy.x);
+    }
+
+    const running = runOn || keys['ShiftLeft'] || keys['ShiftRight'];
+    const speed = running ? 18 : 10;
+    if (move.lengthSq() > 0) {
+      move.normalize().multiplyScalar(speed * dt);
+      player.pos.x += move.x;
+      player.pos.z += move.z;
+      collide(player.pos);
+    }
+
+    if (keys['Space'] && player.onGround) {
+      player.vel.y = 8;
+      player.onGround = false;
+    }
+  }
+
+  player.vel.y -= 25 * dt;
+  player.pos.y += player.vel.y * dt;
+  if (player.pos.y <= player.height) {
+    player.pos.y = player.height;
+    player.vel.y = 0;
+    player.onGround = true;
+  }
+
+  camera.position.copy(player.pos);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = player.yaw;
+  camera.rotation.x = player.pitch;
+
+  grandmaBob += dt;
+  grandma.position.y = Math.sin(grandmaBob * 1.5) * 0.08;
+
+  if (gameStarted && storyStage === 'findHouse') {
+    const dx = player.pos.x - ghPos.x;
+    const dz = player.pos.z - ghPos.z;
+    const dist = Math.sqrt(dx*dx + dz*dz);
+    if (dist < 16 && !houseFound) {
+      houseFound = true;
+      task1El.classList.add('done');
+      storyStage = 'talkToGrandma';
+    }
+  }
+
+  if (gameStarted && storyStage === 'talkToGrandma' && !talkedToGrandma) {
+    const dx = player.pos.x - grandma.position.x;
+    const dz = player.pos.z - grandma.position.z;
+    const dist = Math.sqrt(dx*dx + dz*dz);
+    if (dist < 6) {
+      talkedToGrandma = true;
+      task2El.classList.add('done');
+      showDialog([
+        { who:'ننه جون', text:'آخی پسرم، بالاخره اومدی دیدنم! خیلی وقته منتظرت بودم.' },
+        { who:'ننه جون', text:'می‌دونم دنبال راز این شهری. خونه من همیشه بازه به روی تو.' },
+        { who:'ننه جون', text:'خب، داستان شروع شد! برو سراغ درِ بزرگ، اونجا منتظرته.' },
+      ], () => { storyStage = 'findDoor'; });
+    }
+  }
+
+  if (gameStarted) updateCompass();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+/* ================== اتصال به UI بیرونی ================== */
+window.__callStartGame = startGame;
+window.__setSensitivity = (v) => { CONFIG.sensitivity = v; };
+window.__setShadows = (v) => { CONFIG.shadowsOn = v; renderer.shadowMap.enabled = v; };
+
+// اگه کاربر قبل از آماده شدن ماژول کلیک کرده بود
+if (window.__pendingStart) {
+  window.__pendingStart = false;
+  startGame();
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
