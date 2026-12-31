@@ -8,162 +8,53 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin:0; height:100%; overflow:hidden; font-family: Tahoma, sans-serif; background:#000; touch-action:none; }
   #game { position:fixed; inset:0; }
-
-  #menu {
-    position:fixed; inset:0; z-index:300;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    background: radial-gradient(circle at 50% 30%, #1b2a4a 0%, #070b14 70%);
-    color:#fff;
-  }
+  #menu { position:fixed; inset:0; z-index:300; display:flex; flex-direction:column; align-items:center; justify-content:center; background: radial-gradient(circle at 50% 30%, #1b2a4a 0%, #070b14 70%); color:#fff; }
   #menu.hidden { display:none; }
-  #menu h1 {
-    font-size:52px; margin:0 0 8px; letter-spacing:4px;
-    background: linear-gradient(90deg,#ffd166,#ff6b6b,#8ecae6);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
+  #menu h1 { font-size:52px; margin:0 0 8px; letter-spacing:4px; background: linear-gradient(90deg,#ffd166,#ff6b6b,#8ecae6); -webkit-background-clip:text; background-clip:text; color:transparent; }
   #menu p.sub { color:#9fb1cc; margin:0 0 36px; font-size:16px; }
-  .btn {
-    width:250px; padding:14px; margin:7px; border:none; border-radius:14px;
-    font-size:18px; font-family:inherit; cursor:pointer; color:#fff;
-    background: linear-gradient(135deg,#2d4a7a,#1b2a4a);
-    border:1px solid rgba(255,255,255,.15);
-    touch-action:manipulation; position:relative; z-index:301; pointer-events:auto;
-  }
+  .btn { width:250px; padding:14px; margin:7px; border:none; border-radius:14px; font-size:18px; font-family:inherit; cursor:pointer; color:#fff; background: linear-gradient(135deg,#2d4a7a,#1b2a4a); border:1px solid rgba(255,255,255,.15); touch-action:manipulation; position:relative; z-index:301; pointer-events:auto; }
   .btn:active { transform: scale(.96); }
   .btn.primary { background: linear-gradient(135deg,#ff8c42,#ff5e5e); }
-
-  #settings, #about {
-    position:fixed; inset:0; z-index:310; display:none;
-    flex-direction:column; align-items:center; justify-content:center;
-    background:rgba(5,10,20,.96); color:#fff; text-align:center; padding:20px;
-  }
+  #settings, #about { position:fixed; inset:0; z-index:310; display:none; flex-direction:column; align-items:center; justify-content:center; background:rgba(5,10,20,.96); color:#fff; text-align:center; padding:20px; }
   #settings.open, #about.open { display:flex; }
   #settings h2, #about h2 { font-size:28px; margin-bottom:20px; }
   #about p { max-width:520px; line-height:1.9; color:#cfe; }
   .row { display:flex; align-items:center; gap:16px; margin:10px; font-size:17px; }
   .row input[type=range] { width:180px; }
-
   #hud { position:fixed; inset:0; pointer-events:none; z-index:50; display:none; }
   #hud.active { display:block; }
-  #crosshair {
-    position:absolute; top:50%; left:50%; width:8px; height:8px;
-    margin:-4px 0 0 -4px; border-radius:50%;
-    background:rgba(255,255,255,.7);
-  }
-  #compass {
-    position:absolute; top:14px; left:50%; transform:translateX(-50%);
-    width:230px; height:40px; border-radius:20px;
-    background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.2);
-    display:flex; align-items:center; justify-content:center;
-    color:#ffd166; font-size:14px; gap:8px;
-  }
+  #crosshair { position:absolute; top:50%; left:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:rgba(255,255,255,.7); }
+  #compass { position:absolute; top:14px; left:50%; transform:translateX(-50%); width:230px; height:40px; border-radius:20px; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; color:#ffd166; font-size:14px; gap:8px; }
   #compass .arrow { display:inline-block; font-size:18px; }
-
-  #tasks {
-    position:absolute; top:64px; left:12px;
-    width:250px; background:rgba(10,15,25,.85);
-    border:1px solid rgba(255,255,255,.15);
-    border-left:3px solid #ffd166;
-    border-radius:14px; padding:11px 13px; color:#fff;
-  }
+  #tasks { position:absolute; top:64px; left:12px; width:250px; background:rgba(10,15,25,.85); border:1px solid rgba(255,255,255,.15); border-left:3px solid #ffd166; border-radius:14px; padding:11px 13px; color:#fff; }
   #tasks h3 { margin:0 0 8px; font-size:14px; color:#ffd166; }
-  .task {
-    display:flex; align-items:center; gap:9px;
-    padding:6px 4px; font-size:12.5px; line-height:1.5;
-    border-top:1px solid rgba(255,255,255,.08);
-  }
+  .task { display:flex; align-items:center; gap:9px; padding:6px 4px; font-size:12.5px; line-height:1.5; border-top:1px solid rgba(255,255,255,.08); }
   .task:first-of-type { border-top:none; }
-  .task .check {
-    width:18px; height:18px; border-radius:50%;
-    border:2px solid #8ecae6; flex:0 0 18px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:11px; color:#0b1a2a;
-  }
+  .task .check { width:18px; height:18px; border-radius:50%; border:2px solid #8ecae6; flex:0 0 18px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#0b1a2a; }
   .task.done .check { background:#2ecc71; border-color:#2ecc71; }
   .task.done .check::after { content:'✓'; }
   .task.done .label { text-decoration: line-through; opacity:.6; }
-  .task.active { border-left:3px solid #8ecae6; padding-left:6px; }
   .task.hidden { display:none; }
-
-  #welcome {
-    position:absolute; top:64px; left:50%; transform:translateX(-50%);
-    padding:14px 34px; border-radius:16px;
-    background: linear-gradient(135deg, rgba(255,140,66,.95), rgba(255,94,94,.95));
-    color:#fff; font-size:22px; font-weight:bold;
-    opacity:0; pointer-events:none; white-space:nowrap;
-  }
+  #welcome { position:absolute; top:64px; left:50%; transform:translateX(-50%); padding:14px 34px; border-radius:16px; background: linear-gradient(135deg, rgba(255,140,66,.95), rgba(255,94,94,.95)); color:#fff; font-size:22px; font-weight:bold; opacity:0; pointer-events:none; white-space:nowrap; }
   #welcome.show { animation: welcomeAnim 4s ease forwards; }
-  @keyframes welcomeAnim {
-    0%   { opacity:0; transform: translateX(-50%) translateY(-20px) scale(.9); }
-    15%  { opacity:1; transform: translateX(-50%) translateY(0) scale(1); }
-    85%  { opacity:1; transform: translateX(-50%) translateY(0) scale(1); }
-    100% { opacity:0; transform: translateX(-50%) translateY(-20px) scale(.9); }
-  }
-
-  /* بنر فصل */
-  #chapterBanner {
-    position:fixed; inset:0; z-index:250;
-    display:none; align-items:center; justify-content:center;
-    background: radial-gradient(circle at 50% 50%, rgba(20,40,80,.85) 0%, rgba(0,0,0,.95) 100%);
-    color:#fff; flex-direction:column;
-    pointer-events:none;
-  }
+  @keyframes welcomeAnim { 0% { opacity:0; transform: translateX(-50%) translateY(-20px) scale(.9); } 15% { opacity:1; transform: translateX(-50%) translateY(0) scale(1); } 85% { opacity:1; transform: translateX(-50%) translateY(0) scale(1); } 100% { opacity:0; transform: translateX(-50%) translateY(-20px) scale(.9); } }
+  #chapterBanner { position:fixed; inset:0; z-index:250; display:none; align-items:center; justify-content:center; background: radial-gradient(circle at 50% 50%, rgba(20,40,80,.85) 0%, rgba(0,0,0,.95) 100%); color:#fff; flex-direction:column; pointer-events:none; }
   #chapterBanner.show { display:flex; animation: chapterFade 4.5s ease forwards; }
   #chapterBanner .ch-num { font-size:28px; color:#8ecae6; letter-spacing:8px; margin-bottom:10px; }
-  #chapterBanner .ch-title {
-    font-size:64px; font-weight:bold; letter-spacing:4px;
-    background: linear-gradient(90deg,#e0f4ff,#8ecae6,#ffffff);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:0 0 60px rgba(142,202,230,.6);
-  }
+  #chapterBanner .ch-title { font-size:64px; font-weight:bold; letter-spacing:4px; background: linear-gradient(90deg,#e0f4ff,#8ecae6,#ffffff); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 0 60px rgba(142,202,230,.6); }
   #chapterBanner .ch-sub { font-size:20px; color:#cfe; margin-top:16px; }
-  @keyframes chapterFade {
-    0%   { opacity:0; transform:scale(1.1); }
-    15%  { opacity:1; transform:scale(1); }
-    80%  { opacity:1; transform:scale(1); }
-    100% { opacity:0; transform:scale(1.05); }
-  }
-
-  #hint {
-    position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
-    background:rgba(0,0,0,.5); color:#cfe; padding:6px 12px;
-    border-radius:10px; font-size:11px; text-align:center; white-space:nowrap;
-  }
-  #dialog {
-    position:absolute; bottom:90px; left:50%; transform:translateX(-50%);
-    width:min(680px, 90vw); background:rgba(10,15,25,.94);
-    border:1px solid rgba(255,255,255,.2); border-radius:16px;
-    padding:16px 20px; color:#fff; font-size:16px; line-height:1.8;
-    display:none; pointer-events:auto; cursor:pointer; z-index:80;
-  }
+  @keyframes chapterFade { 0% { opacity:0; transform:scale(1.1); } 15% { opacity:1; transform:scale(1); } 80% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1.05); } }
+  #hint { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.5); color:#cfe; padding:6px 12px; border-radius:10px; font-size:11px; text-align:center; white-space:nowrap; }
+  #dialog { position:absolute; bottom:90px; left:50%; transform:translateX(-50%); width:min(680px, 90vw); background:rgba(10,15,25,.94); border:1px solid rgba(255,255,255,.2); border-radius:16px; padding:16px 20px; color:#fff; font-size:16px; line-height:1.8; display:none; pointer-events:auto; cursor:pointer; z-index:80; }
   #dialog.show { display:block; }
   #dialog .name { color:#ffd166; font-weight:bold; margin-bottom:6px; display:block; }
   #dialog .next { text-align:left; color:#8ecae6; font-size:12px; margin-top:6px; }
-
   #mobileControls { display:none; position:fixed; inset:0; z-index:70; pointer-events:none; }
   #mobileControls.active { display:block; }
-
-  #joystick {
-    position:fixed; bottom:24px; left:24px; width:140px; height:140px;
-    border-radius:50%; background:rgba(255,255,255,.12);
-    border:2px solid rgba(255,255,255,.35); pointer-events:auto; touch-action:none;
-  }
-  #joystickBase {
-    position:absolute; top:50%; left:50%; width:60px; height:60px;
-    margin:-30px 0 0 -30px; border-radius:50%;
-    background:rgba(255,255,255,.6); pointer-events:none;
-  }
-  #lookArea {
-    position:fixed; top:0; right:0; width:50%; height:100%;
-    pointer-events:auto; touch-action:none;
-  }
-  .actionBtn {
-    position:fixed; border-radius:50%; color:#fff;
-    font-family:inherit; pointer-events:auto;
-    display:flex; align-items:center; justify-content:center;
-    border:2px solid rgba(255,255,255,.45);
-    touch-action:none; user-select:none; font-size:15px; font-weight:bold;
-  }
+  #joystick { position:fixed; bottom:24px; left:24px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.35); pointer-events:auto; touch-action:none; }
+  #joystickBase { position:absolute; top:50%; left:50%; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; background:rgba(255,255,255,.6); pointer-events:none; }
+  #lookArea { position:fixed; top:0; right:0; width:50%; height:100%; pointer-events:auto; touch-action:none; }
+  .actionBtn { position:fixed; border-radius:50%; color:#fff; font-family:inherit; pointer-events:auto; display:flex; align-items:center; justify-content:center; border:2px solid rgba(255,255,255,.45); touch-action:none; user-select:none; font-size:15px; font-weight:bold; }
   #jumpBtn { bottom:150px; right:30px; width:76px; height:76px; background:rgba(255,140,66,.75); }
   #jumpBtn:active { background:rgba(255,140,66,.98); transform:scale(.95); }
   #runBtn { bottom:30px; right:130px; width:76px; height:76px; background:rgba(46,204,113,.75); }
@@ -225,7 +116,6 @@
   window.__gameStarted = false;
   window.__callStartGame = null;
   window.__pendingStart = false;
-
   document.addEventListener('DOMContentLoaded', function() {
     var startBtn = document.getElementById('btnStart');
     function onStart(e) {
@@ -235,25 +125,14 @@
     }
     startBtn.addEventListener('click', onStart);
     startBtn.addEventListener('touchend', onStart, { passive:false });
-
-    document.getElementById('btnSettings').addEventListener('click', function(e) {
-      e.preventDefault();
-      document.getElementById('settings').classList.add('open');
-    });
+    document.getElementById('btnSettings').addEventListener('click', function(e) { e.preventDefault(); document.getElementById('settings').classList.add('open'); });
     document.getElementById('btnBack').addEventListener('click', function(e) {
-      e.preventDefault();
-      document.getElementById('settings').classList.remove('open');
+      e.preventDefault(); document.getElementById('settings').classList.remove('open');
       var s = document.getElementById('sens');
       if (s && window.__setSensitivity) window.__setSensitivity(parseFloat(s.value));
     });
-    document.getElementById('btnAbout').addEventListener('click', function(e) {
-      e.preventDefault();
-      document.getElementById('about').classList.add('open');
-    });
-    document.getElementById('btnAboutBack').addEventListener('click', function(e) {
-      e.preventDefault();
-      document.getElementById('about').classList.remove('open');
-    });
+    document.getElementById('btnAbout').addEventListener('click', function(e) { e.preventDefault(); document.getElementById('about').classList.add('open'); });
+    document.getElementById('btnAboutBack').addEventListener('click', function(e) { e.preventDefault(); document.getElementById('about').classList.remove('open'); });
   });
 </script>
 
@@ -268,10 +147,8 @@ const CONFIG = { sensitivity: 1, soundOn: true };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const isMobile = isTouch;
 
-/* ================== رندرر ================== */
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1a2a4a);
-
 const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 400);
 const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference:'default' });
 renderer.setSize(innerWidth, innerHeight);
@@ -303,24 +180,21 @@ scene.add(ground);
 /* ================== شهر ================== */
 const CITY = { block: 40, road: 10, half: 120 };
 const roadMat = new THREE.MeshLambertMaterial({ color:0x1a1a1a });
-const roadMeshes = [];
 for (let i = -3; i <= 3; i++) {
   const p = i * CITY.block;
   const rv = new THREE.Mesh(new THREE.PlaneGeometry(CITY.road, CITY.half*2), roadMat);
   rv.rotation.x = -Math.PI/2; rv.position.set(p, 0.02, 0); scene.add(rv);
-  roadMeshes.push(rv);
   const rh = new THREE.Mesh(new THREE.PlaneGeometry(CITY.half*2, CITY.road), roadMat);
   rh.rotation.x = -Math.PI/2; rh.position.set(0, 0.02, p); scene.add(rh);
-  roadMeshes.push(rh);
 }
 
 function makeWindowTexture() {
   const c = document.createElement('canvas');
   c.width = 64; c.height = 64;
   const g = c.getContext('2d');
-  g.fillStyle = '#2a2a35'; g.fillRect(0,0,64,64);
+  g.fillStyle = '#3a3a45'; g.fillRect(0,0,64,64);
   for (let y=0; y<4; y++) for (let x=0; x<4; x++) {
-    const lit = Math.random() > 0.5;
+    const lit = Math.random() > 0.4;
     g.fillStyle = lit ? '#ffe9a8' : '#1a1a22';
     g.fillRect(x*16+3, y*16+3, 10, 10);
   }
@@ -330,30 +204,110 @@ function makeWindowTexture() {
 }
 const winTex = makeWindowTexture();
 
-const buildingColors = [0x6b7280, 0x8b7355, 0x5c6b8a, 0x9c6b5a, 0x7a8b6b];
-const buildingMats = buildingColors.map(c => new THREE.MeshLambertMaterial({ color:c, map: winTex }));
+// متریال مشترک پنجره‌های مش (برای کیفیت بالاتر)
+const windowMeshMat = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
+const windowDarkMat = new THREE.MeshBasicMaterial({ color:0x1a1a22 });
+const balconyMat = new THREE.MeshLambertMaterial({ color:0x4a4a55 });
+const floorLineMat = new THREE.MeshLambertMaterial({ color:0x50505a });
+
+const buildingColors = [0x8b6f5a, 0x7a8b9c, 0x9c8b7a, 0x6b7a8b, 0x8b7a6b, 0x7a6b8b];
 const buildings = [];
 
 const GH = { x: -70, z: 70, w: 16, d: 14, h: 12 };
 const TREASURE = { x: 110, z: -90 };
 
+// مکان‌های کاپشن (بیرون از ساختمان‌ها، روی فضای باز)
+const JACKET_SPOTS = [
+  { x: 95, z: 75 },
+  { x: -105, z: -85 },
+  { x: 35, z: -105 },
+  { x: 105, z: 15 },
+  { x: -35, z: -35 },
+];
+
+// خونه‌های ایرانی کوچک (یک-دو طبقه با در باز و پنجره)
+const HOUSES = [
+  { x: 55, z: 55, w: 10, d: 9, floors: 1 },
+  { x: -50, z: -55, w: 9, d: 10, floors: 2 },
+  { x: 65, z: -60, w: 11, d: 9, floors: 1 },
+  { x: -95, z: 30, w: 9, d: 11, floors: 2 },
+  { x: 100, z: 95, w: 10, d: 10, floors: 1 },
+  { x: -100, z: -40, w: 9, d: 9, floors: 1 },
+  { x: 20, z: 100, w: 11, d: 9, floors: 2 },
+  { x: -30, z: 95, w: 9, d: 10, floors: 1 },
+];
+
 function nearSpecial(x, z) {
   if (Math.abs(x - GH.x) < 22 && Math.abs(z - GH.z) < 22) return true;
-  if (Math.hypot(x - TREASURE.x, z - TREASURE.z) < 12) return true;
+  if (Math.hypot(x - TREASURE.x, z - TREASURE.z) < 14) return true;
+  for (const j of JACKET_SPOTS) {
+    if (Math.hypot(x - j.x, z - j.z) < 10) return true;
+  }
+  for (const h of HOUSES) {
+    if (Math.abs(x - h.x) < h.w/2 + 6 && Math.abs(z - h.z) < h.d/2 + 6) return true;
+  }
   return false;
 }
 
 function makeBuilding(x, z) {
   const w = 12 + Math.random()*6;
   const d = 12 + Math.random()*6;
-  const h = 14 + Math.random()*28;
-  const mat = buildingMats[Math.floor(Math.random()*buildingMats.length)];
+  const floors = 3 + Math.floor(Math.random()*5);
+  const floorH = 3.5;
+  const h = floors * floorH;
+  const color = buildingColors[Math.floor(Math.random()*buildingColors.length)];
+  const mat = new THREE.MeshLambertMaterial({ color, map: winTex });
   const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   b.position.set(x, h/2, z);
   b.castShadow = !isMobile;
   b.receiveShadow = !isMobile;
   scene.add(b);
   buildings.push({ x, z, w, d, h });
+
+  // خطوط طبقه (نازک و سبک)
+  for (let f = 1; f < floors; f++) {
+    const line = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 0.1, 0.15, d + 0.1),
+      floorLineMat
+    );
+    line.position.set(x, f * floorH, z);
+    scene.add(line);
+  }
+
+  // بالکن روی بعضی طبقه‌ها (فقط دسکتاپ برای لگ نشدن)
+  if (!isMobile && Math.random() > 0.5) {
+    const balconyY = 2 * floorH;
+    const balcony = new THREE.Mesh(
+      new THREE.BoxGeometry(w * 0.4, 0.2, 1.2),
+      balconyMat
+    );
+    balcony.position.set(x + (Math.random()-0.5)*w*0.3, balconyY, z + d/2 + 0.6);
+    scene.add(balcony);
+    // نرده بالکن
+    const rail = new THREE.Mesh(
+      new THREE.BoxGeometry(w * 0.4, 0.9, 0.1),
+      balconyMat
+    );
+    rail.position.set(balcony.position.x, balconyY + 0.55, z + d/2 + 1.15);
+    scene.add(rail);
+  }
+
+  // پنجره‌های اضافی روی نمای جلو (مش نورانی) — فقط تعداد کم برای کیفیت
+  const winCols = Math.floor(w / 3);
+  const winRows = Math.min(floors, 4);
+  for (let r = 0; r < winRows; r++) {
+    for (let c = 0; c < winCols; c++) {
+      if (Math.random() > 0.7) continue;
+      const wx = x - w/2 + 1.5 + c * 3;
+      const wy = 2 + r * floorH;
+      const win = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.4, 1.8),
+        Math.random() > 0.35 ? windowMeshMat : windowDarkMat
+      );
+      win.position.set(wx, wy, z + d/2 + 0.02);
+      scene.add(win);
+    }
+  }
 }
 
 for (let i = -3; i <= 2; i++) {
@@ -362,8 +316,8 @@ for (let i = -3; i <= 2; i++) {
     const cz = j*CITY.block + CITY.block/2;
     const count = 1 + Math.floor(Math.random()*2);
     for (let k=0; k<count; k++) {
-      const ox = (Math.random()-0.5) * (CITY.block - CITY.road - 16);
-      const oz = (Math.random()-0.5) * (CITY.block - CITY.road - 16);
+      const ox = (Math.random()-0.5) * (CITY.block - CITY.road - 18);
+      const oz = (Math.random()-0.5) * (CITY.block - CITY.road - 18);
       const bx = cx + ox, bz = cz + oz;
       if (nearSpecial(bx, bz)) continue;
       makeBuilding(bx, bz);
@@ -390,7 +344,7 @@ for (let i=-3; i<=3; i+=2) for (let j=-3; j<=3; j+=2) {
   makeStreetLamp(i*CITY.block + CITY.road/2 + 1, j*CITY.block + CITY.road/2 + 1);
 }
 
-/* ================== درخت / ماشین ================== */
+/* ================== درخت ================== */
 function makeTree(x, z) {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(
@@ -405,23 +359,73 @@ function makeTree(x, z) {
   leaf.position.y = 3.5; g.add(leaf);
   g.position.set(x, 0, z); scene.add(g);
 }
-function makeCar(x, z, color, rot) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(4, 1, 1.8),
-    new THREE.MeshLambertMaterial({ color })
-  );
-  body.position.y = 0.8; g.add(body);
-  const cabin = new THREE.Mesh(
-    new THREE.BoxGeometry(2.2, 0.8, 1.6),
-    new THREE.MeshLambertMaterial({ color:0x111820 })
-  );
-  cabin.position.set(-0.2, 1.6, 0); g.add(cabin);
-  g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
-}
 for (let i=-2; i<=2; i++) {
   makeTree(i*CITY.block + 18, 18 + i*10);
-  makeCar(i*CITY.block + 3.2, 22 + i*12, [0xff5e5e,0x4a90e2,0x2ecc71,0xf1c40f][(i+10)%4], Math.PI/2);
+}
+
+/* ================== ماشین باکیفیت‌تر ================== */
+const carBodyMats = {
+  red: new THREE.MeshLambertMaterial({ color:0xd94a4a }),
+  blue: new THREE.MeshLambertMaterial({ color:0x4a7ad9 }),
+  green: new THREE.MeshLambertMaterial({ color:0x4ad97a }),
+  yellow: new THREE.MeshLambertMaterial({ color:0xf1c40f }),
+  white: new THREE.MeshLambertMaterial({ color:0xe8e8e8 }),
+  black: new THREE.MeshLambertMaterial({ color:0x222222 }),
+};
+const glassMat = new THREE.MeshLambertMaterial({ color:0x1a2a3a });
+const tireMat = new THREE.MeshLambertMaterial({ color:0x0a0a0a });
+const rimMat = new THREE.MeshLambertMaterial({ color:0xcccccc });
+const headlightMat = new THREE.MeshBasicMaterial({ color:0xffffcc });
+const taillightMat = new THREE.MeshBasicMaterial({ color:0xff3333 });
+
+function makeCar(x, z, bodyMat, rot) {
+  const g = new THREE.Group();
+  // بدنه اصلی
+  const body = new THREE.Mesh(new THREE.BoxGeometry(4, 0.9, 1.8), bodyMat);
+  body.position.y = 0.75; g.add(body);
+  // کاپوت (جلو)
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 1.7), bodyMat);
+  hood.position.set(1.6, 1.1, 0); g.add(hood);
+  // کابین
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(2, 0.9, 1.6), glassMat);
+  cabin.position.set(-0.2, 1.55, 0); g.add(cabin);
+  // سقف
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.2, 1.55), bodyMat);
+  roof.position.set(-0.2, 2.1, 0); g.add(roof);
+  // چرخ‌ها با رینگ
+  for (const [wx, wz] of [[-1.3,0.95],[1.3,0.95],[-1.3,-0.95],[1.3,-0.95]]) {
+    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 12), tireMat);
+    tire.rotation.x = Math.PI/2;
+    tire.position.set(wx, 0.45, wz);
+    g.add(tire);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.37, 8), rimMat);
+    rim.rotation.x = Math.PI/2;
+    rim.position.set(wx, 0.45, wz);
+    g.add(rim);
+  }
+  // چراغ جلو
+  const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.35), headlightMat);
+  hlL.position.set(2.05, 0.9, 0.6); g.add(hlL);
+  const hlR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.35), headlightMat);
+  hlR.position.set(2.05, 0.9, -0.6); g.add(hlR);
+  // چراغ عقب
+  const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.35), taillightMat);
+  tlL.position.set(-2.05, 0.9, 0.6); g.add(tlL);
+  const tlR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.35), taillightMat);
+  tlR.position.set(-2.05, 0.9, -0.6); g.add(tlR);
+  // آینه‌ها
+  for (const sz of [-1, 1]) {
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.3), bodyMat);
+    mirror.position.set(0.9, 1.5, sz*0.95);
+    g.add(mirror);
+  }
+  g.position.set(x, 0, z); g.rotation.y = rot;
+  scene.add(g);
+}
+const carColors = [carBodyMats.red, carBodyMats.blue, carBodyMats.green, carBodyMats.yellow, carBodyMats.white, carBodyMats.black];
+for (let i=-2; i<=2; i++) {
+  makeCar(i*CITY.block + 3.2, 22 + i*12, carColors[(i+10)%carColors.length], Math.PI/2);
+  makeCar(i*CITY.block - 3.2, -25 + i*12, carColors[(i+2)%carColors.length], -Math.PI/2);
 }
 
 /* ================== جوی آب ================== */
@@ -440,7 +444,6 @@ const houseGroup = new THREE.Group();
 const wallMat = new THREE.MeshLambertMaterial({ color:0xd9c4a3 });
 const floorMat = new THREE.MeshLambertMaterial({ color:0x8a6a4a });
 const roofMat = new THREE.MeshLambertMaterial({ color:0x8b2f2f });
-
 const WH = 8, WT = 0.6, DOOR_W = 4, DOOR_H = 6;
 
 const wallBack = new THREE.Mesh(new THREE.BoxGeometry(GH.w, WH, WT), wallMat);
@@ -456,14 +459,10 @@ const wallFrontR = new THREE.Mesh(new THREE.BoxGeometry(frontPartW, WH, WT), wal
 wallFrontR.position.set((DOOR_W/2 + frontPartW/2), WH/2, GH.d/2); houseGroup.add(wallFrontR);
 const wallTop = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W, WH - DOOR_H, WT), wallMat);
 wallTop.position.set(0, DOOR_H + (WH-DOOR_H)/2, GH.d/2); houseGroup.add(wallTop);
-
 const floor = new THREE.Mesh(new THREE.BoxGeometry(GH.w - WT, 0.2, GH.d - WT), floorMat);
 floor.position.y = 0.1; floor.receiveShadow = !isMobile; houseGroup.add(floor);
-
 const roof = new THREE.Mesh(new THREE.ConeGeometry(13, 6, 4), roofMat);
-roof.position.y = WH + 3; roof.rotation.y = Math.PI/4; roof.castShadow = !isMobile;
-houseGroup.add(roof);
-
+roof.position.y = WH + 3; roof.rotation.y = Math.PI/4; roof.castShadow = !isMobile; houseGroup.add(roof);
 const doorFrameMat = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
 const dfL = new THREE.Mesh(new THREE.BoxGeometry(0.3, DOOR_H, 0.4), doorFrameMat);
 dfL.position.set(-DOOR_W/2, DOOR_H/2, GH.d/2); houseGroup.add(dfL);
@@ -471,7 +470,6 @@ const dfR = new THREE.Mesh(new THREE.BoxGeometry(0.3, DOOR_H, 0.4), doorFrameMat
 dfR.position.set(DOOR_W/2, DOOR_H/2, GH.d/2); houseGroup.add(dfR);
 const dfT = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W+0.3, 0.3, 0.4), doorFrameMat);
 dfT.position.set(0, DOOR_H, GH.d/2); houseGroup.add(dfT);
-
 const winMat = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
 const winFrameMat = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
 for (const wx of [-4.5, 4.5]) {
@@ -492,6 +490,91 @@ if (!isMobile) {
 houseGroup.position.set(GH.x, 0, GH.z);
 scene.add(houseGroup);
 
+/* ================== خونه‌های ایرانی کوچک (در باز + پنجره) ================== */
+const iranHouseWalls = [];
+const iranHouseRoofs = [];
+
+function makeIranHouse(x, z, w, d, floors) {
+  const g = new THREE.Group();
+  const floorH = 3.5;
+  const totalH = floors * floorH;
+
+  // دیوارها (۴ تا) با در باز روی دیوار جلو
+  const doorW = 2.4, doorH = 3;
+  const wallM = new THREE.MeshLambertMaterial({ color:0xe8d5b8 });
+  const roofM = new THREE.MeshLambertMaterial({ color:0x8b4a2f });
+  const WT = 0.4;
+  const frontPartW = (w - doorW) / 2;
+
+  // دیوار عقب
+  const wb = new THREE.Mesh(new THREE.BoxGeometry(w, totalH, WT), wallM);
+  wb.position.set(0, totalH/2, -d/2); g.add(wb);
+  // دیوار چپ
+  const wl = new THREE.Mesh(new THREE.BoxGeometry(WT, totalH, d), wallM);
+  wl.position.set(-w/2, totalH/2, 0); g.add(wl);
+  // دیوار راست
+  const wr = new THREE.Mesh(new THREE.BoxGeometry(WT, totalH, d), wallM);
+  wr.position.set(w/2, totalH/2, 0); g.add(wr);
+  // دیوار جلو (چپ + راست + بالا)
+  const wfl = new THREE.Mesh(new THREE.BoxGeometry(frontPartW, totalH, WT), wallM);
+  wfl.position.set(-(doorW/2 + frontPartW/2), totalH/2, d/2); g.add(wfl);
+  const wfr = new THREE.Mesh(new THREE.BoxGeometry(frontPartW, totalH, WT), wallM);
+  wfr.position.set((doorW/2 + frontPartW/2), totalH/2, d/2); g.add(wfr);
+  const wft = new THREE.Mesh(new THREE.BoxGeometry(doorW, totalH - doorH, WT), wallM);
+  wft.position.set(0, doorH + (totalH - doorH)/2, d/2); g.add(wft);
+
+  // کف
+  const f = new THREE.Mesh(new THREE.BoxGeometry(w - WT, 0.15, d - WT), new THREE.MeshLambertMaterial({ color:0x9a7a5a }));
+  f.position.y = 0.075; g.add(f);
+
+  // سقف شیب‌دار (شیروانی)
+  const roofG = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.75, 2.5, 4), roofM);
+  roofG.position.y = totalH + 1.25;
+  roofG.rotation.y = Math.PI/4;
+  g.add(roofG);
+
+  // در چوبی قوسی (باز)
+  const doorM = new THREE.MeshLambertMaterial({ color:0x6b3a1a });
+  // چارچوب
+  const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.15, doorH, 0.25), doorM);
+  frameL.position.set(-doorW/2, doorH/2, d/2); g.add(frameL);
+  const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.15, doorH, 0.25), doorM);
+  frameR.position.set(doorW/2, doorH/2, d/2); g.add(frameR);
+  // در باز (چرخیده بیرون)
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.1, doorH - 0.2, doorW - 0.3), doorM);
+  leaf.position.set(doorW/2 + 0.05, doorH/2, d/2 + (doorW - 0.3)/2);
+  g.add(leaf);
+
+  // پنجره‌های قوسی روی نمای جلو و بغل
+  const iwMat = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
+  const iwFrame = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
+  // جلو (2 تا اطراف در)
+  for (const sx of [-1, 1]) {
+    const wx = sx * (doorW/2 + frontPartW/2);
+    const wy = doorH + 0.8;
+    if (wy < totalH - 0.5) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), iwMat);
+      w.position.set(wx, wy, d/2 + 0.05); g.add(w);
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, 0.1), iwFrame);
+      fr.position.set(wx, wy, d/2); g.add(fr);
+    }
+  }
+  // بغل (چپ و راست)
+  for (const sz of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), iwMat);
+    w.position.set(-w/2 - 0.05, 2, sz * d * 0.25); w.rotation.y = -Math.PI/2; g.add(w);
+    const w2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), iwMat);
+    w2.position.set(w/2 + 0.05, 2, sz * d * 0.25); w2.rotation.y = Math.PI/2; g.add(w2);
+  }
+
+  g.position.set(x, 0, z);
+  scene.add(g);
+  iranHouseWalls.push({ x, z, w, d, h: totalH });
+}
+for (const h of HOUSES) {
+  makeIranHouse(h.x, h.z, h.w, h.d, h.floors);
+}
+
 /* ================== ننه جون ================== */
 function makeGrandma() {
   const g = new THREE.Group();
@@ -500,7 +583,6 @@ function makeGrandma() {
   const hairMat = new THREE.MeshLambertMaterial({ color:0xdddddd });
   const shawlMat = new THREE.MeshLambertMaterial({ color:0x8a2a3a });
   const stickMat = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
-
   const skirt = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.6, 14), dressMat);
   skirt.position.y = 1.8; g.add(skirt);
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 1.6, 12), dressMat);
@@ -509,13 +591,10 @@ function makeGrandma() {
   shawl.position.y = 4.7; g.add(shawl);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 12), skinMat);
   head.position.set(0, 5.5, 0.25); g.add(head);
-  const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(1.0, 16, 12, 0, Math.PI*2, 0, Math.PI*0.6), hairMat
-  );
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(1.0, 16, 12, 0, Math.PI*2, 0, Math.PI*0.6), hairMat);
   hair.position.set(0, 5.65, 0.2); g.add(hair);
   const bun = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), hairMat);
   bun.position.set(0, 6.3, -0.1); g.add(bun);
-
   const eyeMat = new THREE.MeshBasicMaterial({ color:0x1a1a2a });
   for (const sx of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), eyeMat);
@@ -526,14 +605,8 @@ function makeGrandma() {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 6, 12), glassMat);
     rim.position.set(sx*0.3, 5.6, 1.15); g.add(rim);
   }
-  const mouth = new THREE.Mesh(
-    new THREE.TorusGeometry(0.2, 0.04, 6, 12, Math.PI),
-    new THREE.MeshLambertMaterial({ color:0xa03050 })
-  );
-  mouth.position.set(0, 5.25, 1.05);
-  mouth.rotation.z = Math.PI;
-  g.add(mouth);
-
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 6, 12, Math.PI), new THREE.MeshLambertMaterial({ color:0xa03050 }));
+  mouth.position.set(0, 5.25, 1.05); mouth.rotation.z = Math.PI; g.add(mouth);
   const armGeo = new THREE.CylinderGeometry(0.2, 0.18, 2.2, 8);
   const armL = new THREE.Mesh(armGeo, skinMat);
   armL.position.set(-1.2, 4.0, 0.2); armL.rotation.z = 0.35; g.add(armL);
@@ -550,18 +623,10 @@ scene.add(grandma);
 
 /* ================== گنج مخفی ================== */
 const treasureGroup = new THREE.Group();
-const chestBase = new THREE.Mesh(
-  new THREE.BoxGeometry(2.4, 1.2, 1.6),
-  new THREE.MeshLambertMaterial({ color:0x6b3a1a })
-);
+const chestBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 1.6), new THREE.MeshLambertMaterial({ color:0x6b3a1a }));
 chestBase.position.y = 0.6; treasureGroup.add(chestBase);
-const chestLid = new THREE.Mesh(
-  new THREE.BoxGeometry(2.4, 0.2, 1.6),
-  new THREE.MeshLambertMaterial({ color:0x8b4a2a })
-);
-chestLid.position.set(0, 1.4, -0.8);
-chestLid.rotation.x = -0.8;
-treasureGroup.add(chestLid);
+const chestLid = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.2, 1.6), new THREE.MeshLambertMaterial({ color:0x8b4a2a }));
+chestLid.position.set(0, 1.4, -0.8); chestLid.rotation.x = -0.8; treasureGroup.add(chestLid);
 const goldMat = new THREE.MeshBasicMaterial({ color:0xffd700 });
 for (const [gx, gy, gz, gr] of [[-0.5,0.9,0,0.4],[0.5,0.85,0.2,0.35],[0,1.0,-0.3,0.3]]) {
   const g = new THREE.Mesh(new THREE.SphereGeometry(gr, 8, 6), goldMat);
@@ -575,26 +640,22 @@ treasureGroup.position.set(TREASURE.x, 0, TREASURE.z);
 treasureGroup.rotation.y = Math.random() * Math.PI * 2;
 scene.add(treasureGroup);
 
-/* ================== ۵ کاپشن ================== */
+/* ================== کاپشن‌ها (فقط بعد از فصل ۱ اسپان می‌شن) ================== */
+const jacketColors = [0xd94a4a, 0x4a7ad9, 0x4ad97a, 0xd9a64a, 0x9b4ad9];
+const jackets = [];
+let jacketsSpawned = false;
+
 function makeJacket(x, z, color) {
   const g = new THREE.Group();
   const mat = new THREE.MeshLambertMaterial({ color });
-  // بدن کاپشن
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 1.1, 10), mat);
   body.position.y = 0.9; g.add(body);
-  // آستین چپ
   const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.9, 8), mat);
-  armL.position.set(-0.65, 0.95, 0);
-  armL.rotation.z = 0.5; g.add(armL);
-  // آستین راست
+  armL.position.set(-0.65, 0.95, 0); armL.rotation.z = 0.5; g.add(armL);
   const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.9, 8), mat);
-  armR.position.set(0.65, 0.95, 0);
-  armR.rotation.z = -0.5; g.add(armR);
-  // یقه
+  armR.position.set(0.65, 0.95, 0); armR.rotation.z = -0.5; g.add(armR);
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.1, 6, 12), mat);
-  collar.position.y = 1.5;
-  collar.rotation.x = Math.PI/2; g.add(collar);
-  // هاله نور (مش نورانی)
+  collar.position.y = 1.5; collar.rotation.x = Math.PI/2; g.add(collar);
   const halo = new THREE.Mesh(
     new THREE.SphereGeometry(0.9, 8, 6),
     new THREE.MeshBasicMaterial({ color:0xffdd88, transparent:true, opacity:0.25 })
@@ -606,25 +667,18 @@ function makeJacket(x, z, color) {
   return g;
 }
 
-const jacketColors = [0xd94a4a, 0x4a7ad9, 0x4ad97a, 0xd9a64a, 0x9b4ad9];
-const jackets = [];
-// ۵ نقطه پخش‌شده در شهر (نه نزدیک خونه/گنج/اسپاون)
-const jacketSpots = [
-  { x: 90, z: 70 },
-  { x: -100, z: -80 },
-  { x: 30, z: -100 },
-  { x: 100, z: 20 },
-  { x: -30, z: -30 },
-];
-for (let i = 0; i < jacketSpots.length; i++) {
-  jackets.push(makeJacket(jacketSpots[i].x, jacketSpots[i].z, jacketColors[i]));
+function spawnJackets() {
+  if (jacketsSpawned) return;
+  jacketsSpawned = true;
+  for (let i = 0; i < JACKET_SPOTS.length; i++) {
+    jackets.push(makeJacket(JACKET_SPOTS[i].x, JACKET_SPOTS[i].z, jacketColors[i]));
+  }
 }
-// کامپس به نزدیک‌ترین کاپشن
 
-/* ================== برف (ذرات) ================== */
+/* ================== برف ================== */
 let snowActive = false;
 let snowPoints = null;
-let snowCount = 800;
+const snowCount = 800;
 function createSnow() {
   const geo = new THREE.BufferGeometry();
   const positions = new Float32Array(snowCount * 3);
@@ -635,11 +689,8 @@ function createSnow() {
   }
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   const mat = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: isMobile ? 0.35 : 0.3,
-    transparent: true,
-    opacity: 0.85,
-    depthWrite: false,
+    color: 0xffffff, size: isMobile ? 0.35 : 0.3,
+    transparent: true, opacity: 0.85, depthWrite: false,
   });
   snowPoints = new THREE.Points(geo, mat);
   snowPoints.position.copy(player.pos);
@@ -649,11 +700,10 @@ function updateSnow(dt) {
   if (!snowPoints) return;
   const pos = snowPoints.geometry.attributes.position;
   const arr = pos.array;
-  const half = snowCount * 3;
   for (let i = 0; i < snowCount; i++) {
     const ix = i*3;
-    arr[ix+1] -= dt * (4 + Math.random()*2); // سرعت سقوط
-    arr[ix]   += dt * (Math.sin(i + performance.now()*0.001) * 0.5); // لرزش
+    arr[ix+1] -= dt * (4 + Math.random()*2);
+    arr[ix]   += dt * (Math.sin(i + performance.now()*0.001) * 0.5);
     if (arr[ix+1] < 0) {
       arr[ix]     = (Math.random() - 0.5) * 80;
       arr[ix+1]   = 40;
@@ -661,7 +711,6 @@ function updateSnow(dt) {
     }
   }
   pos.needsUpdate = true;
-  // دنبال کردن بازیکن
   snowPoints.position.x = player.pos.x;
   snowPoints.position.z = player.pos.z;
 }
@@ -687,11 +736,8 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') toggleMenu();
 });
 addEventListener('keyup', e => keys[e.code] = false);
-
 renderer.domElement.addEventListener('click', () => {
-  if (!isTouch && !pointerLocked && !dialogActive && gameStarted) {
-    renderer.domElement.requestPointerLock?.();
-  }
+  if (!isTouch && !pointerLocked && !dialogActive && gameStarted) renderer.domElement.requestPointerLock?.();
 });
 document.addEventListener('pointerlockchange', () => {
   pointerLocked = document.pointerLockElement === renderer.domElement;
@@ -792,6 +838,10 @@ function collide(pos) {
       else pos.z += dz < 0 ? -dz : dz;
     }
   }
+  // خونه‌های ایرانی کوچک (فقط دیوارها، در بازه)
+  for (const h of iranHouseWalls) {
+    collideIranHouse(pos, h);
+  }
   collideHouse(pos);
   const lim = CITY.half - 2;
   pos.x = Math.max(-lim, Math.min(lim, pos.x));
@@ -803,24 +853,34 @@ function collideHouse(pos) {
   const hx = GH.x, hz = GH.z, w = GH.w, d = GH.d;
   const halfW = w/2, halfD = d/2;
   const doorHalf = DOOR_W / 2 - r;
+  if (Math.abs(pos.z - (hz - halfD)) < r + WT/2 && Math.abs(pos.x - hx) < halfW + r) pos.z = hz - halfD + r + WT/2;
+  if (Math.abs(pos.x - (hx - halfW)) < r + WT/2 && Math.abs(pos.z - hz) < halfD + r) pos.x = hx - halfW + r + WT/2;
+  if (Math.abs(pos.x - (hx + halfW)) < r + WT/2 && Math.abs(pos.z - hz) < halfD + r) pos.x = hx + halfW - r - WT/2;
+  if (Math.abs(pos.z - (hz + halfD)) < r + WT/2 && Math.abs(pos.x - hx) < halfW + r) {
+    if (Math.abs(pos.x - hx) < doorHalf) { /* عبور */ }
+    else {
+      if (pos.z > hz + halfD) pos.z = hz + halfD + r + WT/2;
+      else pos.z = hz + halfD - r - WT/2;
+    }
+  }
+}
 
-  if (Math.abs(pos.z - (hz - halfD)) < r + WT/2 &&
-      Math.abs(pos.x - hx) < halfW + r) {
-    pos.z = hz - halfD + r + WT/2;
-  }
-  if (Math.abs(pos.x - (hx - halfW)) < r + WT/2 &&
-      Math.abs(pos.z - hz) < halfD + r) {
-    pos.x = hx - halfW + r + WT/2;
-  }
-  if (Math.abs(pos.x - (hx + halfW)) < r + WT/2 &&
-      Math.abs(pos.z - hz) < halfD + r) {
-    pos.x = hx + halfW - r - WT/2;
-  }
-  if (Math.abs(pos.z - (hz + halfD)) < r + WT/2 &&
-      Math.abs(pos.x - hx) < halfW + r) {
-    if (Math.abs(pos.x - hx) < doorHalf) {
-      // عبور از در
-    } else {
+function collideIranHouse(pos, h) {
+  const r = player.radius;
+  const hx = h.x, hz = h.z, w = h.w, d = h.d;
+  const halfW = w/2, halfD = d/2;
+  const WT = 0.4;
+  const doorW = 2.4, doorHalf = doorW / 2 - r;
+  // عقب
+  if (Math.abs(pos.z - (hz - halfD)) < r + WT/2 && Math.abs(pos.x - hx) < halfW + r) pos.z = hz - halfD + r + WT/2;
+  // چپ
+  if (Math.abs(pos.x - (hx - halfW)) < r + WT/2 && Math.abs(pos.z - hz) < halfD + r) pos.x = hx - halfW + r + WT/2;
+  // راست
+  if (Math.abs(pos.x - (hx + halfW)) < r + WT/2 && Math.abs(pos.z - hz) < halfD + r) pos.x = hx + halfW - r - WT/2;
+  // جلو با دهانه در
+  if (Math.abs(pos.z - (hz + halfD)) < r + WT/2 && Math.abs(pos.x - hx) < halfW + r) {
+    if (Math.abs(pos.x - hx) < doorHalf) { /* عبور */ }
+    else {
       if (pos.z > hz + halfD) pos.z = hz + halfD + r + WT/2;
       else pos.z = hz + halfD - r - WT/2;
     }
@@ -838,15 +898,12 @@ function initAudio() {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const bufSize = 2 * audioCtx.sampleRate;
 
-    // باد
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
     let last = 0;
     for (let i = 0; i < bufSize; i++) {
       const white = Math.random()*2 - 1;
-      data[i] = (last + 0.02*white) / 1.02;
-      last = data[i];
-      data[i] *= 3.5;
+      data[i] = (last + 0.02*white) / 1.02; last = data[i]; data[i] *= 3.5;
     }
     const noise = audioCtx.createBufferSource();
     noise.buffer = buf; noise.loop = true;
@@ -858,7 +915,6 @@ function initAudio() {
     noise.start();
     windNode = { gain, filt };
 
-    // آب
     const buf2 = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data2 = buf2.getChannelData(0);
     for (let i = 0; i < bufSize; i++) data2[i] = Math.random()*2 - 1;
@@ -872,7 +928,6 @@ function initAudio() {
     noise2.start();
     waterNode = { gain: gain2 };
 
-    // برف (فقط وقتی فعال بشه)
     const buf3 = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data3 = buf3.getChannelData(0);
     for (let i = 0; i < bufSize; i++) data3[i] = Math.random()*2 - 1;
@@ -888,7 +943,38 @@ function initAudio() {
   } catch(e) { console.warn('audio', e); }
 }
 
+// صدای «دینگ» برداشتن کاپشن
+function playPickupSound() {
+  if (!audioCtx || !CONFIG.soundOn) return;
+  try {
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.25, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.4);
+    // یه هارمونیک دوم
+    const osc2 = audioCtx.createOscillator();
+    const g2 = audioCtx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(1760, now + 0.05);
+    g2.gain.setValueAtTime(0, now + 0.05);
+    g2.gain.linearRampToValueAtTime(0.15, now + 0.06);
+    g2.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc2.connect(g2); g2.connect(audioCtx.destination);
+    osc2.start(now + 0.05); osc2.stop(now + 0.4);
+  } catch(e) {}
+}
+
+/* صدای فارسی — فقط برای راوی (ننه جون حذف شد) */
 function speakPersian(text) {
+  // دیالوگ‌های ننه جون صداشون حذف شده
+  // فقط راوی/فصل‌ها صدا دارن
   if (!CONFIG.soundOn || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
@@ -927,7 +1013,8 @@ function renderLine() {
   const line = dialogQueue[dialogIndex];
   dialogName.textContent = line.who;
   dialogText.textContent = line.text;
-  speakPersian(line.text);
+  // فقط دیالوگ راوی صدا داره، ننه جون نه
+  if (line.who === 'راوی') speakPersian(line.text);
 }
 function nextLine() {
   dialogIndex++;
@@ -956,31 +1043,17 @@ let winterActive = false;
 function activateWinter() {
   if (winterActive) return;
   winterActive = true;
-
-  // رنگ آسمان و مه
   scene.background = new THREE.Color(0xc8d8e8);
   scene.fog = new THREE.Fog(0xc8d8e8, 40, 180);
-
-  // زمین سفید برفی
   groundMat.color.setHex(0xe8f0f8);
-
-  // نور سردتر
   sun.color.setHex(0xdde8ff);
   sun.intensity = 0.9;
   ambient.intensity = 0.85;
-
-  // خیابان‌ها کمی روشن‌تر
   roadMat.color.setHex(0x4a5a6a);
-
-  // فعال کردن برف
   snowActive = true;
   if (!snowPoints) createSnow();
-
-  // صدای برف + باد شدیدتر
   if (snowNode) snowNode.gain.gain.value = 0.08;
   if (windNode) windNode.gain.gain.value = 0.22;
-
-  // جوی آب یخ‌زده
   stream.material.color.setHex(0x9ac0d8);
 }
 
@@ -1029,7 +1102,6 @@ function toggleMenu() {
   }
 }
 
-/* ================== کامپس ================== */
 function getNearestJacket() {
   let best = null, bestD = Infinity;
   for (const j of jackets) {
@@ -1074,17 +1146,14 @@ function animate(now) {
     const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
     const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
     const move = new THREE.Vector3();
-
     if (keys['KeyW'] || keys['ArrowUp']) move.add(forward);
     if (keys['KeyS'] || keys['ArrowDown']) move.sub(forward);
     if (keys['KeyD'] || keys['ArrowRight']) move.add(right);
     if (keys['KeyA'] || keys['ArrowLeft']) move.sub(right);
-
     if (joy.active) {
       move.addScaledVector(forward, -joy.y);
       move.addScaledVector(right, joy.x);
     }
-
     const running = runOn || keys['ShiftLeft'] || keys['ShiftRight'];
     const speed = running ? 18 : 10;
     if (move.lengthSq() > 0) {
@@ -1093,19 +1162,13 @@ function animate(now) {
       player.pos.z += move.z;
       collide(player.pos);
     }
-
-    if (keys['Space'] && player.onGround) {
-      player.vel.y = 8;
-      player.onGround = false;
-    }
+    if (keys['Space'] && player.onGround) { player.vel.y = 8; player.onGround = false; }
   }
 
   player.vel.y -= 25 * dt;
   player.pos.y += player.vel.y * dt;
   if (player.pos.y <= player.height) {
-    player.pos.y = player.height;
-    player.vel.y = 0;
-    player.onGround = true;
+    player.pos.y = player.height; player.vel.y = 0; player.onGround = true;
   }
 
   camera.position.copy(player.pos);
@@ -1166,18 +1229,17 @@ function animate(now) {
       showDialog([
         { who:'راوی', text:'صندوق گنج رو پیدا کردی! طلاها می‌درخشن...' },
         { who:'راوی', text:'یهو هوا داره عوض می‌شه... سرد شده! انگار زمستون از راه رسید.' },
-      ], () => {
-        storyStage = 'chapter1';
-      });
+      ], () => { storyStage = 'chapter1'; });
     }
   }
 
-  // تسک ۴: فصل ۱ - سرمای شدید
+  // فصل ۱
   if (gameStarted && storyStage === 'chapter1') {
     storyStage = 'chapter1Cutscene';
     showChapterBanner();
     setTimeout(() => {
       activateWinter();
+      spawnJackets(); // کاپشن‌ها الان اسپان می‌شن
       task4El.classList.remove('hidden');
       task4Label.textContent = `۵ کاپشن پیدا کن (0/5)`;
       storyStage = 'findJackets';
@@ -1199,6 +1261,7 @@ function animate(now) {
         j.userData.collected = true;
         j.visible = false;
         jacketsCollected++;
+        playPickupSound();
         task4Label.textContent = `۵ کاپشن پیدا کن (${jacketsCollected}/5)`;
         if (jacketsCollected >= jacketsTotal) {
           task4El.classList.add('done');
@@ -1212,10 +1275,8 @@ function animate(now) {
     }
   }
 
-  // برف
   if (snowActive) updateSnow(dt);
 
-  // صداها
   if (waterNode && audioCtx && CONFIG.soundOn) {
     const dx = player.pos.x - streamPos.x;
     const dz = player.pos.z - streamPos.z;
@@ -1233,7 +1294,6 @@ function animate(now) {
 }
 requestAnimationFrame(animate);
 
-/* ================== اتصال به UI ================== */
 window.__callStartGame = startGame;
 window.__setSensitivity = (v) => { CONFIG.sensitivity = v; };
 if (window.__pendingStart) {
