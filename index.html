@@ -148,7 +148,6 @@ const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in win
 const isMobile = isTouch;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1a2a4a);
 const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 400);
 const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference:'default' });
 renderer.setSize(innerWidth, innerHeight);
@@ -157,10 +156,32 @@ renderer.shadowMap.enabled = !isMobile;
 renderer.shadowMap.type = THREE.BasicShadowMap;
 document.getElementById('game').appendChild(renderer.domElement);
 
+/* ================== آسمان زیبا ================== */
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  uniforms: {
+    topColor:    { value: new THREE.Color(0x1a4a8a) },
+    midColor:    { value: new THREE.Color(0x6aa8e0) },
+    bottomColor: { value: new THREE.Color(0xffc48a) },
+  },
+  vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `
+    varying vec3 vPos;
+    uniform vec3 topColor, midColor, bottomColor;
+    void main(){
+      float h = normalize(vPos).y;
+      vec3 col = mix(bottomColor, midColor, smoothstep(-0.05, 0.3, h));
+      col = mix(col, topColor, smoothstep(0.3, 0.9, h));
+      gl_FragColor = vec4(col, 1.0);
+    }`
+});
+const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(350, 32, 16), skyMat);
+scene.add(skyMesh);
+
 /* ================== نور ================== */
-const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+const ambient = new THREE.AmbientLight(0xffffff, 0.75);
 scene.add(ambient);
-const sun = new THREE.DirectionalLight(0xffe0b0, 1.2);
+const sun = new THREE.DirectionalLight(0xffe0b0, 1.3);
 sun.position.set(60, 90, 40);
 if (!isMobile) {
   sun.castShadow = true;
@@ -171,7 +192,7 @@ if (!isMobile) {
 scene.add(sun);
 
 /* ================== زمین ================== */
-const groundMat = new THREE.MeshLambertMaterial({ color:0x1f3a2a });
+const groundMat = new THREE.MeshLambertMaterial({ color:0x4a8a3a });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), groundMat);
 ground.rotation.x = -Math.PI/2;
 ground.receiveShadow = !isMobile;
@@ -179,139 +200,166 @@ scene.add(ground);
 
 /* ================== شهر ================== */
 const CITY = { block: 40, road: 10, half: 120 };
-const roadMat = new THREE.MeshLambertMaterial({ color:0x1a1a1a });
+const roadMat = new THREE.MeshLambertMaterial({ color:0x2a2a2a });
+const lineYellow = new THREE.MeshBasicMaterial({ color:0xffd166 });
+const lineWhite = new THREE.MeshBasicMaterial({ color:0xffffff });
+const curbMat = new THREE.MeshLambertMaterial({ color:0x8a8a8a });
+
+// خیابان‌ها با جزئیات
 for (let i = -3; i <= 3; i++) {
   const p = i * CITY.block;
+  // خیابان عمودی
   const rv = new THREE.Mesh(new THREE.PlaneGeometry(CITY.road, CITY.half*2), roadMat);
   rv.rotation.x = -Math.PI/2; rv.position.set(p, 0.02, 0); scene.add(rv);
+  // خط وسط زرد (خط‌چین)
+  for (let z = -CITY.half; z < CITY.half; z += 6) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 3), lineYellow);
+    dash.rotation.x = -Math.PI/2; dash.position.set(p, 0.03, z); scene.add(dash);
+  }
+  // جدول‌ها
+  for (const side of [-1, 1]) {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, CITY.half*2), curbMat);
+    curb.position.set(p + side*(CITY.road/2), 0.125, 0); scene.add(curb);
+  }
+  // خیابان افقی
   const rh = new THREE.Mesh(new THREE.PlaneGeometry(CITY.half*2, CITY.road), roadMat);
   rh.rotation.x = -Math.PI/2; rh.position.set(0, 0.02, p); scene.add(rh);
-}
-
-function makeWindowTexture() {
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 64;
-  const g = c.getContext('2d');
-  g.fillStyle = '#3a3a45'; g.fillRect(0,0,64,64);
-  for (let y=0; y<4; y++) for (let x=0; x<4; x++) {
-    const lit = Math.random() > 0.4;
-    g.fillStyle = lit ? '#ffe9a8' : '#1a1a22';
-    g.fillRect(x*16+3, y*16+3, 10, 10);
+  for (let x = -CITY.half; x < CITY.half; x += 6) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.3), lineYellow);
+    dash.rotation.x = -Math.PI/2; dash.position.set(x, 0.03, p); scene.add(dash);
   }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
+  for (const side of [-1, 1]) {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(CITY.half*2, 0.25, 0.4), curbMat);
+    curb.position.set(0, 0.125, p + side*(CITY.road/2)); scene.add(curb);
+  }
 }
-const winTex = makeWindowTexture();
+// خط عابر پیاده در تقاطع‌ها (چند تا)
+for (const ix of [-2, 0, 2]) for (const iz of [-2, 0, 2]) {
+  const cx = ix * CITY.block, cz = iz * CITY.block;
+  for (let k = -3; k <= 3; k++) {
+    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 3), lineWhite);
+    stripe.rotation.x = -Math.PI/2;
+    stripe.position.set(cx + k*1.2, 0.035, cz + CITY.road/2 + 2);
+    scene.add(stripe);
+  }
+}
 
-// متریال مشترک پنجره‌های مش (برای کیفیت بالاتر)
-const windowMeshMat = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
-const windowDarkMat = new THREE.MeshBasicMaterial({ color:0x1a1a22 });
-const balconyMat = new THREE.MeshLambertMaterial({ color:0x4a4a55 });
-const floorLineMat = new THREE.MeshLambertMaterial({ color:0x50505a });
-
-const buildingColors = [0x8b6f5a, 0x7a8b9c, 0x9c8b7a, 0x6b7a8b, 0x8b7a6b, 0x7a6b8b];
-const buildings = [];
-
-const GH = { x: -70, z: 70, w: 16, d: 14, h: 12 };
+/* ================== خونه‌های آجری قدیمی ایرانی (جای آپارتمان‌ها) ================== */
+const GH = { x: -70, z: 70, w: 16, d: 14, h: 8 };
 const TREASURE = { x: 110, z: -90 };
-
-// مکان‌های کاپشن (بیرون از ساختمان‌ها، روی فضای باز)
 const JACKET_SPOTS = [
-  { x: 95, z: 75 },
-  { x: -105, z: -85 },
-  { x: 35, z: -105 },
-  { x: 105, z: 15 },
-  { x: -35, z: -35 },
+  { x: 95, z: 75 }, { x: -105, z: -85 }, { x: 35, z: -105 }, { x: 105, z: 15 }, { x: -35, z: -35 },
+];
+// پارک‌ها
+const PARKS = [
+  { x: 60, z: 60, r: 22 },
+  { x: -60, z: -60, r: 22 },
 ];
 
-// خونه‌های ایرانی کوچک (یک-دو طبقه با در باز و پنجره)
-const HOUSES = [
-  { x: 55, z: 55, w: 10, d: 9, floors: 1 },
-  { x: -50, z: -55, w: 9, d: 10, floors: 2 },
-  { x: 65, z: -60, w: 11, d: 9, floors: 1 },
-  { x: -95, z: 30, w: 9, d: 11, floors: 2 },
-  { x: 100, z: 95, w: 10, d: 10, floors: 1 },
-  { x: -100, z: -40, w: 9, d: 9, floors: 1 },
-  { x: 20, z: 100, w: 11, d: 9, floors: 2 },
-  { x: -30, z: 95, w: 9, d: 10, floors: 1 },
-];
+const iranHouses = [];
+const iranHouseData = [];
 
-function nearSpecial(x, z) {
-  if (Math.abs(x - GH.x) < 22 && Math.abs(z - GH.z) < 22) return true;
-  if (Math.hypot(x - TREASURE.x, z - TREASURE.z) < 14) return true;
-  for (const j of JACKET_SPOTS) {
-    if (Math.hypot(x - j.x, z - j.z) < 10) return true;
-  }
-  for (const h of HOUSES) {
-    if (Math.abs(x - h.x) < h.w/2 + 6 && Math.abs(z - h.z) < h.d/2 + 6) return true;
-  }
-  return false;
-}
+// متریال‌های خونه آجری
+const brickColors = [0xb85a3a, 0xa8483a, 0xc97a5a, 0x9a5a4a, 0xb86a4a];
+const roofColors = [0x6a3a2a, 0x7a4a3a, 0x5a3a2a];
 
-function makeBuilding(x, z) {
-  const w = 12 + Math.random()*6;
-  const d = 12 + Math.random()*6;
-  const floors = 3 + Math.floor(Math.random()*5);
+function makeIranHouse(x, z, w, d, floors, rotation) {
+  const g = new THREE.Group();
   const floorH = 3.5;
-  const h = floors * floorH;
-  const color = buildingColors[Math.floor(Math.random()*buildingColors.length)];
-  const mat = new THREE.MeshLambertMaterial({ color, map: winTex });
-  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  b.position.set(x, h/2, z);
-  b.castShadow = !isMobile;
-  b.receiveShadow = !isMobile;
-  scene.add(b);
-  buildings.push({ x, z, w, d, h });
+  const totalH = floors * floorH;
+  const doorW = 2.4, doorH = 3;
+  const WT = 0.5;
+  const frontPartW = (w - doorW) / 2;
 
-  // خطوط طبقه (نازک و سبک)
-  for (let f = 1; f < floors; f++) {
-    const line = new THREE.Mesh(
-      new THREE.BoxGeometry(w + 0.1, 0.15, d + 0.1),
-      floorLineMat
-    );
-    line.position.set(x, f * floorH, z);
-    scene.add(line);
-  }
+  const brickMat = new THREE.MeshLambertMaterial({ color: brickColors[Math.floor(Math.random()*brickColors.length)] });
+  const roofMat = new THREE.MeshLambertMaterial({ color: roofColors[Math.floor(Math.random()*roofColors.length)] });
+  const doorM = new THREE.MeshLambertMaterial({ color:0x6b3a1a });
+  const windowFrameM = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
+  const windowM = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
+  const floorM = new THREE.MeshLambertMaterial({ color:0x8a6a4a });
 
-  // بالکن روی بعضی طبقه‌ها (فقط دسکتاپ برای لگ نشدن)
-  if (!isMobile && Math.random() > 0.5) {
-    const balconyY = 2 * floorH;
-    const balcony = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.4, 0.2, 1.2),
-      balconyMat
-    );
-    balcony.position.set(x + (Math.random()-0.5)*w*0.3, balconyY, z + d/2 + 0.6);
-    scene.add(balcony);
-    // نرده بالکن
-    const rail = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.4, 0.9, 0.1),
-      balconyMat
-    );
-    rail.position.set(balcony.position.x, balconyY + 0.55, z + d/2 + 1.15);
-    scene.add(rail);
-  }
+  // دیوار عقب
+  const wb = new THREE.Mesh(new THREE.BoxGeometry(w, totalH, WT), brickMat);
+  wb.position.set(0, totalH/2, -d/2); wb.castShadow = !isMobile; g.add(wb);
+  // دیوار چپ
+  const wl = new THREE.Mesh(new THREE.BoxGeometry(WT, totalH, d), brickMat);
+  wl.position.set(-w/2, totalH/2, 0); wl.castShadow = !isMobile; g.add(wl);
+  // دیوار راست
+  const wr = new THREE.Mesh(new THREE.BoxGeometry(WT, totalH, d), brickMat);
+  wr.position.set(w/2, totalH/2, 0); wr.castShadow = !isMobile; g.add(wr);
+  // دیوار جلو (چپ + راست + بالا) با دهانه در
+  const wfl = new THREE.Mesh(new THREE.BoxGeometry(frontPartW, totalH, WT), brickMat);
+  wfl.position.set(-(doorW/2 + frontPartW/2), totalH/2, d/2); wfl.castShadow = !isMobile; g.add(wfl);
+  const wfr = new THREE.Mesh(new THREE.BoxGeometry(frontPartW, totalH, WT), brickMat);
+  wfr.position.set((doorW/2 + frontPartW/2), totalH/2, d/2); wfr.castShadow = !isMobile; g.add(wfr);
+  const wft = new THREE.Mesh(new THREE.BoxGeometry(doorW, totalH - doorH, WT), brickMat);
+  wft.position.set(0, doorH + (totalH - doorH)/2, d/2); wft.castShadow = !isMobile; g.add(wft);
 
-  // پنجره‌های اضافی روی نمای جلو (مش نورانی) — فقط تعداد کم برای کیفیت
-  const winCols = Math.floor(w / 3);
-  const winRows = Math.min(floors, 4);
-  for (let r = 0; r < winRows; r++) {
-    for (let c = 0; c < winCols; c++) {
-      if (Math.random() > 0.7) continue;
-      const wx = x - w/2 + 1.5 + c * 3;
-      const wy = 2 + r * floorH;
-      const win = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.4, 1.8),
-        Math.random() > 0.35 ? windowMeshMat : windowDarkMat
-      );
-      win.position.set(wx, wy, z + d/2 + 0.02);
-      scene.add(win);
+  // کف
+  const f = new THREE.Mesh(new THREE.BoxGeometry(w - WT, 0.15, d - WT), floorM);
+  f.position.y = 0.075; g.add(f);
+
+  // سقف شیب‌دار (شیروانی)
+  const roofG = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.78, 2.8, 4), roofMat);
+  roofG.position.y = totalH + 1.4;
+  roofG.rotation.y = Math.PI/4;
+  roofG.castShadow = !isMobile;
+  g.add(roofG);
+
+  // چارچوب در
+  const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.15, doorH, 0.25), doorM);
+  frameL.position.set(-doorW/2, doorH/2, d/2); g.add(frameL);
+  const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.15, doorH, 0.25), doorM);
+  frameR.position.set(doorW/2, doorH/2, d/2); g.add(frameR);
+  // درِ متحرک (لولا در لبه چپ)
+  const doorPivot = new THREE.Group();
+  doorPivot.position.set(-doorW/2 + 0.15, 0, d/2);
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.1, doorH - 0.2, doorW - 0.3), doorM);
+  leaf.position.set(0, doorH/2, (doorW - 0.3)/2);
+  doorPivot.add(leaf);
+  g.add(doorPivot);
+
+  // پنجره‌های قوسی جلو
+  for (const sx of [-1, 1]) {
+    const wx = sx * (doorW/2 + frontPartW/2);
+    const wy = doorH + 0.8;
+    if (wy < totalH - 0.5) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), windowM);
+      w.position.set(wx, wy, d/2 + 0.05); g.add(w);
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, 0.1), windowFrameM);
+      fr.position.set(wx, wy, d/2); g.add(fr);
+      // قوس بالای پنجره
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.1, 6, 12, Math.PI), windowFrameM);
+      arch.position.set(wx, wy + 0.85, d/2); arch.rotation.z = 0; g.add(arch);
     }
   }
+  // پنجره بغل
+  for (const sz of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), windowM);
+    w.position.set(-w/2 - 0.05, 2, sz * d * 0.25); w.rotation.y = -Math.PI/2; g.add(w);
+    const w2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), windowM);
+    w2.position.set(w/2 + 0.05, 2, sz * d * 0.25); w2.rotation.y = Math.PI/2; g.add(w2);
+  }
+
+  g.position.set(x, 0, z);
+  g.rotation.y = rotation || 0;
+  scene.add(g);
+
+  iranHouses.push(g);
+  iranHouseData.push({
+    x, z, w, d, h: totalH,
+    doorW, doorH, WT,
+    doorPivot,
+    doorOpen: false,
+    rotation: rotation || 0,
+  });
 }
 
+// چیدمان: خونه‌های آجری جای آپارتمان‌ها
+let houseCount = 0;
 for (let i = -3; i <= 2; i++) {
   for (let j = -3; j <= 2; j++) {
+    if (houseCount >= 28) break;
     const cx = i*CITY.block + CITY.block/2;
     const cz = j*CITY.block + CITY.block/2;
     const count = 1 + Math.floor(Math.random()*2);
@@ -319,24 +367,162 @@ for (let i = -3; i <= 2; i++) {
       const ox = (Math.random()-0.5) * (CITY.block - CITY.road - 18);
       const oz = (Math.random()-0.5) * (CITY.block - CITY.road - 18);
       const bx = cx + ox, bz = cz + oz;
-      if (nearSpecial(bx, bz)) continue;
-      makeBuilding(bx, bz);
+      // دور از نقاط خاص
+      if (Math.abs(bx - GH.x) < 22 && Math.abs(bz - GH.z) < 22) continue;
+      if (Math.hypot(bx - TREASURE.x, bz - TREASURE.z) < 14) continue;
+      let skip = false;
+      for (const j2 of JACKET_SPOTS) {
+        if (Math.hypot(bx - j2.x, bz - j2.z) < 10) { skip = true; break; }
+      }
+      if (skip) continue;
+      for (const p of PARKS) {
+        if (Math.hypot(bx - p.x, bz - p.z) < p.r + 6) { skip = true; break; }
+      }
+      if (skip) continue;
+      const w = 8 + Math.random()*3;
+      const d = 8 + Math.random()*3;
+      const floors = Math.random() > 0.6 ? 2 : 1;
+      const rotation = Math.random() * Math.PI * 2;
+      makeIranHouse(bx, bz, w, d, floors, rotation);
+      houseCount++;
     }
   }
 }
 
+/* ================== درخت‌های زیاد ================== */
+const treeTrunkM = new THREE.MeshLambertMaterial({ color:0x4a2f1a });
+const treeLeafM = new THREE.MeshLambertMaterial({ color:0x2f6b3a, flatShading:true });
+const treeLeafM2 = new THREE.MeshLambertMaterial({ color:0x3a8a4a, flatShading:true });
+function makeTree(x, z, scale = 1) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25*scale, 0.35*scale, 3*scale, 6), treeTrunkM);
+  trunk.position.y = 1.5*scale; g.add(trunk);
+  const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4*scale, 0), Math.random() > 0.5 ? treeLeafM : treeLeafM2);
+  leaf.position.y = 3.5*scale; g.add(leaf);
+  const leaf2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0*scale, 0), treeLeafM);
+  leaf2.position.set(0.6*scale, 4.3*scale, 0.3*scale); g.add(leaf2);
+  g.position.set(x, 0, z); scene.add(g);
+}
+// درخت‌های حاشیه خیابون‌ها
+for (let i=-3; i<=3; i++) {
+  for (let j=-3; j<=3; j++) {
+    if ((i+j) % 2 === 0) continue;
+    const x = i*CITY.block + CITY.road/2 + 2.5;
+    const z = j*CITY.block + CITY.road/2 + 2.5;
+    // دور از نقاط خاص
+    if (Math.abs(x - GH.x) < 18 && Math.abs(z - GH.z) < 18) continue;
+    makeTree(x, z, 0.9 + Math.random()*0.3);
+  }
+}
+
+/* ================== چمن و بوته ================== */
+function makeGrassPatch(x, z, size) {
+  // تیغه‌های ساده سبز
+  const g = new THREE.Group();
+  const grassM = new THREE.MeshLambertMaterial({ color:0x5aaa4a, flatShading:true });
+  const count = 5;
+  for (let k = 0; k < count; k++) {
+    const h = 0.3 + Math.random()*0.3;
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.15, h, 4), grassM);
+    blade.position.set(
+      x + (Math.random()-0.5)*size,
+      h/2,
+      z + (Math.random()-0.5)*size
+    );
+    g.add(blade);
+  }
+  scene.add(g);
+}
+function makeBush(x, z) {
+  const bush = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.6, 0),
+    new THREE.MeshLambertMaterial({ color:0x3a7a3a, flatShading:true })
+  );
+  bush.position.set(x, 0.5, z);
+  scene.add(bush);
+}
+// چمن‌های پراکنده در پارک‌ها و حاشیه
+for (let k = 0; k < 60; k++) {
+  const x = (Math.random()-0.5) * 200;
+  const z = (Math.random()-0.5) * 200;
+  makeGrassPatch(x, z, 2);
+}
+for (let k = 0; k < 30; k++) {
+  const x = (Math.random()-0.5) * 200;
+  const z = (Math.random()-0.5) * 200;
+  makeBush(x, z);
+}
+
+/* ================== پارک‌ها ================== */
+function makePark(p) {
+  const g = new THREE.Group();
+  // چمن پارک (دایره)
+  const parkGrass = new THREE.Mesh(
+    new THREE.CircleGeometry(p.r, 24),
+    new THREE.MeshLambertMaterial({ color:0x4a9a3a })
+  );
+  parkGrass.rotation.x = -Math.PI/2;
+  parkGrass.position.y = 0.05;
+  parkGrass.position.x = p.x; parkGrass.position.z = p.z;
+  scene.add(parkGrass);
+  // حوض آب وسط پارک
+  const pool = new THREE.Mesh(
+    new THREE.CircleGeometry(3, 16),
+    new THREE.MeshLambertMaterial({ color:0x2a6a9a })
+  );
+  pool.rotation.x = -Math.PI/2;
+  pool.position.set(p.x, 0.1, p.z);
+  scene.add(pool);
+  const poolRim = new THREE.Mesh(
+    new THREE.TorusGeometry(3.2, 0.2, 8, 16),
+    new THREE.MeshLambertMaterial({ color:0xc9a66a })
+  );
+  poolRim.rotation.x = Math.PI/2;
+  poolRim.position.set(p.x, 0.2, p.z);
+  scene.add(poolRim);
+  // چند درخت دور پارک
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const r = p.r * 0.75;
+    makeTree(p.x + Math.cos(a)*r, p.z + Math.sin(a)*r, 0.9 + Math.random()*0.3);
+  }
+  // نیمکت‌ها
+  const benchM = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + Math.PI/4;
+    const r = p.r * 0.45;
+    const bx = p.x + Math.cos(a)*r, bz = p.z + Math.sin(a)*r;
+    const bench = new THREE.Group();
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 0.7), benchM);
+    seat.position.y = 0.5; bench.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2, 0.7, 0.15), benchM);
+    back.position.set(0, 0.9, -0.3); bench.add(back);
+    bench.position.set(bx, 0, bz);
+    bench.rotation.y = a + Math.PI/2;
+    scene.add(bench);
+  }
+  // گل‌های رنگی پراکنده
+  const flowerColors = [0xff5e5e, 0xffd166, 0xff8cc4, 0xc48aff, 0xffffff];
+  for (let k = 0; k < 30; k++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = p.r * 0.4 + Math.random() * p.r * 0.35;
+    const fx = p.x + Math.cos(a)*r, fz = p.z + Math.sin(a)*r;
+    const flower = new THREE.Mesh(
+      new THREE.SphereGeometry(0.15, 6, 4),
+      new THREE.MeshBasicMaterial({ color: flowerColors[Math.floor(Math.random()*flowerColors.length)] })
+    );
+    flower.position.set(fx, 0.3, fz);
+    scene.add(flower);
+  }
+}
+for (const p of PARKS) makePark(p);
+
 /* ================== چراغ خیابون ================== */
 function makeStreetLamp(x, z) {
   const g = new THREE.Group();
-  const pole = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.12, 0.15, 6, 6),
-    new THREE.MeshLambertMaterial({ color:0x333333 })
-  );
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 6, 6), new THREE.MeshLambertMaterial({ color:0x333333 }));
   pole.position.y = 3; g.add(pole);
-  const bulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.35, 8, 8),
-    new THREE.MeshBasicMaterial({ color:0xfff2c0 })
-  );
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), new THREE.MeshBasicMaterial({ color:0xfff2c0 }));
   bulb.position.y = 6.2; g.add(bulb);
   g.position.set(x, 0, z); scene.add(g);
 }
@@ -344,26 +530,7 @@ for (let i=-3; i<=3; i+=2) for (let j=-3; j<=3; j+=2) {
   makeStreetLamp(i*CITY.block + CITY.road/2 + 1, j*CITY.block + CITY.road/2 + 1);
 }
 
-/* ================== درخت ================== */
-function makeTree(x, z) {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.25, 0.35, 3, 6),
-    new THREE.MeshLambertMaterial({ color:0x4a2f1a })
-  );
-  trunk.position.y = 1.5; g.add(trunk);
-  const leaf = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.4, 0),
-    new THREE.MeshLambertMaterial({ color:0x2f6b3a, flatShading:true })
-  );
-  leaf.position.y = 3.5; g.add(leaf);
-  g.position.set(x, 0, z); scene.add(g);
-}
-for (let i=-2; i<=2; i++) {
-  makeTree(i*CITY.block + 18, 18 + i*10);
-}
-
-/* ================== ماشین باکیفیت‌تر ================== */
+/* ================== ماشین ================== */
 const carBodyMats = {
   red: new THREE.MeshLambertMaterial({ color:0xd94a4a }),
   blue: new THREE.MeshLambertMaterial({ color:0x4a7ad9 }),
@@ -377,50 +544,35 @@ const tireMat = new THREE.MeshLambertMaterial({ color:0x0a0a0a });
 const rimMat = new THREE.MeshLambertMaterial({ color:0xcccccc });
 const headlightMat = new THREE.MeshBasicMaterial({ color:0xffffcc });
 const taillightMat = new THREE.MeshBasicMaterial({ color:0xff3333 });
-
 function makeCar(x, z, bodyMat, rot) {
   const g = new THREE.Group();
-  // بدنه اصلی
   const body = new THREE.Mesh(new THREE.BoxGeometry(4, 0.9, 1.8), bodyMat);
   body.position.y = 0.75; g.add(body);
-  // کاپوت (جلو)
   const hood = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 1.7), bodyMat);
   hood.position.set(1.6, 1.1, 0); g.add(hood);
-  // کابین
   const cabin = new THREE.Mesh(new THREE.BoxGeometry(2, 0.9, 1.6), glassMat);
   cabin.position.set(-0.2, 1.55, 0); g.add(cabin);
-  // سقف
   const roof = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.2, 1.55), bodyMat);
   roof.position.set(-0.2, 2.1, 0); g.add(roof);
-  // چرخ‌ها با رینگ
   for (const [wx, wz] of [[-1.3,0.95],[1.3,0.95],[-1.3,-0.95],[1.3,-0.95]]) {
     const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.35, 12), tireMat);
-    tire.rotation.x = Math.PI/2;
-    tire.position.set(wx, 0.45, wz);
-    g.add(tire);
+    tire.rotation.x = Math.PI/2; tire.position.set(wx, 0.45, wz); g.add(tire);
     const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.37, 8), rimMat);
-    rim.rotation.x = Math.PI/2;
-    rim.position.set(wx, 0.45, wz);
-    g.add(rim);
+    rim.rotation.x = Math.PI/2; rim.position.set(wx, 0.45, wz); g.add(rim);
   }
-  // چراغ جلو
   const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.35), headlightMat);
   hlL.position.set(2.05, 0.9, 0.6); g.add(hlL);
   const hlR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.35), headlightMat);
   hlR.position.set(2.05, 0.9, -0.6); g.add(hlR);
-  // چراغ عقب
   const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.35), taillightMat);
   tlL.position.set(-2.05, 0.9, 0.6); g.add(tlL);
   const tlR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.35), taillightMat);
   tlR.position.set(-2.05, 0.9, -0.6); g.add(tlR);
-  // آینه‌ها
   for (const sz of [-1, 1]) {
     const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.3), bodyMat);
-    mirror.position.set(0.9, 1.5, sz*0.95);
-    g.add(mirror);
+    mirror.position.set(0.9, 1.5, sz*0.95); g.add(mirror);
   }
-  g.position.set(x, 0, z); g.rotation.y = rot;
-  scene.add(g);
+  g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
 }
 const carColors = [carBodyMats.red, carBodyMats.blue, carBodyMats.green, carBodyMats.yellow, carBodyMats.white, carBodyMats.black];
 for (let i=-2; i<=2; i++) {
@@ -430,12 +582,8 @@ for (let i=-2; i<=2; i++) {
 
 /* ================== جوی آب ================== */
 const streamPos = new THREE.Vector3(40, 0, 40);
-const stream = new THREE.Mesh(
-  new THREE.PlaneGeometry(6, 120),
-  new THREE.MeshLambertMaterial({ color:0x2a6a9a })
-);
-stream.rotation.x = -Math.PI/2;
-stream.rotation.z = 0.4;
+const stream = new THREE.Mesh(new THREE.PlaneGeometry(6, 120), new THREE.MeshLambertMaterial({ color:0x2a6a9a }));
+stream.rotation.x = -Math.PI/2; stream.rotation.z = 0.4;
 stream.position.copy(streamPos);
 scene.add(stream);
 
@@ -478,10 +626,7 @@ for (const wx of [-4.5, 4.5]) {
   const fr = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 0.2), winFrameMat);
   fr.position.set(wx, 5.5, GH.d/2); houseGroup.add(fr);
 }
-const sign = new THREE.Mesh(
-  new THREE.BoxGeometry(6, 1.5, 0.2),
-  new THREE.MeshBasicMaterial({ color:0xffd166 })
-);
+const sign = new THREE.Mesh(new THREE.BoxGeometry(6, 1.5, 0.2), new THREE.MeshBasicMaterial({ color:0xffd166 }));
 sign.position.set(0, 9.5, GH.d/2 + 0.3); houseGroup.add(sign);
 if (!isMobile) {
   const innerLight = new THREE.PointLight(0xffd166, 0.8, 18, 2);
@@ -489,91 +634,6 @@ if (!isMobile) {
 }
 houseGroup.position.set(GH.x, 0, GH.z);
 scene.add(houseGroup);
-
-/* ================== خونه‌های ایرانی کوچک (در باز + پنجره) ================== */
-const iranHouseWalls = [];
-const iranHouseRoofs = [];
-
-function makeIranHouse(x, z, w, d, floors) {
-  const g = new THREE.Group();
-  const floorH = 3.5;
-  const totalH = floors * floorH;
-
-  // دیوارها (۴ تا) با در باز روی دیوار جلو
-  const doorW = 2.4, doorH = 3;
-  const wallM = new THREE.MeshLambertMaterial({ color:0xe8d5b8 });
-  const roofM = new THREE.MeshLambertMaterial({ color:0x8b4a2f });
-  const WT = 0.4;
-  const frontPartW = (w - doorW) / 2;
-
-  // دیوار عقب
-  const wb = new THREE.Mesh(new THREE.BoxGeometry(w, totalH, WT), wallM);
-  wb.position.set(0, totalH/2, -d/2); g.add(wb);
-  // دیوار چپ
-  const wl = new THREE.Mesh(new THREE.BoxGeometry(WT, totalH, d), wallM);
-  wl.position.set(-w/2, totalH/2, 0); g.add(wl);
-  // دیوار راست
-  const wr = new THREE.Mesh(new THREE.BoxGeometry(WT, totalH, d), wallM);
-  wr.position.set(w/2, totalH/2, 0); g.add(wr);
-  // دیوار جلو (چپ + راست + بالا)
-  const wfl = new THREE.Mesh(new THREE.BoxGeometry(frontPartW, totalH, WT), wallM);
-  wfl.position.set(-(doorW/2 + frontPartW/2), totalH/2, d/2); g.add(wfl);
-  const wfr = new THREE.Mesh(new THREE.BoxGeometry(frontPartW, totalH, WT), wallM);
-  wfr.position.set((doorW/2 + frontPartW/2), totalH/2, d/2); g.add(wfr);
-  const wft = new THREE.Mesh(new THREE.BoxGeometry(doorW, totalH - doorH, WT), wallM);
-  wft.position.set(0, doorH + (totalH - doorH)/2, d/2); g.add(wft);
-
-  // کف
-  const f = new THREE.Mesh(new THREE.BoxGeometry(w - WT, 0.15, d - WT), new THREE.MeshLambertMaterial({ color:0x9a7a5a }));
-  f.position.y = 0.075; g.add(f);
-
-  // سقف شیب‌دار (شیروانی)
-  const roofG = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.75, 2.5, 4), roofM);
-  roofG.position.y = totalH + 1.25;
-  roofG.rotation.y = Math.PI/4;
-  g.add(roofG);
-
-  // در چوبی قوسی (باز)
-  const doorM = new THREE.MeshLambertMaterial({ color:0x6b3a1a });
-  // چارچوب
-  const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.15, doorH, 0.25), doorM);
-  frameL.position.set(-doorW/2, doorH/2, d/2); g.add(frameL);
-  const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.15, doorH, 0.25), doorM);
-  frameR.position.set(doorW/2, doorH/2, d/2); g.add(frameR);
-  // در باز (چرخیده بیرون)
-  const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.1, doorH - 0.2, doorW - 0.3), doorM);
-  leaf.position.set(doorW/2 + 0.05, doorH/2, d/2 + (doorW - 0.3)/2);
-  g.add(leaf);
-
-  // پنجره‌های قوسی روی نمای جلو و بغل
-  const iwMat = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
-  const iwFrame = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
-  // جلو (2 تا اطراف در)
-  for (const sx of [-1, 1]) {
-    const wx = sx * (doorW/2 + frontPartW/2);
-    const wy = doorH + 0.8;
-    if (wy < totalH - 0.5) {
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), iwMat);
-      w.position.set(wx, wy, d/2 + 0.05); g.add(w);
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, 0.1), iwFrame);
-      fr.position.set(wx, wy, d/2); g.add(fr);
-    }
-  }
-  // بغل (چپ و راست)
-  for (const sz of [-1, 1]) {
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), iwMat);
-    w.position.set(-w/2 - 0.05, 2, sz * d * 0.25); w.rotation.y = -Math.PI/2; g.add(w);
-    const w2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), iwMat);
-    w2.position.set(w/2 + 0.05, 2, sz * d * 0.25); w2.rotation.y = Math.PI/2; g.add(w2);
-  }
-
-  g.position.set(x, 0, z);
-  scene.add(g);
-  iranHouseWalls.push({ x, z, w, d, h: totalH });
-}
-for (const h of HOUSES) {
-  makeIranHouse(h.x, h.z, h.w, h.d, h.floors);
-}
 
 /* ================== ننه جون ================== */
 function makeGrandma() {
@@ -640,7 +700,7 @@ treasureGroup.position.set(TREASURE.x, 0, TREASURE.z);
 treasureGroup.rotation.y = Math.random() * Math.PI * 2;
 scene.add(treasureGroup);
 
-/* ================== کاپشن‌ها (فقط بعد از فصل ۱ اسپان می‌شن) ================== */
+/* ================== کاپشن‌ها ================== */
 const jacketColors = [0xd94a4a, 0x4a7ad9, 0x4ad97a, 0xd9a64a, 0x9b4ad9];
 const jackets = [];
 let jacketsSpawned = false;
@@ -666,7 +726,6 @@ function makeJacket(x, z, color) {
   scene.add(g);
   return g;
 }
-
 function spawnJackets() {
   if (jacketsSpawned) return;
   jacketsSpawned = true;
@@ -828,76 +887,73 @@ function setRun(v) {
 runBtn.addEventListener('touchstart', e => { e.preventDefault(); setRun(!runOn); }, { passive:false });
 runBtn.addEventListener('pointerdown', e => { e.preventDefault(); setRun(!runOn); });
 
-/* ================== برخورد ================== */
-function collide(pos) {
-  for (const b of buildings) {
-    const dx = Math.abs(pos.x - b.x) - (b.w/2 + player.radius);
-    const dz = Math.abs(pos.z - b.z) - (b.d/2 + player.radius);
-    if (dx < 0 && dz < 0) {
-      if (Math.abs(dx) < Math.abs(dz)) pos.x += dx < 0 ? -dx : dx;
-      else pos.z += dz < 0 ? -dz : dz;
+/* ================== برخورد دقیق (بدون روح) ================== */
+function collideWithHouse(pos, hx, hz, w, d, doorW, WT, rot) {
+  // تبدیل به فضای محلی خونه (با چرخش)
+  const r = player.radius;
+  const cos = Math.cos(-rot), sin = Math.sin(-rot);
+  const rx = pos.x - hx, rz = pos.z - hz;
+  const lx = rx * cos - rz * sin;
+  const lz = rx * sin + rz * cos;
+  const halfW = w/2, halfD = d/2;
+  const doorHalf = doorW / 2 - r;
+
+  let nlx = lx, nlz = lz;
+  let hit = false;
+
+  // عقب
+  if (Math.abs(lz - (-halfD)) < r + WT/2 && Math.abs(lx) < halfW + r) {
+    nlz = -halfD + r + WT/2;
+    hit = true;
+  }
+  // چپ
+  if (Math.abs(lx - (-halfW)) < r + WT/2 && Math.abs(lz) < halfD + r) {
+    nlx = -halfW + r + WT/2;
+    hit = true;
+  }
+  // راست
+  if (Math.abs(lx - (halfW)) < r + WT/2 && Math.abs(lz) < halfD + r) {
+    nlx = halfW - r - WT/2;
+    hit = true;
+  }
+  // جلو با دهانه در
+  if (Math.abs(lz - halfD) < r + WT/2 && Math.abs(lx) < halfW + r) {
+    if (Math.abs(lx) >= doorHalf) {
+      if (lz > halfD) nlz = halfD + r + WT/2;
+      else nlz = halfD - r - WT/2;
+      hit = true;
     }
   }
-  // خونه‌های ایرانی کوچک (فقط دیوارها، در بازه)
-  for (const h of iranHouseWalls) {
-    collideIranHouse(pos, h);
+
+  if (hit) {
+    // برگردون به فضای جهانی
+    const c2 = Math.cos(rot), s2 = Math.sin(rot);
+    pos.x = hx + nlx * c2 - nlz * s2;
+    pos.z = hz + nlx * s2 + nlz * c2;
   }
-  collideHouse(pos);
+}
+
+function collide(pos) {
+  // خونه‌های آجری ایرانی
+  for (const h of iranHouseData) {
+    collideWithHouse(pos, h.x, h.z, h.w, h.d, h.doorW, h.WT, h.rotation);
+  }
+  // خونه ننه جون
+  collideWithHouse(pos, GH.x, GH.z, GH.w, GH.d, DOOR_W, WT, 0);
   const lim = CITY.half - 2;
   pos.x = Math.max(-lim, Math.min(lim, pos.x));
   pos.z = Math.max(-lim, Math.min(lim, pos.z));
 }
 
-function collideHouse(pos) {
-  const r = player.radius;
-  const hx = GH.x, hz = GH.z, w = GH.w, d = GH.d;
-  const halfW = w/2, halfD = d/2;
-  const doorHalf = DOOR_W / 2 - r;
-  if (Math.abs(pos.z - (hz - halfD)) < r + WT/2 && Math.abs(pos.x - hx) < halfW + r) pos.z = hz - halfD + r + WT/2;
-  if (Math.abs(pos.x - (hx - halfW)) < r + WT/2 && Math.abs(pos.z - hz) < halfD + r) pos.x = hx - halfW + r + WT/2;
-  if (Math.abs(pos.x - (hx + halfW)) < r + WT/2 && Math.abs(pos.z - hz) < halfD + r) pos.x = hx + halfW - r - WT/2;
-  if (Math.abs(pos.z - (hz + halfD)) < r + WT/2 && Math.abs(pos.x - hx) < halfW + r) {
-    if (Math.abs(pos.x - hx) < doorHalf) { /* عبور */ }
-    else {
-      if (pos.z > hz + halfD) pos.z = hz + halfD + r + WT/2;
-      else pos.z = hz + halfD - r - WT/2;
-    }
-  }
-}
-
-function collideIranHouse(pos, h) {
-  const r = player.radius;
-  const hx = h.x, hz = h.z, w = h.w, d = h.d;
-  const halfW = w/2, halfD = d/2;
-  const WT = 0.4;
-  const doorW = 2.4, doorHalf = doorW / 2 - r;
-  // عقب
-  if (Math.abs(pos.z - (hz - halfD)) < r + WT/2 && Math.abs(pos.x - hx) < halfW + r) pos.z = hz - halfD + r + WT/2;
-  // چپ
-  if (Math.abs(pos.x - (hx - halfW)) < r + WT/2 && Math.abs(pos.z - hz) < halfD + r) pos.x = hx - halfW + r + WT/2;
-  // راست
-  if (Math.abs(pos.x - (hx + halfW)) < r + WT/2 && Math.abs(pos.z - hz) < halfD + r) pos.x = hx + halfW - r - WT/2;
-  // جلو با دهانه در
-  if (Math.abs(pos.z - (hz + halfD)) < r + WT/2 && Math.abs(pos.x - hx) < halfW + r) {
-    if (Math.abs(pos.x - hx) < doorHalf) { /* عبور */ }
-    else {
-      if (pos.z > hz + halfD) pos.z = hz + halfD + r + WT/2;
-      else pos.z = hz + halfD - r - WT/2;
-    }
-  }
-}
-
 /* ================== صدا ================== */
 let audioCtx = null;
 let windNode = null, waterNode = null, snowNode = null;
-
 function initAudio() {
   if (audioCtx) return;
   try {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const bufSize = 2 * audioCtx.sampleRate;
-
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
     let last = 0;
@@ -942,8 +998,6 @@ function initAudio() {
     snowNode = { gain: gain3, filt: filt3 };
   } catch(e) { console.warn('audio', e); }
 }
-
-// صدای «دینگ» برداشتن کاپشن
 function playPickupSound() {
   if (!audioCtx || !CONFIG.soundOn) return;
   try {
@@ -958,7 +1012,6 @@ function playPickupSound() {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
     osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(now); osc.stop(now + 0.4);
-    // یه هارمونیک دوم
     const osc2 = audioCtx.createOscillator();
     const g2 = audioCtx.createGain();
     osc2.type = 'sine';
@@ -970,11 +1023,7 @@ function playPickupSound() {
     osc2.start(now + 0.05); osc2.stop(now + 0.4);
   } catch(e) {}
 }
-
-/* صدای فارسی — فقط برای راوی (ننه جون حذف شد) */
 function speakPersian(text) {
-  // دیالوگ‌های ننه جون صداشون حذف شده
-  // فقط راوی/فصل‌ها صدا دارن
   if (!CONFIG.soundOn || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
@@ -1013,7 +1062,6 @@ function renderLine() {
   const line = dialogQueue[dialogIndex];
   dialogName.textContent = line.who;
   dialogText.textContent = line.text;
-  // فقط دیالوگ راوی صدا داره، ننه جون نه
   if (line.who === 'راوی') speakPersian(line.text);
 }
 function nextLine() {
@@ -1028,7 +1076,6 @@ function nextLine() {
 dialogEl.addEventListener('click', nextLine);
 dialogEl.addEventListener('touchend', e => { e.preventDefault(); nextLine(); }, { passive:false });
 
-/* ================== بنر فصل ================== */
 const chapterBanner = document.getElementById('chapterBanner');
 function showChapterBanner() {
   chapterBanner.classList.remove('show');
@@ -1038,18 +1085,20 @@ function showChapterBanner() {
   setTimeout(() => chapterBanner.classList.remove('show'), 4600);
 }
 
-/* ================== تغییر هوا به برفی ================== */
+/* ================== زمستان ================== */
 let winterActive = false;
 function activateWinter() {
   if (winterActive) return;
   winterActive = true;
-  scene.background = new THREE.Color(0xc8d8e8);
-  scene.fog = new THREE.Fog(0xc8d8e8, 40, 180);
+  // آسمان سرد
+  skyMat.uniforms.topColor.value.setHex(0x4a5a7a);
+  skyMat.uniforms.midColor.value.setHex(0x8a9aaa);
+  skyMat.uniforms.bottomColor.value.setHex(0xc8d8e0);
+  scene.fog = new THREE.Fog(0xc8d8e0, 40, 180);
   groundMat.color.setHex(0xe8f0f8);
   sun.color.setHex(0xdde8ff);
   sun.intensity = 0.9;
   ambient.intensity = 0.85;
-  roadMat.color.setHex(0x4a5a6a);
   snowActive = true;
   if (!snowPoints) createSnow();
   if (snowNode) snowNode.gain.gain.value = 0.08;
@@ -1057,7 +1106,7 @@ function activateWinter() {
   stream.material.color.setHex(0x9ac0d8);
 }
 
-/* ================== وضعیت بازی ================== */
+/* ================== وضعیت ================== */
 let gameStarted = false;
 let storyStage = 'findHouse';
 let houseFound = false;
@@ -1089,7 +1138,6 @@ function startGame() {
   void welcomeEl.offsetWidth;
   welcomeEl.classList.add('show');
 }
-
 function toggleMenu() {
   if (!gameStarted) return;
   const menu = document.getElementById('menu');
@@ -1135,6 +1183,22 @@ function updateCompass() {
   arrowEl.style.transform = `rotate(${rel}rad)`;
 }
 
+/* ================== انیمیشن درها ================== */
+function updateDoors(dt) {
+  for (const h of iranHouseData) {
+    const dx = player.pos.x - h.x;
+    const dz = player.pos.z - h.z;
+    const dist = Math.sqrt(dx*dx + dz*dz);
+    const shouldOpen = dist < 8;
+    if (shouldOpen !== h.doorOpen) {
+      h.doorOpen = shouldOpen;
+    }
+    // چرخش نرم در
+    const targetAngle = h.doorOpen ? -Math.PI * 0.6 : 0;
+    h.doorPivot.rotation.y += (targetAngle - h.doorPivot.rotation.y) * Math.min(1, dt * 5);
+  }
+}
+
 /* ================== انیمیشن ================== */
 let last = performance.now();
 function animate(now) {
@@ -1165,6 +1229,7 @@ function animate(now) {
     if (keys['Space'] && player.onGround) { player.vel.y = 8; player.onGround = false; }
   }
 
+  // گرانش درست
   player.vel.y -= 25 * dt;
   player.pos.y += player.vel.y * dt;
   if (player.pos.y <= player.height) {
@@ -1179,7 +1244,10 @@ function animate(now) {
   grandmaBob += dt;
   grandma.position.y = Math.sin(grandmaBob * 1.5) * 0.06;
 
-  // چرخش کاپشن‌ها
+  // درها
+  updateDoors(dt);
+
+  // کاپشن‌ها
   for (const j of jackets) {
     if (!j.userData.collected) {
       j.rotation.y += dt * 1.2;
@@ -1239,7 +1307,7 @@ function animate(now) {
     showChapterBanner();
     setTimeout(() => {
       activateWinter();
-      spawnJackets(); // کاپشن‌ها الان اسپان می‌شن
+      spawnJackets();
       task4El.classList.remove('hidden');
       task4Label.textContent = `۵ کاپشن پیدا کن (0/5)`;
       storyStage = 'findJackets';
