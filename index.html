@@ -27,9 +27,7 @@
     font-size:18px; font-family:inherit; cursor:pointer; color:#fff;
     background: linear-gradient(135deg,#2d4a7a,#1b2a4a);
     border:1px solid rgba(255,255,255,.15);
-    touch-action:manipulation;
-    position:relative; z-index:301;
-    pointer-events:auto;
+    touch-action:manipulation; position:relative; z-index:301; pointer-events:auto;
   }
   .btn:active { transform: scale(.96); }
   .btn.primary { background: linear-gradient(135deg,#ff8c42,#ff5e5e); }
@@ -44,14 +42,13 @@
   #about p { max-width:520px; line-height:1.9; color:#cfe; }
   .row { display:flex; align-items:center; gap:16px; margin:10px; font-size:17px; }
   .row input[type=range] { width:180px; }
-  .row input[type=checkbox] { width:22px; height:22px; }
 
   #hud { position:fixed; inset:0; pointer-events:none; z-index:50; display:none; }
   #hud.active { display:block; }
   #crosshair {
     position:absolute; top:50%; left:50%; width:8px; height:8px;
     margin:-4px 0 0 -4px; border-radius:50%;
-    background:rgba(255,255,255,.7); box-shadow:0 0 6px #000;
+    background:rgba(255,255,255,.7);
   }
   #compass {
     position:absolute; top:14px; left:50%; transform:translateX(-50%);
@@ -68,7 +65,6 @@
     border:1px solid rgba(255,255,255,.15);
     border-left:3px solid #ffd166;
     border-radius:14px; padding:11px 13px; color:#fff;
-    box-shadow:0 8px 30px rgba(0,0,0,.5);
   }
   #tasks h3 { margin:0 0 8px; font-size:14px; color:#ffd166; }
   .task {
@@ -92,7 +88,6 @@
     padding:14px 34px; border-radius:16px;
     background: linear-gradient(135deg, rgba(255,140,66,.95), rgba(255,94,94,.95));
     color:#fff; font-size:22px; font-weight:bold;
-    box-shadow:0 10px 40px rgba(255,94,94,.5);
     opacity:0; pointer-events:none; white-space:nowrap;
   }
   #welcome.show { animation: welcomeAnim 4s ease forwards; }
@@ -106,36 +101,31 @@
   #hint {
     position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
     background:rgba(0,0,0,.5); color:#cfe; padding:6px 12px;
-    border-radius:10px; font-size:11px; text-align:center;
-    white-space:nowrap;
+    border-radius:10px; font-size:11px; text-align:center; white-space:nowrap;
   }
   #dialog {
     position:absolute; bottom:90px; left:50%; transform:translateX(-50%);
     width:min(680px, 90vw); background:rgba(10,15,25,.94);
     border:1px solid rgba(255,255,255,.2); border-radius:16px;
     padding:16px 20px; color:#fff; font-size:16px; line-height:1.8;
-    display:none; box-shadow:0 10px 40px rgba(0,0,0,.5);
-    pointer-events:auto; cursor:pointer; z-index:80;
+    display:none; pointer-events:auto; cursor:pointer; z-index:80;
   }
   #dialog.show { display:block; }
   #dialog .name { color:#ffd166; font-weight:bold; margin-bottom:6px; display:block; }
   #dialog .next { text-align:left; color:#8ecae6; font-size:12px; margin-top:6px; }
 
-  /* ---------- کنترل موبایل ---------- */
   #mobileControls { display:none; position:fixed; inset:0; z-index:70; pointer-events:none; }
   #mobileControls.active { display:block; }
 
   #joystick {
     position:fixed; bottom:24px; left:24px; width:140px; height:140px;
     border-radius:50%; background:rgba(255,255,255,.12);
-    border:2px solid rgba(255,255,255,.35);
-    pointer-events:auto; touch-action:none;
+    border:2px solid rgba(255,255,255,.35); pointer-events:auto; touch-action:none;
   }
   #joystickBase {
     position:absolute; top:50%; left:50%; width:60px; height:60px;
     margin:-30px 0 0 -30px; border-radius:50%;
-    background:rgba(255,255,255,.6); box-shadow:0 0 16px rgba(0,0,0,.4);
-    pointer-events:none;
+    background:rgba(255,255,255,.6); pointer-events:none;
   }
   #lookArea {
     position:fixed; top:0; right:0; width:50%; height:100%;
@@ -146,19 +136,12 @@
     font-family:inherit; pointer-events:auto;
     display:flex; align-items:center; justify-content:center;
     border:2px solid rgba(255,255,255,.45);
-    text-shadow:0 1px 3px #000; touch-action:none;
-    user-select:none; font-size:15px; font-weight:bold;
+    touch-action:none; user-select:none; font-size:15px; font-weight:bold;
   }
-  #jumpBtn {
-    bottom:150px; right:30px; width:76px; height:76px;
-    background:rgba(255,140,66,.75);
-  }
+  #jumpBtn { bottom:150px; right:30px; width:76px; height:76px; background:rgba(255,140,66,.75); }
   #jumpBtn:active { background:rgba(255,140,66,.98); transform:scale(.95); }
-  #runBtn {
-    bottom:30px; right:130px; width:76px; height:76px;
-    background:rgba(46,204,113,.75);
-  }
-  #runBtn.on { background:rgba(46,204,113,.98); box-shadow:0 0 24px rgba(46,204,113,.9); }
+  #runBtn { bottom:30px; right:130px; width:76px; height:76px; background:rgba(46,204,113,.75); }
+  #runBtn.on { background:rgba(46,204,113,.98); }
 </style>
 </head>
 <body>
@@ -175,7 +158,6 @@
 <div id="settings">
   <h2>تنظیمات</h2>
   <div class="row"><label>حساسیت موس</label><input type="range" id="sens" min="0.5" max="3" step="0.1" value="1"></div>
-  <div class="row"><label>سایه‌ها</label><input type="checkbox" id="shadowsOn" checked></div>
   <button class="btn" id="btnBack" type="button">بازگشت</button>
 </div>
 
@@ -192,7 +174,7 @@
   <div id="tasks">
     <h3>📋 تسک‌ها</h3>
     <div class="task" id="task1"><div class="check"></div><div class="label">دنبال خونه ننه جون بگرد</div></div>
-    <div class="task" id="task2"><div class="check"></div><div class="label">با ننه جون حرف بزن</div></div>
+    <div class="task" id="task2"><div class="check"></div><div class="label">وارد خونه شو و با ننه جون حرف بزن</div></div>
   </div>
   <div id="hint">موبایل: جوی‌استیک چپ = حرکت • کشیدن راست = دید • سبز = دویدن • نارنجی = پرش</div>
   <div id="dialog"><span class="name"></span><span class="text"></span><span class="next">برای ادامه کلیک کن</span></div>
@@ -205,56 +187,36 @@
   <div class="actionBtn" id="runBtn">دویدن</div>
 </div>
 
-<!-- ====== اسکریپت UI: قبل از ماژول Three.js، دکمه‌ها رو bind می‌کنه ====== -->
 <script>
-  // پرچم‌های سراسری برای ارتباط با ماژول
   window.__gameStarted = false;
-  window.__callStartGame = null;   // ماژول این رو پر می‌کنه
-  window.__pendingStart = false;   // اگه کاربر قبل از آماده شدن ماژول کلیک کرد
-
-  function safeCall(fn) {
-    try { fn(); } catch (e) { console.error(e); }
-  }
+  window.__callStartGame = null;
+  window.__pendingStart = false;
 
   document.addEventListener('DOMContentLoaded', function() {
-    // دکمه شروع: هم click هم touchend
     var startBtn = document.getElementById('btnStart');
-    function onStartClick(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (window.__callStartGame) {
-        safeCall(window.__callStartGame);
-      } else {
-        window.__pendingStart = true; // ماژول آماده نشده، بعداً اجرا می‌شه
-      }
+    function onStart(e) {
+      e.preventDefault(); e.stopPropagation();
+      if (window.__callStartGame) window.__callStartGame();
+      else window.__pendingStart = true;
     }
-    startBtn.addEventListener('click', onStartClick);
-    startBtn.addEventListener('touchend', onStartClick, { passive:false });
+    startBtn.addEventListener('click', onStart);
+    startBtn.addEventListener('touchend', onStart, { passive:false });
 
-    // تنظیمات
-    var settingsBtn = document.getElementById('btnSettings');
-    settingsBtn.addEventListener('click', function(e) {
+    document.getElementById('btnSettings').addEventListener('click', function(e) {
       e.preventDefault();
       document.getElementById('settings').classList.add('open');
     });
-    var backBtn = document.getElementById('btnBack');
-    backBtn.addEventListener('click', function(e) {
+    document.getElementById('btnBack').addEventListener('click', function(e) {
       e.preventDefault();
       document.getElementById('settings').classList.remove('open');
-      var sens = document.getElementById('sens');
-      if (sens && window.__setSensitivity) window.__setSensitivity(parseFloat(sens.value));
-      var sh = document.getElementById('shadowsOn');
-      if (sh && window.__setShadows) window.__setShadows(sh.checked);
+      var s = document.getElementById('sens');
+      if (s && window.__setSensitivity) window.__setSensitivity(parseFloat(s.value));
     });
-
-    // درباره
-    var aboutBtn = document.getElementById('btnAbout');
-    aboutBtn.addEventListener('click', function(e) {
+    document.getElementById('btnAbout').addEventListener('click', function(e) {
       e.preventDefault();
       document.getElementById('about').classList.add('open');
     });
-    var aboutBackBtn = document.getElementById('btnAboutBack');
-    aboutBackBtn.addEventListener('click', function(e) {
+    document.getElementById('btnAboutBack').addEventListener('click', function(e) {
       e.preventDefault();
       document.getElementById('about').classList.remove('open');
     });
@@ -268,126 +230,106 @@
 <script type="module">
 import * as THREE from 'three';
 
-const CONFIG = { sensitivity: 1, shadowsOn: true };
+const CONFIG = { sensitivity: 1 };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const isMobile = isTouch;
 
-/* ================== صحنه ================== */
+/* ================== رندرر سبک ================== */
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a1628);
-scene.fog = new THREE.Fog(0x0a1628, 80, 260);
+scene.background = new THREE.Color(0x1a2a4a);
 
-const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 700);
-const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 400);
+
+const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference:'default' });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.setPixelRatio(isMobile ? 1 : Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = !isMobile;
+renderer.shadowMap.type = THREE.BasicShadowMap;
 document.getElementById('game').appendChild(renderer.domElement);
 
-/* ================== آسمان ================== */
-const skyMat = new THREE.ShaderMaterial({
-  side: THREE.BackSide,
-  uniforms: {
-    top:    { value: new THREE.Color(0x0a1a3a) },
-    middle: { value: new THREE.Color(0x2a3f6a) },
-    bottom: { value: new THREE.Color(0xff8c5a) },
-  },
-  vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-  fragmentShader: `
-    varying vec3 vPos;
-    uniform vec3 top, middle, bottom;
-    void main(){
-      float h = normalize(vPos).y;
-      vec3 col = mix(bottom, middle, smoothstep(-0.1, 0.3, h));
-      col = mix(col, top, smoothstep(0.3, 0.9, h));
-      gl_FragColor = vec4(col, 1.0);
-    }`
-});
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), skyMat));
-
 /* ================== نور ================== */
-const sun = new THREE.DirectionalLight(0xffe0b0, 2.2);
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const sun = new THREE.DirectionalLight(0xffe0b0, 1.2);
 sun.position.set(60, 90, 40);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-const sc = sun.shadow.camera;
-sc.left=-120; sc.right=120; sc.top=120; sc.bottom=-120; sc.near=1; sc.far=300;
+if (!isMobile) {
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  const sc = sun.shadow.camera;
+  sc.left=-100; sc.right=100; sc.top=100; sc.bottom=-100; sc.near=1; sc.far=250;
+}
 scene.add(sun);
-scene.add(new THREE.HemisphereLight(0x8fb7ff, 0x2a1a10, 0.6));
-scene.add(new THREE.AmbientLight(0xffffff, 0.25));
 
 /* ================== زمین ================== */
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(900, 900),
-  new THREE.MeshStandardMaterial({ color:0x1f3a2a, roughness:0.95 })
+  new THREE.PlaneGeometry(500, 500),
+  new THREE.MeshLambertMaterial({ color:0x1f3a2a })
 );
 ground.rotation.x = -Math.PI/2;
-ground.receiveShadow = true;
+ground.receiveShadow = !isMobile;
 scene.add(ground);
 
 /* ================== شهر ================== */
-const CITY = { block: 34, road: 8, half: 150 };
-const roadMat = new THREE.MeshStandardMaterial({ color:0x1a1a1a, roughness:0.9 });
-const lineMat = new THREE.MeshStandardMaterial({ color:0xffd166, emissive:0x554400, emissiveIntensity:0.4 });
-
-for (let i = -4; i <= 4; i++) {
+const CITY = { block: 40, road: 10, half: 120 };
+const roadMat = new THREE.MeshLambertMaterial({ color:0x1a1a1a });
+for (let i = -3; i <= 3; i++) {
   const p = i * CITY.block;
   const rv = new THREE.Mesh(new THREE.PlaneGeometry(CITY.road, CITY.half*2), roadMat);
-  rv.rotation.x = -Math.PI/2; rv.position.set(p, 0.02, 0); rv.receiveShadow = true; scene.add(rv);
-  const lv = new THREE.Mesh(new THREE.PlaneGeometry(0.25, CITY.half*2), lineMat);
-  lv.rotation.x = -Math.PI/2; lv.position.set(p, 0.03, 0); scene.add(lv);
+  rv.rotation.x = -Math.PI/2; rv.position.set(p, 0.02, 0); scene.add(rv);
   const rh = new THREE.Mesh(new THREE.PlaneGeometry(CITY.half*2, CITY.road), roadMat);
-  rh.rotation.x = -Math.PI/2; rh.position.set(0, 0.02, p); rh.receiveShadow = true; scene.add(rh);
-  const lh = new THREE.Mesh(new THREE.PlaneGeometry(CITY.half*2, 0.25), lineMat);
-  lh.rotation.x = -Math.PI/2; lh.position.set(0, 0.03, p); scene.add(lh);
+  rh.rotation.x = -Math.PI/2; rh.position.set(0, 0.02, p); scene.add(rh);
 }
 
-/* ================== بافت پنجره ================== */
 function makeWindowTexture() {
   const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
+  c.width = 64; c.height = 64;
   const g = c.getContext('2d');
-  g.fillStyle = '#2a2a35'; g.fillRect(0,0,128,128);
+  g.fillStyle = '#2a2a35'; g.fillRect(0,0,64,64);
   for (let y=0; y<4; y++) for (let x=0; x<4; x++) {
-    const lit = Math.random() > 0.45;
+    const lit = Math.random() > 0.5;
     g.fillStyle = lit ? '#ffe9a8' : '#1a1a22';
-    g.fillRect(x*32+6, y*32+6, 20, 20);
+    g.fillRect(x*16+3, y*16+3, 10, 10);
   }
-  return new THREE.CanvasTexture(c);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
 }
 const winTex = makeWindowTexture();
-winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
 
-const buildingColors = [0x6b7280, 0x8b7355, 0x5c6b8a, 0x9c6b5a, 0x7a8b6b, 0x4a5568];
+const buildingColors = [0x6b7280, 0x8b7355, 0x5c6b8a, 0x9c6b5a, 0x7a8b6b];
+const buildingMats = buildingColors.map(c => new THREE.MeshLambertMaterial({ color:c, map: winTex }));
 const buildings = [];
 
 function makeBuilding(x, z) {
-  const w = 12 + Math.random()*8;
-  const d = 12 + Math.random()*8;
-  const h = 14 + Math.random()*38;
-  const color = buildingColors[Math.floor(Math.random()*buildingColors.length)];
-  const tex = winTex.clone();
-  tex.needsUpdate = true;
-  tex.repeat.set(Math.max(1, w/6), Math.max(1, h/6));
-  const mat = new THREE.MeshStandardMaterial({ color, map: tex, roughness:0.85, metalness:0.05 });
+  const w = 12 + Math.random()*6;
+  const d = 12 + Math.random()*6;
+  const h = 14 + Math.random()*28;
+  const mat = buildingMats[Math.floor(Math.random()*buildingMats.length)];
   const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   b.position.set(x, h/2, z);
-  b.castShadow = true; b.receiveShadow = true;
+  b.castShadow = !isMobile;
+  b.receiveShadow = !isMobile;
   scene.add(b);
   buildings.push({ x, z, w, d, h });
 }
 
-for (let i = -4; i <= 3; i++) {
-  for (let j = -4; j <= 3; j++) {
+// خونه ننه جون مختصات
+const GH = { x: -70, z: 70, w: 16, d: 14, h: 12 };
+// محدوده اطراف خونه رو از ساختمان‌ها خالی نگه دار
+function nearGrandmaHouse(x, z) {
+  return Math.abs(x - GH.x) < 22 && Math.abs(z - GH.z) < 22;
+}
+
+for (let i = -3; i <= 2; i++) {
+  for (let j = -3; j <= 2; j++) {
     const cx = i*CITY.block + CITY.block/2;
     const cz = j*CITY.block + CITY.block/2;
-    const count = 2 + Math.floor(Math.random()*2);
+    const count = 1 + Math.floor(Math.random()*2);
     for (let k=0; k<count; k++) {
       const ox = (Math.random()-0.5) * (CITY.block - CITY.road - 16);
       const oz = (Math.random()-0.5) * (CITY.block - CITY.road - 16);
-      makeBuilding(cx + ox, cz + oz);
+      const bx = cx + ox, bz = cz + oz;
+      if (nearGrandmaHouse(bx, bz)) continue;
+      makeBuilding(bx, bz);
     }
   }
 }
@@ -396,165 +338,227 @@ for (let i = -4; i <= 3; i++) {
 function makeStreetLamp(x, z) {
   const g = new THREE.Group();
   const pole = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.12, 0.15, 6, 8),
-    new THREE.MeshStandardMaterial({ color:0x333333, metalness:0.7, roughness:0.3 })
+    new THREE.CylinderGeometry(0.12, 0.15, 6, 6),
+    new THREE.MeshLambertMaterial({ color:0x333333 })
   );
-  pole.position.y = 3; pole.castShadow = true; g.add(pole);
+  pole.position.y = 3; g.add(pole);
   const bulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.35, 12, 12),
-    new THREE.MeshStandardMaterial({ color:0xfff2c0, emissive:0xffd166, emissiveIntensity:2 })
+    new THREE.SphereGeometry(0.35, 8, 8),
+    new THREE.MeshBasicMaterial({ color:0xfff2c0 })
   );
   bulb.position.y = 6.2; g.add(bulb);
-  const light = new THREE.PointLight(0xffd166, 0.8, 14, 2);
-  light.position.y = 6; g.add(light);
-  g.position.set(x, 0, z);
-  scene.add(g);
+  g.position.set(x, 0, z); scene.add(g);
 }
-for (let i=-4; i<=4; i++) for (let j=-4; j<=4; j++) {
-  if ((i+j) % 3 === 0) makeStreetLamp(i*CITY.block + CITY.road/2 + 1, j*CITY.block + CITY.road/2 + 1);
+for (let i=-3; i<=3; i+=2) for (let j=-3; j<=3; j+=2) {
+  makeStreetLamp(i*CITY.block + CITY.road/2 + 1, j*CITY.block + CITY.road/2 + 1);
 }
 
-/* ================== درخت / نیمکت / ماشین ================== */
+/* ================== درخت / ماشین ================== */
 function makeTree(x, z) {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.25, 0.35, 3, 8),
-    new THREE.MeshStandardMaterial({ color:0x4a2f1a, roughness:1 })
+    new THREE.CylinderGeometry(0.25, 0.35, 3, 6),
+    new THREE.MeshLambertMaterial({ color:0x4a2f1a })
   );
-  trunk.position.y = 1.5; trunk.castShadow = true; g.add(trunk);
-  for (let k=0; k<3; k++) {
-    const leaf = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.4 - k*0.25, 1),
-      new THREE.MeshStandardMaterial({ color:0x2f6b3a, roughness:0.9, flatShading:true })
-    );
-    leaf.position.y = 3 + k*1.1; leaf.castShadow = true; g.add(leaf);
-  }
-  g.position.set(x, 0, z); scene.add(g);
-}
-function makeBench(x, z) {
-  const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color:0x5a3a1a, roughness:0.8 });
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.2, 0.8), mat);
-  seat.position.y = 0.6; seat.castShadow = true; g.add(seat);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.8, 0.15), mat);
-  back.position.set(0, 1.1, -0.35); back.castShadow = true; g.add(back);
+  trunk.position.y = 1.5; g.add(trunk);
+  const leaf = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.4, 0),
+    new THREE.MeshLambertMaterial({ color:0x2f6b3a, flatShading:true })
+  );
+  leaf.position.y = 3.5; g.add(leaf);
   g.position.set(x, 0, z); scene.add(g);
 }
 function makeCar(x, z, color, rot) {
   const g = new THREE.Group();
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(4, 1, 1.8),
-    new THREE.MeshStandardMaterial({ color, metalness:0.6, roughness:0.35 })
+    new THREE.MeshLambertMaterial({ color })
   );
-  body.position.y = 0.8; body.castShadow = true; g.add(body);
+  body.position.y = 0.8; g.add(body);
   const cabin = new THREE.Mesh(
     new THREE.BoxGeometry(2.2, 0.8, 1.6),
-    new THREE.MeshStandardMaterial({ color:0x111820, metalness:0.9, roughness:0.1 })
+    new THREE.MeshLambertMaterial({ color:0x111820 })
   );
-  cabin.position.set(-0.2, 1.6, 0); cabin.castShadow = true; g.add(cabin);
-  const wheelMat = new THREE.MeshStandardMaterial({ color:0x0a0a0a });
-  for (const [wx, wz] of [[-1.3,0.9],[1.3,0.9],[-1.3,-0.9],[1.3,-0.9]]) {
-    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.3, 12), wheelMat);
-    wheel.rotation.x = Math.PI/2; wheel.position.set(wx, 0.4, wz); g.add(wheel);
-  }
+  cabin.position.set(-0.2, 1.6, 0); g.add(cabin);
   g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
 }
-for (let i=-3; i<=3; i++) {
-  makeTree(i*CITY.block + 20, 20 + i*8);
-  makeTree(i*CITY.block - 20, -20 + i*8);
-  makeBench(i*CITY.block + 18, -18);
-  makeCar(i*CITY.block + 3.2, 22 + i*12, [0xff5e5e,0x4a90e2,0x2ecc71,0xf1c40f,0x9b59b6][(i+10)%5], Math.PI/2);
-  makeCar(i*CITY.block - 3.2, -25 + i*12, [0xff5e5e,0x4a90e2,0x2ecc71,0xf1c40f,0x9b59b6][(i+2)%5], -Math.PI/2);
+for (let i=-2; i<=2; i++) {
+  makeTree(i*CITY.block + 18, 18 + i*10);
+  makeCar(i*CITY.block + 3.2, 22 + i*12, [0xff5e5e,0x4a90e2,0x2ecc71,0xf1c40f][(i+10)%4], Math.PI/2);
 }
 
-/* ================== جوی آب ================== */
-const streamPos = new THREE.Vector3(40, 0, 40);
-const stream = new THREE.Mesh(
-  new THREE.PlaneGeometry(6, 120),
-  new THREE.MeshStandardMaterial({
-    color:0x2a6a9a, metalness:0.4, roughness:0.15,
-    emissive:0x0a2a4a, emissiveIntensity:0.4, transparent:true, opacity:0.85
-  })
-);
-stream.rotation.x = -Math.PI/2;
-stream.rotation.z = 0.4;
-stream.position.copy(streamPos);
-stream.receiveShadow = true;
-scene.add(stream);
+/* ================== خونه ننه جون (توخالی و قابل ورود) ================== */
+const houseGroup = new THREE.Group();
+const wallMat = new THREE.MeshLambertMaterial({ color:0xd9c4a3 });
+const innerWallMat = new THREE.MeshLambertMaterial({ color:0xe8d5b8 });
+const floorMat = new THREE.MeshLambertMaterial({ color:0x8a6a4a });
+const roofMat = new THREE.MeshLambertMaterial({ color:0x8b2f2f });
 
-/* ================== خونه ننه جون ================== */
-const ghPos = new THREE.Vector3(-80, 0, 90);
-const grandmaHouse = new THREE.Group();
-const ghBase = new THREE.Mesh(
-  new THREE.BoxGeometry(16, 12, 14),
-  new THREE.MeshStandardMaterial({ color:0xd9c4a3, roughness:0.85 })
-);
-ghBase.position.y = 6; ghBase.castShadow = true; ghBase.receiveShadow = true;
-grandmaHouse.add(ghBase);
-const ghRoof = new THREE.Mesh(
-  new THREE.ConeGeometry(13, 6, 4),
-  new THREE.MeshStandardMaterial({ color:0x8b2f2f, roughness:0.8 })
-);
-ghRoof.position.y = 15; ghRoof.rotation.y = Math.PI/4; ghRoof.castShadow = true;
-grandmaHouse.add(ghRoof);
-const ghDoor = new THREE.Mesh(
-  new THREE.BoxGeometry(3, 5, 0.3),
-  new THREE.MeshStandardMaterial({ color:0x5a3a1a, metalness:0.3, roughness:0.6 })
-);
-ghDoor.position.set(0, 2.5, 7.1);
-grandmaHouse.add(ghDoor);
-const ghWinMat = new THREE.MeshStandardMaterial({ color:0xfff3b0, emissive:0xffd166, emissiveIntensity:1.2 });
-for (const wx of [-5, 5]) {
-  const win = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), ghWinMat);
-  win.position.set(wx, 6, 7.05); grandmaHouse.add(win);
-  const winFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(3, 3, 0.2),
-    new THREE.MeshStandardMaterial({ color:0x5a3a1a })
-  );
-  winFrame.position.set(wx, 6, 7.0); grandmaHouse.add(winFrame);
+const WH = 8; // ارتفاع دیوار داخلی
+const WT = 0.6; // ضخامت دیوار
+// دیوارها: 4 طرف با در جلو (سمت +z)
+// دیوار عقب (سمت -z)
+const wallBack = new THREE.Mesh(new THREE.BoxGeometry(GH.w, WH, WT), wallMat);
+wallBack.position.set(0, WH/2, -GH.d/2);
+houseGroup.add(wallBack);
+// دیوار چپ
+const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(WT, WH, GH.d), wallMat);
+wallLeft.position.set(-GH.w/2, WH/2, 0);
+houseGroup.add(wallLeft);
+// دیوار راست
+const wallRight = new THREE.Mesh(new THREE.BoxGeometry(WT, WH, GH.d), wallMat);
+wallRight.position.set(GH.w/2, WH/2, 0);
+houseGroup.add(wallRight);
+// دیوار جلو با در باز (وسطش خالی)
+const doorW = 4, doorH = 6;
+const frontLeftW = (GH.w - doorW) / 2;
+const wallFrontL = new THREE.Mesh(new THREE.BoxGeometry(frontLeftW, WH, WT), wallMat);
+wallFrontL.position.set(-(doorW/2 + frontLeftW/2), WH/2, GH.d/2);
+houseGroup.add(wallFrontL);
+const wallFrontR = new THREE.Mesh(new THREE.BoxGeometry(frontLeftW, WH, WT), wallMat);
+wallFrontR.position.set((doorW/2 + frontLeftW/2), WH/2, GH.d/2);
+houseGroup.add(wallFrontR);
+// بالای در
+const wallTop = new THREE.Mesh(new THREE.BoxGeometry(doorW, WH - doorH, WT), wallMat);
+wallTop.position.set(0, doorH + (WH-doorH)/2, GH.d/2);
+houseGroup.add(wallTop);
+
+// کف داخلی
+const floor = new THREE.Mesh(new THREE.BoxGeometry(GH.w - WT, 0.2, GH.d - WT), floorMat);
+floor.position.y = 0.1;
+floor.receiveShadow = !isMobile;
+houseGroup.add(floor);
+
+// سقف (شیب‌دار)
+const roof = new THREE.Mesh(new THREE.ConeGeometry(13, 6, 4), roofMat);
+roof.position.y = WH + 3;
+roof.rotation.y = Math.PI/4;
+roof.castShadow = !isMobile;
+houseGroup.add(roof);
+
+// چارچوب در
+const doorFrameMat = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
+const dfL = new THREE.Mesh(new THREE.BoxGeometry(0.3, doorH, 0.4), doorFrameMat);
+dfL.position.set(-doorW/2, doorH/2, GH.d/2); houseGroup.add(dfL);
+const dfR = new THREE.Mesh(new THREE.BoxGeometry(0.3, doorH, 0.4), doorFrameMat);
+dfR.position.set(doorW/2, doorH/2, GH.d/2); houseGroup.add(dfR);
+const dfT = new THREE.Mesh(new THREE.BoxGeometry(doorW+0.3, 0.3, 0.4), doorFrameMat);
+dfT.position.set(0, doorH, GH.d/2); houseGroup.add(dfT);
+// در باز (چرخیده به بیرون)
+const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.2, doorH, doorW), doorFrameMat);
+doorLeaf.position.set(doorW/2 + 0.1, doorH/2, GH.d/2 + doorW/2);
+houseGroup.add(doorLeaf);
+
+// پنجره‌ها (مش نورانی)
+const winMat = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
+const winFrameMat = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
+for (const wx of [-4.5, 4.5]) {
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), winMat);
+  w.position.set(wx, 5.5, GH.d/2 + 0.05); houseGroup.add(w);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 0.2), winFrameMat);
+  fr.position.set(wx, 5.5, GH.d/2); houseGroup.add(fr);
 }
-const ghSign = new THREE.Mesh(
+
+// تابلوی خونه
+const sign = new THREE.Mesh(
   new THREE.BoxGeometry(6, 1.5, 0.2),
-  new THREE.MeshStandardMaterial({ color:0xffd166, emissive:0xffaa00, emissiveIntensity:0.6 })
+  new THREE.MeshBasicMaterial({ color:0xffd166 })
 );
-ghSign.position.set(0, 9, 7.1); grandmaHouse.add(ghSign);
-const ghLight = new THREE.PointLight(0xffd166, 1.5, 20, 2);
-ghLight.position.set(0, 8, 8); grandmaHouse.add(ghLight);
-grandmaHouse.position.copy(ghPos);
-scene.add(grandmaHouse);
+sign.position.set(0, 9.5, GH.d/2 + 0.3);
+houseGroup.add(sign);
 
-/* ================== ننه جون ================== */
+// چراغ داخل خونه (فقط یکی برای دسکتاپ)
+if (!isMobile) {
+  const innerLight = new THREE.PointLight(0xffd166, 0.8, 18, 2);
+  innerLight.position.set(0, 6, 0);
+  houseGroup.add(innerLight);
+}
+
+houseGroup.position.set(GH.x, 0, GH.z);
+scene.add(houseGroup);
+
+/* ================== ننه جون (بزرگ‌تر، داخل خونه) ================== */
 function makeGrandma() {
   const g = new THREE.Group();
-  const skinMat = new THREE.MeshStandardMaterial({ color:0xf2c9a0, roughness:0.6 });
-  const dressMat = new THREE.MeshStandardMaterial({ color:0x6a4a8a, roughness:0.7 });
-  const hairMat = new THREE.MeshStandardMaterial({ color:0xcccccc, roughness:0.7 });
-  const dress = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.2, 24, 4), dressMat);
-  dress.position.y = 1.6; dress.castShadow = true; g.add(dress);
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.0, 1.3, 20), dressMat);
-  torso.position.y = 3.5; torso.castShadow = true; g.add(torso);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.8, 32, 32), skinMat);
-  head.position.y = 4.9; head.castShadow = true; g.add(head);
+  const skinMat = new THREE.MeshLambertMaterial({ color:0xf2c9a0 });
+  const dressMat = new THREE.MeshLambertMaterial({ color:0x6a4a8a });
+  const hairMat = new THREE.MeshLambertMaterial({ color:0xdddddd });
+  const shawlMat = new THREE.MeshLambertMaterial({ color:0x8a2a3a });
+  const stickMat = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
+
+  // مقیاس کلی برای بزرگ‌تر شدن (حدود 2.2 برابر بازیکن)
+  // بدن: دامن بلند
+  const skirt = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.6, 14), dressMat);
+  skirt.position.y = 1.8; g.add(skirt);
+
+  // بالاتنه کمی خمیده
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 1.6, 12), dressMat);
+  torso.position.y = 4.0; g.add(torso);
+
+  // شال گردن / شال روی شانه
+  const shawl = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.9, 12), shawlMat);
+  shawl.position.y = 4.7; g.add(shawl);
+
+  // سر (کمی جلو)
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 12), skinMat);
+  head.position.set(0, 5.5, 0.25); g.add(head);
+
+  // موی سفید
   const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.9, 32, 32, 0, Math.PI*2, 0, Math.PI*0.6), hairMat
+    new THREE.SphereGeometry(1.0, 16, 12, 0, Math.PI*2, 0, Math.PI*0.6), hairMat
   );
-  hair.position.y = 5.05; g.add(hair);
-  const eyeMat = new THREE.MeshStandardMaterial({ color:0x1a1a2a });
+  hair.position.set(0, 5.65, 0.2); g.add(hair);
+  // گوجه مو (جلو)
+  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), hairMat);
+  bun.position.set(0, 6.3, -0.1); g.add(bun);
+
+  // چشم‌ها
+  const eyeMat = new THREE.MeshBasicMaterial({ color:0x1a1a2a });
   for (const sx of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 12), eyeMat);
-    eye.position.set(sx*0.28, 5.0, 0.72); g.add(eye);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), eyeMat);
+    eye.position.set(sx*0.3, 5.6, 1.05); g.add(eye);
   }
-  const armGeo = new THREE.CylinderGeometry(0.16, 0.14, 1.8, 12);
+  // عینک (دایره‌ای)
+  const glassMat = new THREE.MeshLambertMaterial({ color:0x333333 });
   for (const sx of [-1, 1]) {
-    const arm = new THREE.Mesh(armGeo, skinMat);
-    arm.position.set(sx*1.1, 3.5, 0);
-    arm.rotation.z = sx * 0.3; arm.castShadow = true; g.add(arm);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 6, 12), glassMat);
+    rim.position.set(sx*0.3, 5.6, 1.15); g.add(rim);
   }
+
+  // دهان (لبخند)
+  const mouth = new THREE.Mesh(
+    new THREE.TorusGeometry(0.2, 0.04, 6, 12, Math.PI),
+    new THREE.MeshLambertMaterial({ color:0xa03050 })
+  );
+  mouth.position.set(0, 5.25, 1.05);
+  mouth.rotation.z = Math.PI;
+  g.add(mouth);
+
+  // دست‌ها
+  const armGeo = new THREE.CylinderGeometry(0.2, 0.18, 2.2, 8);
+  // دست چپ (عصا داره)
+  const armL = new THREE.Mesh(armGeo, skinMat);
+  armL.position.set(-1.2, 4.0, 0.2);
+  armL.rotation.z = 0.35;
+  g.add(armL);
+  // دست راست
+  const armR = new THREE.Mesh(armGeo, skinMat);
+  armR.position.set(1.2, 4.0, 0.2);
+  armR.rotation.z = -0.35;
+  g.add(armR);
+
+  // عصا
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.5, 8), stickMat);
+  stick.position.set(-1.7, 2.2, 0.4);
+  stick.rotation.z = 0.08;
+  g.add(stick);
+
   return g;
 }
 const grandma = makeGrandma();
-grandma.position.set(ghPos.x, 0, ghPos.z + 12);
-grandma.rotation.y = Math.PI;
+// وسط خونه، کمی عقب‌تر رو به در
+grandma.position.set(GH.x, 0, GH.z - 1);
+grandma.rotation.y = 0; // رو به در (+z)
 scene.add(grandma);
 
 /* ================== بازیکن ================== */
@@ -571,7 +575,6 @@ camera.position.copy(player.pos);
 /* ================== ورودی‌ها ================== */
 const keys = {};
 const joy = { x: 0, y: 0, active: false, id: null };
-let runToggle = false;
 let pointerLocked = false;
 
 addEventListener('keydown', e => {
@@ -595,33 +598,28 @@ addEventListener('mousemove', e => {
   player.pitch = Math.max(-1.3, Math.min(1.3, player.pitch));
 });
 
-/* ---------- جوی‌استیک ---------- */
+/* جوی‌استیک */
 const joystickEl = document.getElementById('joystick');
 const joyBase = document.getElementById('joystickBase');
 const joyMax = 50;
-
 function joyUpdate(clientX, clientY) {
   const rect = joystickEl.getBoundingClientRect();
   const cx = rect.left + rect.width/2;
   const cy = rect.top + rect.height/2;
-  let dx = clientX - cx;
-  let dy = clientY - cy;
+  let dx = clientX - cx, dy = clientY - cy;
   const len = Math.hypot(dx, dy);
   if (len > joyMax) { dx = dx/len*joyMax; dy = dy/len*joyMax; }
   joyBase.style.transform = `translate(${dx}px, ${dy}px)`;
-  joy.x = dx / joyMax;
-  joy.y = dy / joyMax;
+  joy.x = dx / joyMax; joy.y = dy / joyMax;
 }
 function joyReset() {
   joy.x = 0; joy.y = 0; joy.active = false; joy.id = null;
   joyBase.style.transform = 'translate(0,0)';
 }
-
 joystickEl.addEventListener('touchstart', e => {
   e.preventDefault();
   const t = e.changedTouches[0];
-  joy.active = true;
-  joy.id = t.identifier;
+  joy.active = true; joy.id = t.identifier;
   joyUpdate(t.clientX, t.clientY);
 }, { passive:false });
 joystickEl.addEventListener('touchmove', e => {
@@ -636,37 +634,21 @@ joystickEl.addEventListener('touchend', e => {
     if (t.identifier === joy.id) { joyReset(); break; }
   }
 }, { passive:false });
-joystickEl.addEventListener('touchcancel', e => {
-  e.preventDefault(); joyReset();
-}, { passive:false });
+joystickEl.addEventListener('touchcancel', e => { e.preventDefault(); joyReset(); }, { passive:false });
 
-joystickEl.addEventListener('pointerdown', e => {
-  if (isTouch) return;
-  joy.active = true; joy.id = 'mouse';
-  joyUpdate(e.clientX, e.clientY);
-});
-addEventListener('pointermove', e => {
-  if (joy.active && joy.id === 'mouse') joyUpdate(e.clientX, e.clientY);
-});
-addEventListener('pointerup', e => {
-  if (joy.active && joy.id === 'mouse') joyReset();
-});
-
-/* ---------- چرخش دید موبایل ---------- */
+/* چرخش دید */
 const lookArea = document.getElementById('lookArea');
 let lookId = null, lookLastX = 0, lookLastY = 0;
 lookArea.addEventListener('touchstart', e => {
   e.preventDefault();
   const t = e.changedTouches[0];
-  lookId = t.identifier;
-  lookLastX = t.clientX; lookLastY = t.clientY;
+  lookId = t.identifier; lookLastX = t.clientX; lookLastY = t.clientY;
 }, { passive:false });
 lookArea.addEventListener('touchmove', e => {
   e.preventDefault();
   for (const t of e.changedTouches) {
     if (t.identifier === lookId) {
-      const dx = t.clientX - lookLastX;
-      const dy = t.clientY - lookLastY;
+      const dx = t.clientX - lookLastX, dy = t.clientY - lookLastY;
       lookLastX = t.clientX; lookLastY = t.clientY;
       player.yaw -= dx * 0.005 * CONFIG.sensitivity;
       player.pitch -= dy * 0.005 * CONFIG.sensitivity;
@@ -681,29 +663,25 @@ lookArea.addEventListener('touchend', e => {
   }
 }, { passive:false });
 
-/* ---------- دکمه‌های پرش و دویدن ---------- */
+/* دکمه‌ها */
 const jumpBtn = document.getElementById('jumpBtn');
 const runBtn = document.getElementById('runBtn');
-
 function doJump() {
-  if (player.onGround) {
-    player.vel.y = 8;
-    player.onGround = false;
-  }
+  if (player.onGround) { player.vel.y = 8; player.onGround = false; }
 }
-jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); doJump(); });
 jumpBtn.addEventListener('touchstart', e => { e.preventDefault(); doJump(); }, { passive:false });
+jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); doJump(); });
 
 let runOn = false;
 function setRun(v) {
   runOn = v;
-  if (v) runBtn.classList.add('on');
-  else runBtn.classList.remove('on');
+  if (v) runBtn.classList.add('on'); else runBtn.classList.remove('on');
 }
-runBtn.addEventListener('pointerdown', e => { e.preventDefault(); setRun(!runOn); });
 runBtn.addEventListener('touchstart', e => { e.preventDefault(); setRun(!runOn); }, { passive:false });
+runBtn.addEventListener('pointerdown', e => { e.preventDefault(); setRun(!runOn); });
 
 /* ================== برخورد ================== */
+// برخورد با ساختمان‌ها (AABB)
 function collide(pos) {
   for (const b of buildings) {
     const dx = Math.abs(pos.x - b.x) - (b.w/2 + player.radius);
@@ -713,15 +691,36 @@ function collide(pos) {
       else pos.z += dz < 0 ? -dz : dz;
     }
   }
-  const hx = Math.abs(pos.x - ghPos.x) - (8 + player.radius);
-  const hz = Math.abs(pos.z - ghPos.z) - (7 + player.radius);
-  if (hx < 0 && hz < 0) {
-    if (Math.abs(hx) < Math.abs(hz)) pos.x += hx < 0 ? -hx : hx;
-    else pos.z += hz < 0 ? -hz : hz;
-  }
+  // برخورد با دیوارهای خونه (اما از در رد شو)
+  collideHouse(pos);
   const lim = CITY.half - 2;
   pos.x = Math.max(-lim, Math.min(lim, pos.x));
   pos.z = Math.max(-lim, Math.min(lim, pos.z));
+}
+
+function collideHouse(pos) {
+  const { x: hx, z: hz, w, d } = GH;
+  const px = pos.x, pz = pos.z;
+  // دیوار عقب
+  if (pz < hz - d/2 + 0.5 && pz > hz - d/2 - 0.5 && Math.abs(px - hx) < w/2 + player.radius) {
+    pos.z = hz - d/2 + 0.5 + player.radius;
+  }
+  // دیوار چپ
+  if (px < hx - w/2 + 0.5 && px > hx - w/2 - 0.5 && Math.abs(pz - hz) < d/2 + player.radius) {
+    pos.x = hx - w/2 + 0.5 + player.radius;
+  }
+  // دیوار راست
+  if (px > hx + w/2 - 0.5 && px < hx + w/2 + 0.5 && Math.abs(pz - hz) < d/2 + player.radius) {
+    pos.x = hx + w/2 - 0.5 - player.radius;
+  }
+  // دیوار جلو با در
+  if (pz > hz + d/2 - 0.5 && pz < hz + d/2 + 0.5 && Math.abs(px - hx) < w/2 + player.radius) {
+    // اگه داخل دهانه در هستی، عبور کن
+    const doorHalf = 4 / 2 - player.radius; // 2 - 0.5 = 1.5
+    if (Math.abs(px - hx) < doorHalf) return; // از در رد شو
+    // وگرنه بفرست بیرون
+    pos.z = hz + d/2 + 0.5 + player.radius;
+  }
 }
 
 /* ================== دیالوگ ================== */
@@ -734,9 +733,7 @@ let dialogIndex = 0;
 let dialogOnEnd = null;
 
 function showDialog(lines, onEnd) {
-  dialogQueue = lines;
-  dialogIndex = 0;
-  dialogOnEnd = onEnd;
+  dialogQueue = lines; dialogIndex = 0; dialogOnEnd = onEnd;
   dialogActive = true;
   dialogEl.classList.add('show');
   if (document.pointerLockElement) document.exitPointerLock();
@@ -754,9 +751,7 @@ function nextLine() {
     dialogActive = false;
     const cb = dialogOnEnd; dialogOnEnd = null;
     if (cb) cb();
-  } else {
-    renderLine();
-  }
+  } else renderLine();
 }
 dialogEl.addEventListener('click', nextLine);
 dialogEl.addEventListener('touchend', e => { e.preventDefault(); nextLine(); }, { passive:false });
@@ -780,11 +775,8 @@ function startGame() {
   gameStarted = true;
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('hud').classList.add('active');
-  if (isTouch) {
-    mobileControls.classList.add('active');
-  } else {
-    renderer.domElement.requestPointerLock?.();
-  }
+  if (isTouch) mobileControls.classList.add('active');
+  else renderer.domElement.requestPointerLock?.();
   welcomeEl.classList.remove('show');
   void welcomeEl.offsetWidth;
   welcomeEl.classList.add('show');
@@ -804,8 +796,8 @@ function toggleMenu() {
 
 /* ================== کامپس ================== */
 function updateCompass() {
-  const dx = ghPos.x - player.pos.x;
-  const dz = ghPos.z - player.pos.z;
+  const dx = GH.x - player.pos.x;
+  const dz = GH.z - player.pos.z;
   const dist = Math.sqrt(dx*dx + dz*dz);
   distEl.textContent = Math.round(dist) + 'm';
   const targetAngle = Math.atan2(dx, dz);
@@ -866,24 +858,29 @@ function animate(now) {
   camera.rotation.x = player.pitch;
 
   grandmaBob += dt;
-  grandma.position.y = Math.sin(grandmaBob * 1.5) * 0.08;
+  grandma.position.y = Math.sin(grandmaBob * 1.5) * 0.06;
 
+  // تسک ۱: نزدیک خونه
   if (gameStarted && storyStage === 'findHouse') {
-    const dx = player.pos.x - ghPos.x;
-    const dz = player.pos.z - ghPos.z;
+    const dx = player.pos.x - GH.x;
+    const dz = player.pos.z - GH.z;
     const dist = Math.sqrt(dx*dx + dz*dz);
-    if (dist < 16 && !houseFound) {
+    if (dist < 18 && !houseFound) {
       houseFound = true;
       task1El.classList.add('done');
-      storyStage = 'talkToGrandma';
+      storyStage = 'enterHouse';
     }
   }
 
-  if (gameStarted && storyStage === 'talkToGrandma' && !talkedToGrandma) {
+  // تسک ۲: داخل خونه و نزدیک ننه جون
+  if (gameStarted && storyStage === 'enterHouse' && !talkedToGrandma) {
     const dx = player.pos.x - grandma.position.x;
     const dz = player.pos.z - grandma.position.z;
     const dist = Math.sqrt(dx*dx + dz*dz);
-    if (dist < 6) {
+    // داخل خونه بودن (نزدیک مرکز خونه)
+    const inside = Math.abs(player.pos.x - GH.x) < GH.w/2 - 1 &&
+                   Math.abs(player.pos.z - GH.z) < GH.d/2 - 1;
+    if (inside && dist < 5) {
       talkedToGrandma = true;
       task2El.classList.add('done');
       showDialog([
@@ -899,12 +896,9 @@ function animate(now) {
 }
 requestAnimationFrame(animate);
 
-/* ================== اتصال به UI بیرونی ================== */
+/* ================== اتصال به UI ================== */
 window.__callStartGame = startGame;
 window.__setSensitivity = (v) => { CONFIG.sensitivity = v; };
-window.__setShadows = (v) => { CONFIG.shadowsOn = v; renderer.shadowMap.enabled = v; };
-
-// اگه کاربر قبل از آماده شدن ماژول کلیک کرده بود
 if (window.__pendingStart) {
   window.__pendingStart = false;
   startGame();
