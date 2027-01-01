@@ -150,7 +150,7 @@
     <div class="task hidden" id="task7"><div class="check"></div><div class="label">فلش پنهان‌شده را پیدا کن</div></div>
     <div class="task hidden" id="task8"><div class="check"></div><div class="label">فلش را به لپ‌تاپ وصل کن</div></div>
     <div class="task hidden" id="task9"><div class="check"></div><div class="label" id="task9label">۱۰ غذا پیدا کن (0/10)</div></div>
-    <div class="task hidden" id="task10"><div class="check"></div><div class="label" id="task10label">۵ آب پیدا کن (0/5)</div></div>
+    <div class="task hidden" id="task10"><div class="check"></div><div class="label" id="task10label">۱۰ آب پیدا کن (0/10)</div></div>
     <div class="task hidden" id="task11"><div class="check"></div><div class="label" id="task11label">۴ تیکه‌ی کد را پیدا کن (0/4)</div></div>
     <div class="task hidden" id="task12"><div class="check"></div><div class="label">کد را وارد کن و در را باز کن</div></div>
   </div>
@@ -1116,6 +1116,97 @@ const codeDoorPos = { x: 40, z: 0 };
 let mysteriousNPC = null;
 let npcSpawned = false;
 
+// ذخیره‌ی موقعیت‌های اصلی غذا و آب برای اسپان مجدد
+const FOOD_SPAWN_POINTS = [
+  { x: -45, z: -45 }, { x: 45, z: -45 }, { x: -45, z: 45 }, { x: 45, z: 45 },
+  { x: -42, z: 5 }, { x: 42, z: -5 }, { x: 0, z: -42 }, { x: 0, z: 42 },
+  { x: -20, z: 20 }, { x: 20, z: -20 },
+];
+const WATER_SPAWN_POINTS = [
+  { x: -42, z: -42 }, { x: 42, z: 42 }, { x: -42, z: 42 }, { x: 42, z: -42 }, { x: -10, z: -45 },
+  { x: 10, z: 45 }, { x: -45, z: 0 }, { x: 45, z: 0 }, { x: 25, z: 25 }, { x: -25, z: -25 },
+];
+
+function makeFood(x, z) {
+  const foodM = new THREE.MeshLambertMaterial({ color:0xaa6a2a, emissive:0x3a1a0a, emissiveIntensity:0.4 });
+  const foodCapM = new THREE.MeshBasicMaterial({ color:0xddaa33 });
+  const fg = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.5), foodM);
+  body.position.y = 0.4; fg.add(body);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.55), foodCapM);
+  cap.position.y = 0.85; fg.add(cap);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6),
+    new THREE.MeshBasicMaterial({ color:0xffaa44, transparent:true, opacity:0.15 }));
+  halo.position.y = 0.5; fg.add(halo);
+  fg.position.set(x, 0, z);
+  fg.userData = { collected: false };
+  zombieGroup.add(fg);
+  return fg;
+}
+function makeWater(x, z) {
+  const waterM = new THREE.MeshLambertMaterial({ color:0x2a8ad9, emissive:0x0a3a6a, emissiveIntensity:0.5 });
+  const waterCapM = new THREE.MeshBasicMaterial({ color:0x88ddff });
+  const wg = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.8, 10), waterM);
+  body.position.y = 0.4; wg.add(body);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 8), waterCapM);
+  cap.position.y = 0.86; wg.add(cap);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6),
+    new THREE.MeshBasicMaterial({ color:0x55aaff, transparent:true, opacity:0.15 }));
+  halo.position.y = 0.5; wg.add(halo);
+  wg.position.set(x, 0, z);
+  wg.userData = { collected: false };
+  zombieGroup.add(wg);
+  return wg;
+}
+
+// اسپان مجدد آب و غذا بر اساس تعداد جمع‌شده
+function respawnFood() {
+  // چک کنیم چند تا غذا توی مپ هست
+  const uncollected = zombieFoods.filter(f => !f.userData.collected);
+  // اگه کمتر از ۵ تا توی مپ هست، به تعداد ۵ تا اسپان کن
+  let need = 5 - uncollected.length;
+  if (need <= 0) return;
+  // موقعیت‌های خالی از غذاهای جمع‌نشده
+  const usedPositions = new Set();
+  for (const f of zombieFoods) {
+    if (!f.userData.collected) {
+      usedPositions.add(Math.round(f.position.x) + ',' + Math.round(f.position.z));
+    }
+  }
+  for (const sp of FOOD_SPAWN_POINTS) {
+    if (need <= 0) break;
+    const key = Math.round(sp.x) + ',' + Math.round(sp.z);
+    if (usedPositions.has(key)) continue;
+    const f = makeFood(sp.x, sp.z);
+    f.userData.collected = false;
+    zombieFoods.push(f);
+    usedPositions.add(key);
+    need--;
+  }
+}
+function respawnWater() {
+  const uncollected = zombieWaters.filter(w => !w.userData.collected);
+  let need = 5 - uncollected.length;
+  if (need <= 0) return;
+  const usedPositions = new Set();
+  for (const w of zombieWaters) {
+    if (!w.userData.collected) {
+      usedPositions.add(Math.round(w.position.x) + ',' + Math.round(w.position.z));
+    }
+  }
+  for (const sp of WATER_SPAWN_POINTS) {
+    if (need <= 0) break;
+    const key = Math.round(sp.x) + ',' + Math.round(sp.z);
+    if (usedPositions.has(key)) continue;
+    const w = makeWater(sp.x, sp.z);
+    w.userData.collected = false;
+    zombieWaters.push(w);
+    usedPositions.add(key);
+    need--;
+  }
+}
+
 function buildZombieBasement() {
   if (zombieBuilt) return;
   zombieBuilt = true;
@@ -1195,48 +1286,13 @@ function buildZombieBasement() {
     zombieColliders.push({ x: bp.x, z: bp.z, w: 1.2, d: 1.2 });
   }
 
-  const foodPositions = [
-    { x: -45, z: -45 }, { x: 45, z: -45 }, { x: -45, z: 45 }, { x: 45, z: 45 },
-    { x: -42, z: 5 }, { x: 42, z: -5 }, { x: 0, z: -42 }, { x: 0, z: 42 },
-    { x: -20, z: 20 }, { x: 20, z: -20 },
-  ];
-  const foodM = new THREE.MeshLambertMaterial({ color:0xaa6a2a, emissive:0x3a1a0a, emissiveIntensity:0.4 });
-  const foodCapM = new THREE.MeshBasicMaterial({ color:0xddaa33 });
-  for (let i = 0; i < foodPositions.length; i++) {
-    const fp = foodPositions[i];
-    const fg = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.5), foodM);
-    body.position.y = 0.4; fg.add(body);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.55), foodCapM);
-    cap.position.y = 0.85; fg.add(cap);
-    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6),
-      new THREE.MeshBasicMaterial({ color:0xffaa44, transparent:true, opacity:0.15 }));
-    halo.position.y = 0.5; fg.add(halo);
-    fg.position.set(fp.x, 0, fp.z);
-    fg.userData = { collected: false };
-    zombieGroup.add(fg);
-    zombieFoods.push(fg);
+  // اسپان اولیه‌ی ۵ غذا
+  for (let i = 0; i < 5 && i < FOOD_SPAWN_POINTS.length; i++) {
+    zombieFoods.push(makeFood(FOOD_SPAWN_POINTS[i].x, FOOD_SPAWN_POINTS[i].z));
   }
-
-  const waterPositions = [
-    { x: -42, z: -42 }, { x: 42, z: 42 }, { x: -42, z: 42 }, { x: 42, z: -42 }, { x: -10, z: -45 },
-  ];
-  const waterM = new THREE.MeshLambertMaterial({ color:0x2a8ad9, emissive:0x0a3a6a, emissiveIntensity:0.5 });
-  const waterCapM = new THREE.MeshBasicMaterial({ color:0x88ddff });
-  for (let i = 0; i < waterPositions.length; i++) {
-    const wp = waterPositions[i];
-    const wg = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.8, 10), waterM);
-    body.position.y = 0.4; wg.add(body);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 8), waterCapM);
-    cap.position.y = 0.86; wg.add(cap);
-    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6),
-      new THREE.MeshBasicMaterial({ color:0x55aaff, transparent:true, opacity:0.15 }));
-    halo.position.y = 0.5; wg.add(halo);
-    wg.position.set(wp.x, 0, wp.z);
-    wg.userData = { collected: false };
-    zombieGroup.add(wg);
-    zombieWaters.push(wg);
+  // اسپان اولیه‌ی ۵ آب
+  for (let i = 0; i < 5 && i < WATER_SPAWN_POINTS.length; i++) {
+    zombieWaters.push(makeWater(WATER_SPAWN_POINTS[i].x, WATER_SPAWN_POINTS[i].z));
   }
 
   const codePositions = [
@@ -1986,6 +2042,7 @@ function saveProgress() {
       passedOutTriggered: passedOutTriggered,
       gameStarted: gameStarted,
       codeCollected: codeCollected,
+      zombieDay: zombieDay,
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch(e) {}
@@ -2009,6 +2066,7 @@ function applyLoadedProgress(s) {
   batteriesCollected = s.batteriesCollected || 0;
   winterActive = !!s.winterActive;
   passedOutTriggered = !!s.passedOutTriggered;
+  zombieDay = s.zombieDay || 1;
 
   if (houseFound) task1El.classList.add('done');
   if (talkedToGrandma) task2El.classList.add('done');
@@ -2059,7 +2117,7 @@ function applyLoadedProgress(s) {
     task9El.classList.remove('hidden');
     task10El.classList.remove('hidden');
     task9Label.textContent = `۱۰ غذا پیدا کن (${zombieFoodCollected}/10)`;
-    task10Label.textContent = `۵ آب پیدا کن (${zombieWaterCollected}/5)`;
+    task10Label.textContent = `۱۰ آب پیدا کن (${zombieWaterCollected}/10)`;
     if (s.codeCollected > 0) {
       task11El.classList.remove('hidden');
       task11Label.textContent = `۴ تیکه‌ی کد را پیدا کن (${s.codeCollected}/4)`;
@@ -2086,7 +2144,7 @@ let laptopProcessDuration = 4000;
 let zombieFoodCollected = 0;
 let zombieFoodTotal = 10;
 let zombieWaterCollected = 0;
-let zombieWaterTotal = 5;
+let zombieWaterTotal = 10;
 let zombieDay = 1;
 let zombieDayMax = 5;
 
@@ -2748,11 +2806,11 @@ function animate(now) {
       task9El.classList.remove('hidden');
       task10El.classList.remove('hidden');
       task9Label.textContent = `۱۰ غذا پیدا کن (0/10)`;
-      task10Label.textContent = `۵ آب پیدا کن (0/5)`;
+      task10Label.textContent = `۱۰ آب پیدا کن (0/10)`;
       storyStage = 'zombieFindFood';
       saveProgress();
       showDialog([
-        { who:'راوی', text:'این زیرزمین بزرگ‌تره... باید ۱۰ غذا و ۵ آب پیدا کنم.' },
+        { who:'راوی', text:'این زیرزمین بزرگ‌تره... باید ۱۰ غذا و ۱۰ آب پیدا کنم.' },
         { who:'راوی', text:'زامبی‌ها اینجا هستن. باید بی‌صدا حرکت کنم و ازشون دوری کنم.' },
         { who:'راوی', text:'کامپس به نزدیک‌ترین غذا راهنمایی می‌کنه. اگه زامبی نزدیک شد، بدو!' },
       ]);
@@ -2774,6 +2832,10 @@ function animate(now) {
         showToast(`غذا برداشته شد! (${zombieFoodCollected}/10)`);
         task9Label.textContent = `۱۰ غذا پیدا کن (${zombieFoodCollected}/10)`;
         saveProgress();
+        // اسپان مجدد اگه لازم بود
+        if (zombieFoodCollected < zombieFoodTotal) {
+          respawnFood();
+        }
         if (zombieFoodCollected >= zombieFoodTotal) {
           task9El.classList.add('done');
           if (zombieWaterCollected >= zombieWaterTotal) {
@@ -2794,9 +2856,13 @@ function animate(now) {
         w.visible = false;
         zombieWaterCollected++;
         playPickupSound();
-        showToast(`آب برداشته شد! (${zombieWaterCollected}/5)`);
-        task10Label.textContent = `۵ آب پیدا کن (${zombieWaterCollected}/5)`;
+        showToast(`آب برداشته شد! (${zombieWaterCollected}/10)`);
+        task10Label.textContent = `۱۰ آب پیدا کن (${zombieWaterCollected}/10)`;
         saveProgress();
+        // اسپان مجدد اگه لازم بود
+        if (zombieWaterCollected < zombieWaterTotal) {
+          respawnWater();
+        }
         if (zombieWaterCollected >= zombieWaterTotal) {
           task10El.classList.add('done');
           if (zombieFoodCollected >= zombieFoodTotal) {
@@ -2809,15 +2875,13 @@ function animate(now) {
     }
   }
 
-  // پایان روز و رفتن به روز بعد
+  // پایان روز
   if (gameStarted && inZombieBasement && storyStage === 'zombieDayClear') {
-    // چک کنیم هر دو کامل باشن
     if (zombieFoodCollected < zombieFoodTotal || zombieWaterCollected < zombieWaterTotal) {
       storyStage = 'zombieFindFood';
     } else if (zombieDay < zombieDayMax) {
       zombieDay++;
       if (zombieDay === 5) {
-        // روز ۵: کد
         showChapterBanner('روز ۵', 'آخرین روز', '🔑 کد رو پیدا کن! 🔑');
         setTimeout(() => {
           zombieFoodCollected = 0;
@@ -2848,7 +2912,7 @@ function animate(now) {
           task9El.classList.remove('done');
           task10El.classList.remove('done');
           task9Label.textContent = `۱۰ غذا پیدا کن (0/10)`;
-          task10Label.textContent = `۵ آب پیدا کن (0/5)`;
+          task10Label.textContent = `۱۰ آب پیدا کن (0/10)`;
           storyStage = 'zombieFindFood';
           saveProgress();
           showDialog([
@@ -2858,13 +2922,12 @@ function animate(now) {
         }, 4600);
       }
     } else {
-      // روز ۵ تموم شد (این حالت نباید برسه چون روز ۵ کد داره)
       storyStage = 'zombieEnd';
       saveProgress();
     }
   }
 
-  // روز ۵: جمع‌آوری کد
+  // روز ۵: کد
   if (gameStarted && inZombieBasement && storyStage === 'zombieFindCode') {
     for (const c of zombieCodePieces) {
       if (c.userData.collected) continue;
