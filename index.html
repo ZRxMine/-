@@ -197,7 +197,7 @@ ground.rotation.x = -Math.PI/2;
 ground.receiveShadow = !isMobile;
 scene.add(ground);
 
-/* ================== ابعاد شهر (بزرگ مثل قبل) ================== */
+/* ================== ابعاد شهر ================== */
 const CITY = { block: 40, road: 10, half: 130 };
 const PLAY_HALF = 128;
 
@@ -206,9 +206,8 @@ const roadMat = new THREE.MeshLambertMaterial({ color:0x2a2a2a });
 const lineYellow = new THREE.MeshBasicMaterial({ color:0xffd166 });
 const curbMat = new THREE.MeshLambertMaterial({ color:0x8a8a8a });
 const roadRects = [];
-const roadLines = -3;
 
-for (let i = roadLines; i <= 3; i++) {
+for (let i = -3; i <= 3; i++) {
   const p = i * CITY.block;
   const rv = new THREE.Mesh(new THREE.PlaneGeometry(CITY.road, CITY.half*2), roadMat);
   rv.rotation.x = -Math.PI/2; rv.position.set(p, 0.02, 0); scene.add(rv);
@@ -252,201 +251,139 @@ const PARKS = [
 ];
 const DOOR = { x: 90, z: -100 };
 
-/* ================== متریال‌ها ================== */
-const brickColors = [0x8a3a2a, 0x9a4a3a, 0x7a3a2a, 0xa85a4a, 0x8a4a3a];
-const roofColors = [0x4a2a1a, 0x5a3a2a, 0x3a2a1a];
-const doorColors = [0x2a3a8a, 0x1a6a3a, 0x8a3a2a, 0x4a2a6a, 0x1a5a7a];
-const windowM = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
-const windowDarkM = new THREE.MeshBasicMaterial({ color:0x1a1a22 });
-const windowFrameM = new THREE.MeshLambertMaterial({ color:0xe0e0e0 });
-const doorFrameM = new THREE.MeshLambertMaterial({ color:0xc0c0c0 });
-const lampM = new THREE.MeshBasicMaterial({ color:0xfff2c0 });
-const lampFrameM = new THREE.MeshLambertMaterial({ color:0x222222 });
-
-/* ================== خانه‌های آجری ================== */
-const iranHouses = []; // قابل ورود
-const solidBoxes = []; // غیرقابل ورود (دور شهر)
-
-function buildIranHouse(x, z, w, d, floors, rot, enterable, doorColorIdx) {
-  const g = new THREE.Group();
-  const floorH = 3.3;
-  const totalH = floors * floorH;
-  const doorW = 2.2, doorH = 2.9;
-  const WT = 0.45;
-  const frontPartW = (w - doorW) / 2;
-
-  const brickMat = new THREE.MeshLambertMaterial({ color: brickColors[Math.floor(Math.random()*brickColors.length)] });
-  const roofMat = new THREE.MeshLambertMaterial({ color: roofColors[Math.floor(Math.random()*roofColors.length)] });
-  const doorM = new THREE.MeshLambertMaterial({ color: doorColors[doorColorIdx % doorColors.length] });
-  const floorM = new THREE.MeshLambertMaterial({ color:0x8a6a4a });
-
-  // دیوار عقب
-  const wb = new THREE.Mesh(new THREE.BoxGeometry(w, totalH, WT), brickMat);
-  wb.position.set(0, totalH/2, -d/2); wb.castShadow = !isMobile; g.add(wb);
-  const wl = new THREE.Mesh(new THREE.BoxGeometry(WT, totalH, d), brickMat);
-  wl.position.set(-w/2, totalH/2, 0); wl.castShadow = !isMobile; g.add(wl);
-  const wr = new THREE.Mesh(new THREE.BoxGeometry(WT, totalH, d), brickMat);
-  wr.position.set(w/2, totalH/2, 0); wr.castShadow = !isMobile; g.add(wr);
-
-  let doorPivot = null;
-  if (enterable) {
-    const wfl = new THREE.Mesh(new THREE.BoxGeometry(frontPartW, totalH, WT), brickMat);
-    wfl.position.set(-(doorW/2 + frontPartW/2), totalH/2, d/2); wfl.castShadow = !isMobile; g.add(wfl);
-    const wfr = new THREE.Mesh(new THREE.BoxGeometry(frontPartW, totalH, WT), brickMat);
-    wfr.position.set((doorW/2 + frontPartW/2), totalH/2, d/2); wfr.castShadow = !isMobile; g.add(wfr);
-    const wft = new THREE.Mesh(new THREE.BoxGeometry(doorW, totalH - doorH, WT), brickMat);
-    wft.position.set(0, doorH + (totalH - doorH)/2, d/2); wft.castShadow = !isMobile; g.add(wft);
-    const f = new THREE.Mesh(new THREE.BoxGeometry(w - WT, 0.15, d - WT), floorM);
-    f.position.y = 0.075; g.add(f);
-
-    const fl = new THREE.Mesh(new THREE.BoxGeometry(0.15, doorH, 0.28), doorFrameM);
-    fl.position.set(-doorW/2, doorH/2, d/2); g.add(fl);
-    const fr = new THREE.Mesh(new THREE.BoxGeometry(0.15, doorH, 0.28), doorFrameM);
-    fr.position.set(doorW/2, doorH/2, d/2); g.add(fr);
-    const ft = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.3, 0.2, 0.28), doorFrameM);
-    ft.position.set(0, doorH, d/2); g.add(ft);
-
-    doorPivot = new THREE.Group();
-    doorPivot.position.set(-doorW/2 + 0.1, 0, d/2 + 0.05);
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.08, doorH - 0.2, doorW - 0.3), doorM);
-    leaf.position.set(0, doorH/2, (doorW - 0.3)/2);
-    doorPivot.add(leaf);
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(doorW - 0.6, 0.5), windowM);
-    glass.position.set(0, doorH - 0.5, (doorW - 0.3)/2 + 0.05);
-    doorPivot.add(glass);
-    g.add(doorPivot);
-  } else {
-    const wf = new THREE.Mesh(new THREE.BoxGeometry(w, totalH, WT), brickMat);
-    wf.position.set(0, totalH/2, d/2); wf.castShadow = !isMobile; g.add(wf);
-    const doorDec = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.15), doorM);
-    doorDec.position.set(0, doorH/2, d/2 + 0.1); g.add(doorDec);
+/* ================== آپارتمان‌ها (بافت پنجره، خط طبقه، بالکن) ================== */
+function makeWindowTexture() {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#3a3a45'; g.fillRect(0,0,64,64);
+  for (let y=0; y<4; y++) for (let x=0; x<4; x++) {
+    const lit = Math.random() > 0.4;
+    g.fillStyle = lit ? '#ffe9a8' : '#1a1a22';
+    g.fillRect(x*16+3, y*16+3, 10, 10);
   }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+const winTex = makeWindowTexture();
+const windowMeshMat = new THREE.MeshBasicMaterial({ color:0xffe9a8 });
+const windowDarkMat = new THREE.MeshBasicMaterial({ color:0x1a1a22 });
+const balconyMat = new THREE.MeshLambertMaterial({ color:0x4a4a55 });
+const floorLineMat = new THREE.MeshLambertMaterial({ color:0x50505a });
+const buildingColors = [0x8b6f5a, 0x7a8b9c, 0x9c8b7a, 0x6b7a8b, 0x8b7a6b, 0x7a6b8b];
+const buildings = [];
 
-  const roofG = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.78, 2.5, 4), roofMat);
-  roofG.position.y = totalH + 1.25; roofG.rotation.y = Math.PI/4;
-  roofG.castShadow = !isMobile; g.add(roofG);
+function makeBuilding(x, z) {
+  const w = 12 + Math.random()*6;
+  const d = 12 + Math.random()*6;
+  const floors = 3 + Math.floor(Math.random()*5);
+  const floorH = 3.5;
+  const h = floors * floorH;
+  const color = buildingColors[Math.floor(Math.random()*buildingColors.length)];
+  const mat = new THREE.MeshLambertMaterial({ color, map: winTex });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  b.position.set(x, h/2, z);
+  b.castShadow = !isMobile;
+  b.receiveShadow = !isMobile;
+  scene.add(b);
+  buildings.push({ x, z, w, d, h });
 
-  // پنجره‌های جلو
-  for (const sx of [-1, 1]) {
-    const wx = sx * (doorW/2 + frontPartW/2);
-    for (let f2 = 0; f2 < floors; f2++) {
-      const wy = f2 * floorH + 1.7;
-      if (wy + 1 < totalH) {
-        const isLit = Math.random() > 0.4;
-        const w = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.3), isLit ? windowM : windowDarkM);
-        w.position.set(wx, wy, d/2 + 0.06); g.add(w);
-        const fL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, 0.1), windowFrameM);
-        fL.position.set(wx - 0.66, wy, d/2 + 0.02); g.add(fL);
-        const fR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, 0.1), windowFrameM);
-        fR.position.set(wx + 0.66, wy, d/2 + 0.02); g.add(fR);
-        const fB = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.1), windowFrameM);
-        fB.position.set(wx, wy - 0.66, d/2 + 0.02); g.add(fB);
-        const arch = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.08, 6, 12, Math.PI), windowFrameM);
-        arch.position.set(wx, wy + 0.66, d/2 + 0.02); g.add(arch);
-        if (f2 === 0 && wx > 0) {
-          const rainbow = [0xff3333, 0xff9933, 0xffdd33, 0x33cc33, 0x3366ff, 0x9933ff];
-          for (let k = 0; k < 6; k++) {
-            const a1 = (k/6) * Math.PI, a2 = ((k+1)/6) * Math.PI;
-            const wedge = new THREE.Mesh(
-              new THREE.CircleGeometry(0.62, 6, a1, a2 - a1),
-              new THREE.MeshBasicMaterial({ color: rainbow[k], side: THREE.DoubleSide })
-            );
-            wedge.position.set(wx, wy + 0.66, d/2 + 0.08);
-            g.add(wedge);
-          }
-        }
-      }
+  // خطوط طبقه
+  for (let f = 1; f < floors; f++) {
+    const line = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.15, d + 0.1), floorLineMat);
+    line.position.set(x, f * floorH, z);
+    scene.add(line);
+  }
+  // بالکن (فقط دسکتاپ)
+  if (!isMobile && Math.random() > 0.5) {
+    const balconyY = 2 * floorH;
+    const balcony = new THREE.Mesh(new THREE.BoxGeometry(w * 0.4, 0.2, 1.2), balconyMat);
+    balcony.position.set(x + (Math.random()-0.5)*w*0.3, balconyY, z + d/2 + 0.6);
+    scene.add(balcony);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(w * 0.4, 0.9, 0.1), balconyMat);
+    rail.position.set(balcony.position.x, balconyY + 0.55, z + d/2 + 1.15);
+    scene.add(rail);
+  }
+  // پنجره‌های نمای جلو
+  const winCols = Math.floor(w / 3);
+  const winRows = Math.min(floors, 4);
+  for (let r = 0; r < winRows; r++) {
+    for (let c = 0; c < winCols; c++) {
+      if (Math.random() > 0.7) continue;
+      const wx = x - w/2 + 1.5 + c * 3;
+      const wy = 2 + r * floorH;
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.8), Math.random() > 0.35 ? windowMeshMat : windowDarkMat);
+      win.position.set(wx, wy, z + d/2 + 0.02);
+      scene.add(win);
     }
   }
-  for (const sz of [-1, 1]) {
-    for (let f2 = 0; f2 < floors; f2++) {
-      const wy = f2 * floorH + 1.7;
-      const wlw = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.1), Math.random() > 0.5 ? windowM : windowDarkM);
-      wlw.position.set(-w/2 - 0.06, wy, sz * d * 0.25); wlw.rotation.y = -Math.PI/2; g.add(wlw);
-      const wrw = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.1), Math.random() > 0.5 ? windowM : windowDarkM);
-      wrw.position.set(w/2 + 0.06, wy, sz * d * 0.25); wrw.rotation.y = Math.PI/2; g.add(wrw);
+}
+
+function nearSpecial(x, z) {
+  if (Math.abs(x - GH.x) < 22 && Math.abs(z - GH.z) < 22) return true;
+  if (Math.hypot(x - TREASURE.x, z - TREASURE.z) < 14) return true;
+  for (const j of JACKET_SPOTS) {
+    if (Math.hypot(x - j.x, z - j.z) < 10) return true;
+  }
+  for (const p of PARKS) {
+    if (Math.hypot(x - p.x, z - p.z) < p.r + 6) return true;
+  }
+  if (Math.hypot(x - DOOR.x, z - DOOR.z) < 12) return true;
+  // ۳ خونه بدون در
+  for (const c of closedHouses) {
+    if (Math.hypot(x - c.x, z - c.z) < 10) return true;
+  }
+  return false;
+}
+
+// ۳ خونه بدون در (برخورد کامل، غیرقابل ورود)
+const closedHouses = [];
+function makeClosedHouse(x, z, w, d, color) {
+  const floors = 1 + Math.floor(Math.random()*2);
+  const floorH = 3.5;
+  const h = floors * floorH;
+  const mat = new THREE.MeshLambertMaterial({ color });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  b.position.set(x, h/2, z);
+  b.castShadow = !isMobile;
+  scene.add(b);
+  // سقف شیروانی
+  const roofM = new THREE.MeshLambertMaterial({ color:0x8b4a2f });
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.78, 2.2, 4), roofM);
+  roof.position.set(x, h + 1.1, z);
+  roof.rotation.y = Math.PI/4;
+  roof.castShadow = !isMobile;
+  scene.add(roof);
+  // پنجره‌های نورانی (بدون در)
+  for (let r = 0; r < floors; r++) {
+    for (const wx of [-w/4, w/4]) {
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.3), windowMeshMat);
+      win.position.set(x + wx, 2 + r*floorH, z + d/2 + 0.05);
+      scene.add(win);
     }
   }
-
-  // چراغ دیواری
-  const lampArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.4), lampFrameM);
-  lampArm.position.set(doorW/2 + 0.4, doorH + 0.4, d/2 + 0.2); g.add(lampArm);
-  const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.35, 6), lampFrameM);
-  lampShade.position.set(doorW/2 + 0.4, doorH + 0.25, d/2 + 0.4); g.add(lampShade);
-  const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), lampM);
-  lampBulb.position.set(doorW/2 + 0.4, doorH + 0.05, d/2 + 0.4); g.add(lampBulb);
-
-  g.position.set(x, 0, z);
-  g.rotation.y = rot;
-  scene.add(g);
-
-  const data = {
-    group: g, x, z, w, d, h: totalH, rot, doorPivot,
-    doorOpen: false, doorW, doorH, WT, enterable,
-  };
-  iranHouses.push(data);
-  if (!enterable) solidBoxes.push({ x, z, w, d, rot, h: totalH });
-  return data;
+  closedHouses.push({ x, z, w, d, h });
 }
+makeClosedHouse(30, 50, 9, 8, 0xb85a3a);
+makeClosedHouse(-30, -50, 10, 9, 0xa8483a);
+makeClosedHouse(50, -30, 8, 9, 0xc97a5a);
 
-/* ================== خانه‌های دور شهر (پیوسته، غیرقابل ورود) ================== */
-const PERIM = PLAY_HALF + 8;
-let perimIdx = 0;
-// بالا (+z)
-for (let x = -PERIM; x <= PERIM; x += 12) {
-  buildIranHouse(x, PERIM, 11, 10, 2, 0, false, perimIdx++);
-}
-// پایین (-z)
-for (let x = -PERIM; x <= PERIM; x += 12) {
-  buildIranHouse(x, -PERIM, 11, 10, 2, Math.PI, false, perimIdx++);
-}
-// چپ (-x)
-for (let z = -PERIM + 12; z <= PERIM - 12; z += 12) {
-  buildIranHouse(-PERIM, z, 11, 10, 2, Math.PI/2, false, perimIdx++);
-}
-// راست (+x)
-for (let z = -PERIM + 12; z <= PERIM - 12; z += 12) {
-  buildIranHouse(PERIM, z, 11, 10, 2, -Math.PI/2, false, perimIdx++);
-}
-
-/* ================== خانه‌های داخل شهر (منظم کنار جاده، قابل ورود) ================== */
-const innerList = [];
-for (let i = -3; i <= 2; i++) {
-  for (let j = -3; j <= 2; j++) {
+// چیدمان آپارتمان‌ها
+for (let i = -3; i <= 3; i++) {
+  for (let j = -3; j <= 3; j++) {
     const cx = i*CITY.block + CITY.block/2;
     const cz = j*CITY.block + CITY.block/2;
-    // دو خانه در هر بلوک، دور از مرکز بلوک (نزدیک جاده‌ها)
-    const candidates = [
-      { x: cx - 10, z: cz - 9 },
-      { x: cx + 10, z: cz + 9 },
-    ];
-    for (const c of candidates) {
-      const bx = c.x, bz = c.z;
+    const count = 1 + Math.floor(Math.random()*2);
+    for (let k=0; k<count; k++) {
+      const ox = (Math.random()-0.5) * (CITY.block - CITY.road - 16);
+      const oz = (Math.random()-0.5) * (CITY.block - CITY.road - 16);
+      const bx = cx + ox, bz = cz + oz;
+      if (nearSpecial(bx, bz)) continue;
       if (isOnRoad(bx, bz)) continue;
-      if (Math.abs(bx - GH.x) < 16 && Math.abs(bz - GH.z) < 16) continue;
-      if (Math.hypot(bx - TREASURE.x, bz - TREASURE.z) < 14) continue;
-      let skip = false;
-      for (const j2 of JACKET_SPOTS) {
-        if (Math.hypot(bx - j2.x, bz - j2.z) < 10) { skip = true; break; }
-      }
-      if (skip) continue;
-      for (const p of PARKS) {
-        if (Math.hypot(bx - p.x, bz - p.z) < p.r + 6) { skip = true; break; }
-      }
-      if (Math.hypot(bx - DOOR.x, bz - DOOR.z) < 12) continue;
-      innerList.push({ x: bx, z: bz });
+      makeBuilding(bx, bz);
     }
   }
-}
-for (let i = 0; i < innerList.length; i++) {
-  const p = innerList[i];
-  const w = 9 + Math.random()*1.5;
-  const d = 9 + Math.random()*1.5;
-  const floors = Math.random() > 0.5 ? 2 : 1;
-  // در رو به نزدیک‌ترین جاده: اگر در نیمه بالایی بلوک هست، در به سمت -z (بالا) و ...
-  // برای سادگی: چرخش تصادفی از ۴ جهت
-  const rot = [0, Math.PI, Math.PI/2, -Math.PI/2][Math.floor(Math.random()*4)];
-  buildIranHouse(p.x, p.z, w, d, floors, rot, true, i);
 }
 
 /* ================== خانه ننه جون ================== */
@@ -481,9 +418,9 @@ dfR.position.set(DOOR_W/2, DOOR_H/2, GH.d/2); houseGroup.add(dfR);
 const dfT = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W+0.3, 0.3, 0.4), doorFrameMat);
 dfT.position.set(0, DOOR_H, GH.d/2); houseGroup.add(dfT);
 for (const wx of [-4.5, 4.5]) {
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), windowM);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), windowMeshMat);
   w.position.set(wx, 5, GH.d/2 + 0.05); houseGroup.add(w);
-  const fr = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.3, 0.2), windowFrameM);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.3, 0.2), doorFrameMat);
   fr.position.set(wx, 5, GH.d/2); houseGroup.add(fr);
 }
 houseGroup.position.set(GH.x, 0, GH.z);
@@ -623,7 +560,7 @@ function makePark(p) {
 }
 for (const p of PARKS) makePark(p);
 
-// چمن/بوته خارج پارک‌ها (نه روی جاده)
+// چمن/بوته
 let grassPlaced = 0;
 for (let k = 0; k < 400 && grassPlaced < 80; k++) {
   const x = (Math.random()-0.5) * 260;
@@ -641,7 +578,6 @@ for (let k = 0; k < 200 && bushPlaced < 40; k++) {
   makeBush(x, z);
   bushPlaced++;
 }
-// درخت‌های حاشیه خیابون‌ها (فقط کنار خیابون)
 for (let i = -3; i <= 3; i++) {
   for (let j = -3; j <= 3; j++) {
     if ((i+j) % 2 === 0) continue;
@@ -667,7 +603,7 @@ for (let i=-3; i<=3; i+=2) for (let j=-3; j<=3; j+=2) {
   if (!isOnRoad(x, z)) makeStreetLamp(x, z);
 }
 
-/* ================== ماشین‌ها (با برخورد) ================== */
+/* ================== ماشین‌ها ================== */
 const carBodyMats = {
   red: new THREE.MeshLambertMaterial({ color:0xd94a4a }),
   blue: new THREE.MeshLambertMaterial({ color:0x4a7ad9 }),
@@ -681,7 +617,7 @@ const tireMat = new THREE.MeshLambertMaterial({ color:0x0a0a0a });
 const rimMat = new THREE.MeshLambertMaterial({ color:0xcccccc });
 const headlightMat = new THREE.MeshBasicMaterial({ color:0xffffcc });
 const taillightMat = new THREE.MeshBasicMaterial({ color:0xff3333 });
-const carBoxes = []; // {x, z, w, d, rot}
+const carBoxes = [];
 
 function makeCar(x, z, bodyMat, rot) {
   const g = new THREE.Group();
@@ -718,13 +654,6 @@ for (let i=-3; i<=3; i++) {
   makeCar(p + 3.0, 65, carColors[(i+1)%5], Math.PI/2);
   makeCar(p - 3.0, -65, carColors[(i+3)%5], -Math.PI/2);
 }
-
-/* ================== جوی آب ================== */
-const streamPos = new THREE.Vector3(60, 0, 60);
-const stream = new THREE.Mesh(new THREE.PlaneGeometry(5, 100), new THREE.MeshLambertMaterial({ color:0x2a6a9a }));
-stream.rotation.x = -Math.PI/2; stream.rotation.z = 0.4;
-stream.position.copy(streamPos);
-scene.add(stream);
 
 /* ================== کاپشن‌ها ================== */
 const jacketColors = [0xd94a4a, 0x4a7ad9, 0x4ad97a, 0xd9a64a, 0x9b4ad9];
@@ -910,7 +839,6 @@ runBtn.addEventListener('touchstart', e => { e.preventDefault(); setRun(!runOn);
 runBtn.addEventListener('pointerdown', e => { e.preventDefault(); setRun(!runOn); });
 
 /* ================== برخورد ================== */
-// برخورد دایره‌ای (بازیکن) با باکس چرخیده
 function collideBox(pos, cx, cz, w, d, rot) {
   const r = player.radius;
   const cos = Math.cos(-rot), sin = Math.sin(-rot);
@@ -925,7 +853,6 @@ function collideBox(pos, cx, cz, w, d, rot) {
   if (d2 < r*r) {
     const dist = Math.sqrt(d2);
     if (dist < 0.0001) {
-      // داخل باکس: از نزدیک‌ترین محور بیرون بفرست
       const edgeX = hw - Math.abs(lx);
       const edgeZ = hd - Math.abs(lz);
       if (edgeX < edgeZ) lx = lx > 0 ? hw + r : -hw - r;
@@ -941,7 +868,6 @@ function collideBox(pos, cx, cz, w, d, rot) {
   }
 }
 
-// برخورد با خانه‌ای که دیوارهاش جدا هستن (فقط برای خانه‌های قابل ورود)
 function collideHouseWalls(pos, hx, hz, w, d, doorW, WT, rot, doorOpen) {
   const r = player.radius;
   const cos = Math.cos(-rot), sin = Math.sin(-rot);
@@ -950,33 +876,19 @@ function collideHouseWalls(pos, hx, hz, w, d, doorW, WT, rot, doorOpen) {
   let lz = rx * sin + rz * cos;
   const hw = w/2, hd = d/2;
   const doorHalf = doorOpen ? (doorW/2 - r) : -1;
+  let hit = false, nlx = lx, nlz = lz;
 
-  let hit = false;
-  let nlx = lx, nlz = lz;
-
-  // عقب
-  if (Math.abs(lz - (-hd)) < r + WT/2 && Math.abs(lx) < hw + r) {
-    nlz = -hd + r + WT/2; hit = true;
-  }
-  // چپ
-  if (Math.abs(lx - (-hw)) < r + WT/2 && Math.abs(lz) < hd + r) {
-    nlx = -hw + r + WT/2; hit = true;
-  }
-  // راست
-  if (Math.abs(lx - (hw)) < r + WT/2 && Math.abs(lz) < hd + r) {
-    nlx = hw - r - WT/2; hit = true;
-  }
-  // جلو با دهانه در
+  if (Math.abs(lz - (-hd)) < r + WT/2 && Math.abs(lx) < hw + r) { nlz = -hd + r + WT/2; hit = true; }
+  if (Math.abs(lx - (-hw)) < r + WT/2 && Math.abs(lz) < hd + r) { nlx = -hw + r + WT/2; hit = true; }
+  if (Math.abs(lx - (hw)) < r + WT/2 && Math.abs(lz) < hd + r) { nlx = hw - r - WT/2; hit = true; }
   if (Math.abs(lz - hd) < r + WT/2 && Math.abs(lx) < hw + r) {
-    if (doorOpen && Math.abs(lx) < doorHalf) {
-      // عبور آزاد از در
-    } else {
+    if (doorOpen && Math.abs(lx) < doorHalf) { /* عبور */ }
+    else {
       if (lz > hd) nlz = hd + r + WT/2;
       else nlz = hd - r - WT/2;
       hit = true;
     }
   }
-
   if (hit) {
     const c2 = Math.cos(rot), s2 = Math.sin(rot);
     pos.x = hx + nlx * c2 - nlz * s2;
@@ -985,14 +897,11 @@ function collideHouseWalls(pos, hx, hz, w, d, doorW, WT, rot, doorOpen) {
 }
 
 function collide(pos) {
-  // خانه‌های دور شهر (غیرقابل ورود - باکس کامل)
-  for (const b of solidBoxes) collideBox(pos, b.x, b.z, b.w, b.d, b.rot);
-  // خانه‌های داخل شهر (قابل ورود)
-  for (const h of iranHouses) {
-    if (!h.enterable) continue;
-    collideHouseWalls(pos, h.x, h.z, h.w, h.d, h.doorW, h.WT, h.rot, h.doorOpen);
-  }
-  // خانه ننه جون (در همیشه باز)
+  // آپارتمان‌ها (باکس کامل)
+  for (const b of buildings) collideBox(pos, b.x, b.z, b.w, b.d, 0);
+  // خونه‌های بدون در (باکس کامل)
+  for (const c of closedHouses) collideBox(pos, c.x, c.z, c.w, c.d, 0);
+  // خونه ننه جون (در همیشه باز)
   collideHouseWalls(pos, GH.x, GH.z, GH.w, GH.d, DOOR_W, WT, 0, true);
   // ماشین‌ها
   for (const c of carBoxes) collideBox(pos, c.x, c.z, c.w, c.d, c.rot);
@@ -1004,7 +913,7 @@ function collide(pos) {
 
 /* ================== صدا ================== */
 let audioCtx = null;
-let windNode = null, waterNode = null, snowNode = null;
+let windNode = null, snowNode = null;
 function initAudio() {
   if (audioCtx) return;
   try {
@@ -1027,19 +936,6 @@ function initAudio() {
     noise.connect(filt); filt.connect(gain); gain.connect(audioCtx.destination);
     noise.start();
     windNode = { gain, filt };
-
-    const buf2 = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-    const data2 = buf2.getChannelData(0);
-    for (let i = 0; i < bufSize; i++) data2[i] = Math.random()*2 - 1;
-    const noise2 = audioCtx.createBufferSource();
-    noise2.buffer = buf2; noise2.loop = true;
-    const filt2 = audioCtx.createBiquadFilter();
-    filt2.type = 'bandpass'; filt2.frequency.value = 900; filt2.Q.value = 0.8;
-    const gain2 = audioCtx.createGain();
-    gain2.gain.value = 0;
-    noise2.connect(filt2); filt2.connect(gain2); gain2.connect(audioCtx.destination);
-    noise2.start();
-    waterNode = { gain: gain2 };
 
     const buf3 = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data3 = buf3.getChannelData(0);
@@ -1159,7 +1055,6 @@ function activateWinter() {
   if (!snowPoints) createSnow();
   if (snowNode) snowNode.gain.gain.value = 0.08;
   if (windNode) windNode.gain.gain.value = 0.22;
-  stream.material.color.setHex(0x9ac0d8);
 }
 
 /* ================== وضعیت ================== */
@@ -1240,20 +1135,6 @@ function updateCompass() {
   arrowEl.style.transform = `rotate(${rel}rad)`;
 }
 
-/* ================== انیمیشن درها ================== */
-function updateDoors(dt) {
-  for (const h of iranHouses) {
-    if (!h.enterable || !h.doorPivot) continue;
-    const dx = player.pos.x - h.x;
-    const dz = player.pos.z - h.z;
-    const dist = Math.sqrt(dx*dx + dz*dz);
-    const shouldOpen = dist < 5;
-    if (shouldOpen !== h.doorOpen) h.doorOpen = shouldOpen;
-    const targetAngle = h.doorOpen ? -Math.PI * 0.6 : 0;
-    h.doorPivot.rotation.y += (targetAngle - h.doorPivot.rotation.y) * Math.min(1, dt * 5);
-  }
-}
-
 /* ================== انیمیشن ================== */
 let last = performance.now();
 function animate(now) {
@@ -1277,8 +1158,6 @@ function animate(now) {
     const speed = running ? 16 : 9;
     if (move.lengthSq() > 0) {
       move.normalize().multiplyScalar(speed * dt);
-      // حرکت جداگانه در X و Z برای برخورد بهتر (جلوگیری از گیر کردن)
-      const oldX = player.pos.x, oldZ = player.pos.z;
       player.pos.x += move.x;
       collide(player.pos);
       player.pos.z += move.z;
@@ -1300,8 +1179,6 @@ function animate(now) {
 
   grandmaBob += dt;
   grandma.position.y = Math.sin(grandmaBob * 1.5) * 0.06;
-
-  updateDoors(dt);
 
   for (const j of jackets) {
     if (!j.userData.collected) {
@@ -1395,13 +1272,6 @@ function animate(now) {
 
   if (snowActive) updateSnow(dt);
 
-  if (waterNode && audioCtx && CONFIG.soundOn) {
-    const dx = player.pos.x - streamPos.x;
-    const dz = player.pos.z - streamPos.z;
-    const dist = Math.sqrt(dx*dx + dz*dz);
-    const target = winterActive ? 0 : Math.max(0, 0.25 * (1 - dist/50));
-    waterNode.gain.gain.value += (target - waterNode.gain.gain.value) * 0.1;
-  }
   if (windNode && audioCtx && CONFIG.soundOn) {
     const base = winterActive ? 0.22 : 0.12;
     windNode.gain.gain.value = base + Math.sin(now * 0.0005) * 0.04;
