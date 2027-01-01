@@ -15,6 +15,8 @@
   .btn { width:250px; padding:14px; margin:7px; border:none; border-radius:14px; font-size:18px; font-family:inherit; cursor:pointer; color:#fff; background: linear-gradient(135deg,#2d4a7a,#1b2a4a); border:1px solid rgba(255,255,255,.15); touch-action:manipulation; position:relative; z-index:301; pointer-events:auto; }
   .btn:active { transform: scale(.96); }
   .btn.primary { background: linear-gradient(135deg,#ff8c42,#ff5e5e); }
+  .btn.continue { background: linear-gradient(135deg,#2ecc71,#1a8a4a); display:none; }
+  .btn.continue.show { display:block; }
   #settings, #about { position:fixed; inset:0; z-index:310; display:none; flex-direction:column; align-items:center; justify-content:center; background:rgba(5,10,20,.96); color:#fff; text-align:center; padding:20px; }
   #settings.open, #about.open { display:flex; }
   #settings h2, #about h2 { font-size:28px; margin-bottom:20px; }
@@ -63,6 +65,10 @@
   #fade { position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; transition: opacity .8s; z-index:90; }
   #fade.show { opacity:1; }
 
+  /* پیام شناور کوتاه */
+  #toast { position:fixed; top:40%; left:50%; transform:translate(-50%,-50%) scale(0.8); padding:12px 24px; background:rgba(46,204,113,.95); color:#fff; border-radius:12px; font-size:16px; font-weight:bold; z-index:95; pointer-events:none; opacity:0; transition: all .4s; }
+  #toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+
   @media (max-width: 600px), (pointer: coarse) {
     #menu h1 { font-size:38px; }
     #menu p.sub { font-size:14px; margin-bottom:24px; }
@@ -85,6 +91,7 @@
     #joystickBase { width:48px; height:48px; margin:-24px 0 0 -24px; }
     #jumpBtn { width:62px; height:62px; bottom:130px; right:22px; font-size:13px; }
     #runBtn { width:62px; height:62px; bottom:22px; right:104px; font-size:13px; }
+    #toast { font-size:13px; padding:9px 18px; }
   }
   @media (max-height: 450px) {
     #tasks { top:46px; padding:6px 8px; }
@@ -102,6 +109,7 @@
   <h1>شهر گمشده</h1>
   <p class="sub">راز شهر را کشف کن</p>
   <button class="btn primary" id="btnStart" type="button">شروع بازی</button>
+  <button class="btn continue" id="btnContinue" type="button">ادامه بازی</button>
   <button class="btn" id="btnSettings" type="button">تنظیمات</button>
   <button class="btn" id="btnAbout" type="button">درباره</button>
 </div>
@@ -149,11 +157,14 @@
 </div>
 
 <div id="fade"></div>
+<div id="toast"></div>
 
 <script>
   window.__gameStarted = false;
   window.__callStartGame = null;
+  window.__callContinueGame = null;
   window.__pendingStart = false;
+  window.__hasSave = false;
   document.addEventListener('DOMContentLoaded', function() {
     var startBtn = document.getElementById('btnStart');
     function onStart(e) {
@@ -163,6 +174,15 @@
     }
     startBtn.addEventListener('click', onStart);
     startBtn.addEventListener('touchend', onStart, { passive:false });
+
+    var contBtn = document.getElementById('btnContinue');
+    function onCont(e) {
+      e.preventDefault(); e.stopPropagation();
+      if (window.__callContinueGame) window.__callContinueGame();
+    }
+    contBtn.addEventListener('click', onCont);
+    contBtn.addEventListener('touchend', onCont, { passive:false });
+
     document.getElementById('btnSettings').addEventListener('click', function(e) { e.preventDefault(); document.getElementById('settings').classList.add('open'); });
     document.getElementById('btnBack').addEventListener('click', function(e) {
       e.preventDefault(); document.getElementById('settings').classList.remove('open');
@@ -229,11 +249,18 @@ if (!isMobile) {
 }
 scene.add(sun);
 
-// نور ترسناک زیرزمین
 const dimLight = new THREE.PointLight(0x5566aa, 0, 30, 2);
 scene.add(dimLight);
 const flickerLight = new THREE.PointLight(0xffaa44, 0, 20, 2);
 scene.add(flickerLight);
+
+/* ================== چراغ قوه ================== */
+const flashlight = new THREE.SpotLight(0xfff2cc, 0, 22, Math.PI/5, 0.4, 1.5);
+flashlight.position.set(0, 0, 0);
+const flashlightTarget = new THREE.Object3D();
+scene.add(flashlight);
+scene.add(flashlightTarget);
+flashlight.target = flashlightTarget;
 
 /* ================== زمین ================== */
 const groundMat = new THREE.MeshLambertMaterial({ color:0x4a8a3a });
@@ -552,7 +579,6 @@ function makeBench(x, z, rotY) {
   const woodDarkMat = new THREE.MeshLambertMaterial({ color:0x6b3a1a });
   const metalMat = new THREE.MeshLambertMaterial({ color:0x2a2a2a, metalness:0.6, roughness:0.4 });
   const boltMat = new THREE.MeshLambertMaterial({ color:0x888888, metalness:0.9, roughness:0.2 });
-
   for (let k = 0; k < 5; k++) {
     const slat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.16), woodMat);
     slat.position.set(0, 0.5, -0.32 + k * 0.16);
@@ -582,10 +608,7 @@ function makeBench(x, z, rotY) {
   }
   const underFrame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.08, 0.7), woodDarkMat);
   underFrame.position.set(0, 0.44, 0); g.add(underFrame);
-
-  g.position.set(x, 0, z);
-  g.rotation.y = rotY || 0;
-  scene.add(g);
+  g.position.set(x, 0, z); g.rotation.y = rotY || 0; scene.add(g);
 }
 
 /* ================== پارک‌ها ================== */
@@ -600,7 +623,6 @@ function makePark(p) {
     }
   }
   if (!safe) return;
-
   const parkGrass = new THREE.Mesh(new THREE.CircleGeometry(p.r, 24), new THREE.MeshLambertMaterial({ color:0x4a9a3a }));
   parkGrass.rotation.x = -Math.PI/2; parkGrass.position.set(p.x, 0.05, p.z); scene.add(parkGrass);
   const poolRim = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.18, 8, 16), new THREE.MeshLambertMaterial({ color:0xc9a66a }));
@@ -803,18 +825,16 @@ function updateSnow(dt) {
   snowPoints.position.z = player.pos.z;
 }
 
-/* ================== زیرزمین ترسناک (دنیای جدا) ================== */
-// کل زیرزمین در y = -50 ساخته می‌شه تا با شهر قاطی نشه
+/* ================== زیرزمین ================== */
 const BASEMENT_Y = -50;
 const BASEMENT = { half: 28, height: 6 };
 const basementGroup = new THREE.Group();
 basementGroup.position.y = BASEMENT_Y;
 scene.add(basementGroup);
-const basementColliders = []; // {x, z, w, d} در فضای محلی زیرزمین
-const batteries = []; // {group, collected}
+const basementColliders = [];
+const batteries = [];
 let basementBuilt = false;
 let elevatorDoor = null, elevatorLight = null, elevatorPos = { x: -24, z: -24 };
-let basementButtons = []; // دکمه‌های آسانسور
 
 function buildBasement() {
   if (basementBuilt) return;
@@ -822,17 +842,14 @@ function buildBasement() {
   const H = BASEMENT.height;
   const half = BASEMENT.half;
 
-  // کف سنگی
-  const floorM = new THREE.MeshLambertMaterial({ color:0x2a2a2e });
+  const floorM = new THREE.MeshLambertMaterial({ color:0x3a3a3e });
   const floor = new THREE.Mesh(new THREE.BoxGeometry(half*2, 0.3, half*2), floorM);
   floor.position.y = 0; basementGroup.add(floor);
-  // سقف
-  const ceilM = new THREE.MeshLambertMaterial({ color:0x1a1a1e });
+  const ceilM = new THREE.MeshLambertMaterial({ color:0x252528 });
   const ceil = new THREE.Mesh(new THREE.BoxGeometry(half*2, 0.3, half*2), ceilM);
   ceil.position.y = H; basementGroup.add(ceil);
 
-  // دیوارها (سنگی)
-  const wallM = new THREE.MeshLambertMaterial({ color:0x3a3a3e });
+  const wallM = new THREE.MeshLambertMaterial({ color:0x4a4a4e });
   const WT = 0.6;
   const wallBack = new THREE.Mesh(new THREE.BoxGeometry(half*2, H, WT), wallM);
   wallBack.position.set(0, H/2, -half); basementGroup.add(wallBack);
@@ -843,22 +860,20 @@ function buildBasement() {
   const wallRight = new THREE.Mesh(new THREE.BoxGeometry(WT, H, half*2), wallM);
   wallRight.position.set(half, H/2, 0); basementGroup.add(wallRight);
 
-  // ستون‌های سنگی وسط
-  const colM = new THREE.MeshLambertMaterial({ color:0x4a4a4e });
+  // ستون‌ها
+  const colM = new THREE.MeshLambertMaterial({ color:0x55555a });
   const cols = [
     { x: -12, z: -12 }, { x: 12, z: -12 }, { x: -12, z: 12 }, { x: 12, z: 12 },
     { x: 0, z: -18 }, { x: 0, z: 18 }, { x: -18, z: 0 }, { x: 18, z: 0 },
   ];
   for (const c of cols) {
     const col = new THREE.Mesh(new THREE.BoxGeometry(1.5, H, 1.5), colM);
-    col.position.set(c.x, H/2, c.z);
-    basementGroup.add(col);
+    col.position.set(c.x, H/2, c.z); basementGroup.add(col);
     basementColliders.push({ x: c.x, z: c.z, w: 1.5, d: 1.5 });
   }
 
-  // جعبه‌ها و بشکه‌ها (با برخورد)
+  // جعبه‌ها
   const boxM = new THREE.MeshLambertMaterial({ color:0x6a4a2a });
-  const barrelM = new THREE.MeshLambertMaterial({ color:0x4a3a2a });
   const boxPositions = [
     { x: -20, z: 5, w: 2, d: 2, h: 2 },
     { x: 20, z: 8, w: 2.4, d: 2, h: 2.4 },
@@ -869,34 +884,30 @@ function buildBasement() {
   ];
   for (const b of boxPositions) {
     const box = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), boxM);
-    box.position.set(b.x, b.h/2, b.z);
-    box.castShadow = !isMobile;
-    basementGroup.add(box);
+    box.position.set(b.x, b.h/2, b.z); basementGroup.add(box);
     basementColliders.push({ x: b.x, z: b.z, w: b.w, d: b.d });
   }
+  // بشکه‌ها
+  const barrelM = new THREE.MeshLambertMaterial({ color:0x4a3a2a });
   const barrelPositions = [
     { x: -22, z: -5 }, { x: -21, z: -3.5 }, { x: 22, z: -8 }, { x: 22, z: -10 },
     { x: -6, z: 22 }, { x: -4, z: 22 }, { x: 10, z: 22 },
   ];
   for (const bp of barrelPositions) {
     const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.4, 10), barrelM);
-    barrel.position.set(bp.x, 0.7, bp.z);
-    barrel.castShadow = !isMobile;
-    basementGroup.add(barrel);
+    barrel.position.set(bp.x, 0.7, bp.z); basementGroup.add(barrel);
     basementColliders.push({ x: bp.x, z: bp.z, w: 1.2, d: 1.2 });
   }
 
-  // تار عنکبوت (خطوط نازک)
+  // تار عنکبوت
   const webM = new THREE.MeshBasicMaterial({ color:0xdddddd, transparent:true, opacity:0.25 });
   for (const corner of [[-half+1, -half+1], [half-1, -half+1], [-half+1, half-1], [half-1, half-1]]) {
     const web = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), webM);
-    web.position.set(corner[0], H - 1.5, corner[1]);
-    basementGroup.add(web);
+    web.position.set(corner[0], H - 1.5, corner[1]); basementGroup.add(web);
   }
 
-  // آسانسور (در فلزی + چراغ)
+  // آسانسور
   const elevX = elevatorPos.x, elevZ = elevatorPos.z;
-  const elevGroup = new THREE.Group();
   const elevFrame = new THREE.Mesh(
     new THREE.BoxGeometry(4.2, 5.5, 0.4),
     new THREE.MeshLambertMaterial({ color:0x666666, metalness:0.7, roughness:0.3 })
@@ -912,61 +923,39 @@ function buildBasement() {
     new THREE.MeshBasicMaterial({ color:0xff3333 })
   );
   elevatorLight.position.set(elevX, 5.8, elevZ + 0.4); basementGroup.add(elevatorLight);
-
-  // دکمه آسانسور (مربع کوچک)
-  const btnPositions = [
-    { x: elevX + 2.5, z: elevZ + 0.5 },
-    { x: elevX - 2.5, z: elevZ + 0.5 },
-  ];
-  for (const bp of btnPositions) {
-    const btnGroup = new THREE.Group();
-    const btnBox = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.7, 0.15),
-      new THREE.MeshLambertMaterial({ color:0x222222 })
-    );
-    btnBox.position.set(bp.x, 2.2, bp.z); basementGroup.add(btnBox);
-    const btnLight = new THREE.Mesh(
-      new THREE.SphereGeometry(0.15, 6, 6),
-      new THREE.MeshBasicMaterial({ color:0x5555ff })
-    );
-    btnLight.position.set(bp.x, 2.3, bp.z + 0.1); basementGroup.add(btnLight);
-    basementButtons.push({ x: bp.x, z: bp.z, light: btnLight });
-  }
   basementColliders.push({ x: elevX, z: elevZ, w: 4.2, d: 0.4 });
 
-  // باتری‌ها (۵ تا)
+  // باتری‌ها
   const batteryPositions = [
     { x: -24, z: 22 }, { x: 24, z: -22 }, { x: 0, z: 24 }, { x: -24, z: 24 }, { x: 24, z: 24 },
   ];
   for (const bp of batteryPositions) {
     const bg = new THREE.Group();
     const body = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.25, 0.25, 0.8, 8),
-      new THREE.MeshLambertMaterial({ color:0x2a6a2a })
+      new THREE.CylinderGeometry(0.3, 0.3, 0.9, 10),
+      new THREE.MeshLambertMaterial({ color:0x2a8a2a, emissive:0x0a2a0a, emissiveIntensity:0.5 })
     );
-    body.position.y = 0.4; bg.add(body);
+    body.position.y = 0.45; bg.add(body);
     const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.15, 0.15, 0.1, 8),
+      new THREE.CylinderGeometry(0.18, 0.18, 0.12, 8),
       new THREE.MeshBasicMaterial({ color:0xffd700 })
     );
-    cap.position.y = 0.85; bg.add(cap);
-    // هاله سبز
+    cap.position.y = 0.96; bg.add(cap);
     const halo = new THREE.Mesh(
-      new THREE.SphereGeometry(0.6, 8, 6),
-      new THREE.MeshBasicMaterial({ color:0x55ff55, transparent:true, opacity:0.3 })
+      new THREE.SphereGeometry(0.8, 8, 6),
+      new THREE.MeshBasicMaterial({ color:0x55ff55, transparent:true, opacity:0.35 })
     );
-    halo.position.y = 0.5; bg.add(halo);
+    halo.position.y = 0.55; bg.add(halo);
     bg.position.set(bp.x, 0, bp.z);
     bg.userData = { collected: false };
     basementGroup.add(bg);
     batteries.push(bg);
   }
 
-  // نورهای زیرزمین
   dimLight.position.set(0, BASEMENT_Y + 4, 0);
-  dimLight.intensity = 0.35;
+  dimLight.intensity = 0.6;
   flickerLight.position.set(-10, BASEMENT_Y + 4, -10);
-  flickerLight.intensity = 0.5;
+  flickerLight.intensity = 0.7;
 }
 
 /* ================== بازیکن ================== */
@@ -979,7 +968,6 @@ const player = {
   radius: 0.5,
 };
 camera.position.copy(player.pos);
-
 let inBasement = false;
 
 /* ================== ورودی‌ها ================== */
@@ -1123,7 +1111,6 @@ function collideHouseWalls(pos, hx, hz, w, d, doorW, WT, rot, doorOpen) {
   const hw = w/2, hd = d/2;
   const doorHalf = doorOpen ? (doorW/2 - r) : -1;
   let hit = false, nlx = lx, nlz = lz;
-
   if (Math.abs(lz - (-hd)) < r + WT/2 && Math.abs(lx) < hw + r) { nlz = -hd + r + WT/2; hit = true; }
   if (Math.abs(lx - (-hw)) < r + WT/2 && Math.abs(lz) < hd + r) { nlx = -hw + r + WT/2; hit = true; }
   if (Math.abs(lx - (hw)) < r + WT/2 && Math.abs(lz) < hd + r) { nlx = hw - r - WT/2; hit = true; }
@@ -1152,11 +1139,9 @@ function collideCity(pos) {
   pos.z = Math.max(-lim, Math.min(lim, pos.z));
 }
 
-// برخورد در زیرزمین (فضای محلی)
 function collideBasement(pos) {
   const r = player.radius;
   const half = BASEMENT.half;
-  // مرزها
   pos.x = Math.max(-half + 1.5, Math.min(half - 1.5, pos.x));
   pos.z = Math.max(-half + 1.5, Math.min(half - 1.5, pos.z));
   for (const c of basementColliders) {
@@ -1170,12 +1155,8 @@ function collideBasement(pos) {
 }
 
 function collide(pos) {
-  if (inBasement) {
-    // در زیرزمین، موقعیت بازیکن در فضای محلی (y = BASEMENT_Y + height)
-    collideBasement(pos);
-  } else {
-    collideCity(pos);
-  }
+  if (inBasement) collideBasement(pos);
+  else collideCity(pos);
 }
 
 /* ================== صدا ================== */
@@ -1217,21 +1198,14 @@ function initAudio() {
     noise3.start();
     snowNode = { gain: gain3, filt: filt3 };
 
-    // صدای ترسناک زیرزمین (drone)
     const osc = audioCtx.createOscillator();
     const oscGain = audioCtx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.value = 55;
-    oscGain.gain.value = 0;
-    osc.connect(oscGain); oscGain.connect(audioCtx.destination);
-    osc.start();
+    osc.type = 'sawtooth'; osc.frequency.value = 55; oscGain.gain.value = 0;
+    osc.connect(oscGain); oscGain.connect(audioCtx.destination); osc.start();
     const osc2 = audioCtx.createOscillator();
     const osc2Gain = audioCtx.createGain();
-    osc2.type = 'sawtooth';
-    osc2.frequency.value = 58;
-    osc2Gain.gain.value = 0;
-    osc2.connect(osc2Gain); osc2Gain.connect(audioCtx.destination);
-    osc2.start();
+    osc2.type = 'sawtooth'; osc2.frequency.value = 58; osc2Gain.gain.value = 0;
+    osc2.connect(osc2Gain); osc2Gain.connect(audioCtx.destination); osc2.start();
     fearNode = { gain1: oscGain, gain2: osc2Gain };
   } catch(e) { console.warn('audio', e); }
 }
@@ -1269,7 +1243,17 @@ function playElevatorDing() {
   } catch(e) {}
 }
 
-/* ================== دیالوگ (فقط متن) ================== */
+/* ================== توست ================== */
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function showToast(text, ms=1500) {
+  toastEl.textContent = text;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+
+/* ================== دیالوگ ================== */
 const dialogEl = document.getElementById('dialog');
 const dialogName = dialogEl.querySelector('.name');
 const dialogText = dialogEl.querySelector('.text');
@@ -1277,7 +1261,6 @@ let dialogActive = false;
 let dialogQueue = [];
 let dialogIndex = 0;
 let dialogOnEnd = null;
-
 function showDialog(lines, onEnd) {
   dialogQueue = lines; dialogIndex = 0; dialogOnEnd = onEnd;
   dialogActive = true;
@@ -1316,7 +1299,6 @@ function showChapterBanner(num, title, sub) {
   setTimeout(() => chapterBanner.classList.remove('show'), 4600);
 }
 
-/* ================== افکت بیهوشی ================== */
 const fadeEl = document.getElementById('fade');
 function fadeTo(show, ms) {
   return new Promise(resolve => {
@@ -1345,31 +1327,28 @@ function activateWinter() {
   spawnJackets();
 }
 
-/* ================== ورود به زیرزمین ================== */
+/* ================== ورود/خروج زیرزمین ================== */
 function enterBasement() {
   inBasement = true;
   buildBasement();
-  // خاموش کردن آسمان، زمین شهر، برف
   skyMesh.visible = false;
   ground.visible = false;
   if (snowPoints) snowPoints.visible = false;
   if (windNode) windNode.gain.gain.value = 0.05;
   if (snowNode) snowNode.gain.gain.value = 0;
   if (fearNode) {
-    fearNode.gain1.gain.value = 0.08;
-    fearNode.gain2.gain.value = 0.06;
+    fearNode.gain1.gain.value = 0.06;
+    fearNode.gain2.gain.value = 0.05;
   }
-  // نور شهر رو کم کن
   sun.intensity = 0;
-  ambient.intensity = 0.15;
-  // موقعیت بازیکن به زیرزمین
+  ambient.intensity = 0.35;
+  dimLight.intensity = 0.7;
+  flickerLight.intensity = 0.8;
+  flashlight.intensity = 3.5;
   player.pos.set(0, BASEMENT_Y + player.height, 0);
-  // دوربین
   camera.position.copy(player.pos);
-  // پس‌زمینه تیره
   scene.background = new THREE.Color(0x0a0a0e);
 }
-
 function exitBasement() {
   inBasement = false;
   skyMesh.visible = true;
@@ -1383,10 +1362,88 @@ function exitBasement() {
   }
   sun.intensity = winterActive ? 0.9 : 1.3;
   ambient.intensity = winterActive ? 0.85 : 0.75;
-  // برگرد بازیکن به شهر، کنار خونه ننه جون یا نقطه‌ی امن
+  dimLight.intensity = 0;
+  flickerLight.intensity = 0;
+  flashlight.intensity = 0;
   player.pos.set(0, player.height, 0);
   camera.position.copy(player.pos);
-  // بعداً آسمان و زمین شهر دوباره دیده می‌شن
+}
+
+/* ================== ذخیره/بازیابی ================== */
+const SAVE_KEY = 'shahrGomshode_save_v1';
+function saveProgress() {
+  try {
+    const data = {
+      storyStage: storyStage,
+      houseFound: houseFound,
+      talkedToGrandma: talkedToGrandma,
+      treasureFound: treasureFound,
+      jacketsCollected: jacketsCollected,
+      batteriesCollected: batteriesCollected,
+      winterActive: winterActive,
+      inBasement: inBasement,
+      passedOutTriggered: passedOutTriggered,
+      gameStarted: gameStarted,
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+function clearProgress() {
+  try { localStorage.removeItem(SAVE_KEY); } catch(e) {}
+}
+function applyLoadedProgress(s) {
+  storyStage = s.storyStage || 'findHouse';
+  houseFound = !!s.houseFound;
+  talkedToGrandma = !!s.talkedToGrandma;
+  treasureFound = !!s.treasureFound;
+  jacketsCollected = s.jacketsCollected || 0;
+  batteriesCollected = s.batteriesCollected || 0;
+  winterActive = !!s.winterActive;
+  passedOutTriggered = !!s.passedOutTriggered;
+
+  // آپدیت UI تسک‌ها
+  if (houseFound) task1El.classList.add('done');
+  if (talkedToGrandma) task2El.classList.add('done');
+  if (treasureFound) task3El.classList.add('done');
+  if (jacketsCollected > 0 || winterActive) {
+    task4El.classList.remove('hidden');
+    if (jacketsCollected >= 5) task4El.classList.add('done');
+    task4Label.textContent = `۵ کاپشن پیدا کن (${jacketsCollected}/5)`;
+  }
+  // اگه زمستون فعال بود، فعالش کن
+  if (winterActive && !inBasement) {
+    activateWinter();
+    // کاپشن‌های جمع‌شده رو مخفی کن
+    for (let i = 0; i < jackets.length && i < jacketsCollected; i++) {
+      jackets[i].userData.collected = true;
+      jackets[i].visible = false;
+    }
+  }
+  // اگه توی زیرزمین بود
+  if (s.inBasement && (storyStage === 'findBatteries' || storyStage === 'batteriesComplete' || storyStage === 'goToElevator' || storyStage === 'elevatorCutscene')) {
+    enterBasement();
+    task5El.classList.remove('hidden');
+    task5Label.textContent = `۵ باتری برای آسانسور پیدا کن (${batteriesCollected}/5)`;
+    if (batteriesCollected > 0) {
+      for (let i = 0; i < batteries.length && i < batteriesCollected; i++) {
+        batteries[i].userData.collected = true;
+        batteries[i].visible = false;
+      }
+    }
+    if (batteriesCollected >= 5) {
+      task5El.classList.add('done');
+      task6El.classList.remove('hidden');
+      if (elevatorLight) elevatorLight.material.color.setHex(0x33ff55);
+      if (elevatorDoor) elevatorDoor.position.x += 2.5;
+    }
+  }
 }
 
 /* ================== وضعیت ================== */
@@ -1418,6 +1475,7 @@ const mobileControls = document.getElementById('mobileControls');
 function startGame() {
   if (gameStarted) return;
   gameStarted = true;
+  clearProgress();
   initAudio();
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('hud').classList.add('active');
@@ -1426,6 +1484,21 @@ function startGame() {
   welcomeEl.classList.remove('show');
   void welcomeEl.offsetWidth;
   welcomeEl.classList.add('show');
+  saveProgress();
+}
+function continueGame() {
+  if (gameStarted) return;
+  const save = loadProgress();
+  if (!save) { startGame(); return; }
+  gameStarted = true;
+  initAudio();
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('hud').classList.add('active');
+  if (isTouch) mobileControls.classList.add('active');
+  else renderer.domElement.requestPointerLock?.();
+  applyLoadedProgress(save);
+  showToast('ادامه بازی...', 2000);
+  saveProgress();
 }
 function toggleMenu() {
   if (!gameStarted) return;
@@ -1454,9 +1527,12 @@ function getNearestBattery() {
   let best = null, bestD = Infinity;
   for (const b of batteries) {
     if (b.userData.collected) continue;
-    const dx = (b.position.x) - player.pos.x;
-    const dz = (b.position.z) - (player.pos.z - BASEMENT_Y);
-    const d = Math.sqrt(dx*dx + dz*dz);
+    // باتری‌ها در فضای محلی زیرزمین هستن
+    const bx = b.position.x;
+    const bz = b.position.z;
+    const px = player.pos.x;
+    const pz = player.pos.z - BASEMENT_Y;
+    const d = Math.hypot(bx - px, bz - pz);
     if (d < bestD) { bestD = d; best = b; }
   }
   return best;
@@ -1513,7 +1589,6 @@ function animate(now) {
     const speed = running ? 16 : 9;
     if (move.lengthSq() > 0) {
       move.normalize().multiplyScalar(speed * dt);
-      const oldY = player.pos.y;
       player.pos.x += move.x;
       collide(player.pos);
       player.pos.z += move.z;
@@ -1522,7 +1597,6 @@ function animate(now) {
     if (keys['Space'] && player.onGround) { player.vel.y = 8; player.onGround = false; }
   }
 
-  // گرانش (در زیرزمین هم کار می‌کنه)
   const groundY = inBasement ? (BASEMENT_Y + player.height) : player.height;
   player.vel.y -= 25 * dt;
   player.pos.y += player.vel.y * dt;
@@ -1535,6 +1609,19 @@ function animate(now) {
   camera.rotation.y = player.yaw;
   camera.rotation.x = player.pitch;
 
+  // چراغ قوه
+  if (inBasement) {
+    flashlight.position.copy(camera.position);
+    const dir = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation);
+    flashlightTarget.position.copy(camera.position).add(dir.multiplyScalar(5));
+    flashlight.intensity = 3.5;
+    if (flickerLight) {
+      flickerLight.intensity = 0.6 + Math.sin(now * 0.01) * 0.2 + Math.random() * 0.15;
+    }
+  } else {
+    flashlight.intensity = 0;
+  }
+
   grandmaBob += dt;
   grandma.position.y = Math.sin(grandmaBob * 1.5) * 0.06;
 
@@ -1544,16 +1631,10 @@ function animate(now) {
       j.position.y = Math.sin(grandmaBob * 2 + j.position.x) * 0.15 + 0.1;
     }
   }
-  // باتری‌ها بچرخن
   for (const b of batteries) {
     if (!b.userData.collected) {
       b.rotation.y += dt * 1.5;
-    }
-  }
-  // نور سوسو زیرزمین
-  if (inBasement) {
-    if (flickerLight) {
-      flickerLight.intensity = 0.4 + Math.sin(now * 0.01) * 0.15 + Math.random() * 0.1;
+      b.position.y = Math.sin(grandmaBob * 3 + b.position.x) * 0.1 + 0.05;
     }
   }
 
@@ -1566,6 +1647,7 @@ function animate(now) {
       houseFound = true;
       task1El.classList.add('done');
       storyStage = 'enterHouse';
+      saveProgress();
     }
   }
 
@@ -1584,11 +1666,11 @@ function animate(now) {
         { who:'ننه جون', text:'می‌دونم دنبال راز این شهری. یه گنج مخفی این گوشه‌ست که فقط من جای دقیقش رو می‌دونم.' },
         { who:'ننه جون', text:'برو سمت شرق شهر. یه صندوق چوبی با طلا اونجا مخفیه.' },
         { who:'ننه جون', text:'خب، داستان شروع شد! برو گنج رو پیدا کن.' },
-      ], () => { storyStage = 'findTreasure'; });
+      ], () => { storyStage = 'findTreasure'; saveProgress(); });
     }
   }
 
-  // تسک ۳: گنج
+  // تسک ۳
   if (gameStarted && storyStage === 'findTreasure' && !treasureFound) {
     const dx = player.pos.x - TREASURE.x;
     const dz = player.pos.z - TREASURE.z;
@@ -1599,11 +1681,11 @@ function animate(now) {
       showDialog([
         { who:'راوی', text:'صندوق گنج رو پیدا کردی! طلاها می‌درخشن...' },
         { who:'راوی', text:'یهو هوا داره عوض می‌شه... سرد شده! انگار زمستون از راه رسید.' },
-      ], () => { storyStage = 'chapter1'; });
+      ], () => { storyStage = 'chapter1'; saveProgress(); });
     }
   }
 
-  // فصل ۱: سرمای شدید
+  // فصل ۱
   if (gameStarted && storyStage === 'chapter1') {
     storyStage = 'chapter1Cutscene';
     showChapterBanner('فصل ۱', 'سرمای شدید', '❄ برف شروع شد... ❄');
@@ -1612,6 +1694,7 @@ function animate(now) {
       task4El.classList.remove('hidden');
       task4Label.textContent = `۵ کاپشن پیدا کن (0/5)`;
       storyStage = 'findJackets';
+      saveProgress();
       showDialog([
         { who:'راوی', text:'سرمای شدید شروع شد! زمین داره سفید می‌شه و برف می‌باره.' },
         { who:'راوی', text:'باید ۵ کاپشن پیدا کنی تا از سرما یخ نزنی. کامپس به نزدیک‌ترینش راهنمایی می‌کنه.' },
@@ -1631,36 +1714,38 @@ function animate(now) {
         j.visible = false;
         jacketsCollected++;
         playPickupSound();
+        showToast(`کاپشن برداشته شد! (${jacketsCollected}/5)`);
         task4Label.textContent = `۵ کاپشن پیدا کن (${jacketsCollected}/5)`;
+        saveProgress();
         if (jacketsCollected >= jacketsTotal) {
           task4El.classList.add('done');
           storyStage = 'allJackets';
           showDialog([
             { who:'راوی', text:'هر ۵ کاپشن رو پیدا کردی! حالا گرمی و می‌تونی ادامه بدی.' },
             { who:'راوی', text:'ولی صبر کن... یهو چیزی توی بدنت احساس می‌کنی...' },
-          ], () => { storyStage = 'fainting'; });
+          ], () => { storyStage = 'fainting'; saveProgress(); });
         }
       }
     }
   }
 
-  // بیهوشی و رفتن به زیرزمین
+  // بیهوشی
   if (gameStarted && storyStage === 'fainting' && !passedOutTriggered) {
     passedOutTriggered = true;
     storyStage = 'faintingCutscene';
+    saveProgress();
     showDialog([
       { who:'راوی', text:'اَخ... کم کم داره سردم می‌شه... نمی‌تونم...' },
       { who:'راوی', text:'چشمام سیاه شد... دارم می‌افتم...' },
     ], async () => {
       await fadeTo(true, 900);
-      // ورود به زیرزمین
       enterBasement();
       await fadeTo(false, 900);
-      // بنر فصل ۲
       showChapterBanner('فصل ۲', 'زیرزمین ترسناک', '⚡ اینجا کجاست؟! ⚡');
       task5El.classList.remove('hidden');
       task5Label.textContent = `۵ باتری برای آسانسور پیدا کن (0/5)`;
       storyStage = 'findBatteries';
+      saveProgress();
       showDialog([
         { who:'راوی', text:'کجاست اینجا؟ یه زیرزمین ترسناک...' },
         { who:'راوی', text:'یه آسانسور هست. باید ۵ باتری پیدا کنم تا کار کنه.' },
@@ -1669,20 +1754,22 @@ function animate(now) {
     });
   }
 
-  // جمع‌آوری باتری‌ها در زیرزمین
+  // جمع‌آوری باتری‌ها
   if (gameStarted && inBasement && storyStage === 'findBatteries') {
-    const pz = player.pos.z - BASEMENT_Y; // موقعیت محلی z
+    const pz = player.pos.z - BASEMENT_Y;
     for (const b of batteries) {
       if (b.userData.collected) continue;
       const dx = player.pos.x - b.position.x;
       const dz = pz - b.position.z;
-      const dist = Math.sqrt(dx*dx + dz*dz);
-      if (dist < 2.5) {
+      const dist = Math.hypot(dx, dz);
+      if (dist < 3.5) {
         b.userData.collected = true;
         b.visible = false;
         batteriesCollected++;
         playPickupSound();
+        showToast(`باتری برداشته شد! (${batteriesCollected}/5)`);
         task5Label.textContent = `۵ باتری برای آسانسور پیدا کن (${batteriesCollected}/5)`;
+        saveProgress();
         if (batteriesCollected >= batteriesTotal) {
           task5El.classList.add('done');
           storyStage = 'batteriesComplete';
@@ -1691,35 +1778,27 @@ function animate(now) {
           if (elevatorDoor) elevatorDoor.position.x += 2.5;
           showDialog([
             { who:'راوی', text:'همه‌ی باتری‌ها رو جمع کردم! آسانسور روشن شد.' },
-            { who:'راوی', text:'برو سمت آسانسور و دکمه‌ش رو بزن تا برگردم به شهر.' },
-          ], () => { storyStage = 'goToElevator'; });
+            { who:'راوی', text:'درها دارن باز می‌شن... برگردم به شهر!' },
+          ], async () => {
+            playElevatorDing();
+            await fadeTo(true, 800);
+            exitBasement();
+            storyStage = 'elevatorReturn';
+            saveProgress();
+            await fadeTo(false, 800);
+            showDialog([
+              { who:'راوی', text:'دوباره توی شهرم! چه ماجرایی بود...' },
+              { who:'راوی', text:'ولی هنوز راز شهر تموم نشده...' },
+            ], () => { storyStage = 'done'; saveProgress(); });
+          });
         }
       }
     }
   }
 
-  // رسیدن به آسانسور
-  if (gameStarted && inBasement && storyStage === 'goToElevator') {
-    const pz = player.pos.z - BASEMENT_Y;
-    const dx = player.pos.x - elevatorPos.x;
-    const dz = pz - (elevatorPos.z + 1);
-    const dist = Math.sqrt(dx*dx + dz*dz);
-    if (dist < 3.5) {
-      storyStage = 'elevatorCutscene';
-      task6El.classList.add('done');
-      showDialog([
-        { who:'راوی', text:'دکمه‌ی آسانسور رو زدم... درها دارن باز می‌شن...' },
-      ], async () => {
-        playElevatorDing();
-        await fadeTo(true, 800);
-        exitBasement();
-        await fadeTo(false, 800);
-        showDialog([
-          { who:'راوی', text:'دوباره توی شهرم! چه ماجرایی بود...' },
-          { who:'راوی', text:'ولی هنوز راز شهر تموم نشده...' },
-        ], () => { storyStage = 'done'; });
-      });
-    }
+  // پس از برگشت از زیرزمین
+  if (gameStarted && storyStage === 'elevatorReturn') {
+    // کاری نداره، منتظر دیالوگ
   }
 
   if (snowActive && !inBasement) updateSnow(dt);
@@ -1737,11 +1816,20 @@ function animate(now) {
 requestAnimationFrame(animate);
 
 window.__callStartGame = startGame;
+window.__callContinueGame = continueGame;
 window.__setSensitivity = (v) => { CONFIG.sensitivity = v; };
 if (window.__pendingStart) {
   window.__pendingStart = false;
   startGame();
 }
+
+// نمایش دکمه ادامه اگه ذخیره هست
+(function checkSave() {
+  const save = loadProgress();
+  if (save && save.gameStarted) {
+    document.getElementById('btnContinue').classList.add('show');
+  }
+})();
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth/innerHeight;
