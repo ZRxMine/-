@@ -65,7 +65,6 @@
   #fade.show { opacity:1; }
   #toast { position:fixed; top:40%; left:50%; transform:translate(-50%,-50%) scale(0.8); padding:12px 24px; background:rgba(46,204,113,.95); color:#fff; border-radius:12px; font-size:16px; font-weight:bold; z-index:95; pointer-events:none; opacity:0; transition: all .4s; }
   #toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
-  /* پنل کد */
   #codePanel { position:fixed; inset:0; z-index:96; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.85); }
   #codePanel.show { display:flex; }
   #codePanel .box { background:#0a0f1a; border:2px solid #8ecae6; border-radius:16px; padding:24px 28px; text-align:center; max-width:400px; box-shadow:0 0 40px rgba(142,202,230,.4); }
@@ -1105,16 +1104,15 @@ scene.add(zombieGroup);
 const zombieColliders = [];
 const zombieFoods = [];
 const zombieWaters = [];
-const zombieCodePieces = []; // ۴ تیکه‌ی کد
+const zombieCodePieces = [];
 const zombies = [];
 let zombieBuilt = false;
 
-// کد ۴ رقمی
-const CODE_DIGITS = [7, 3, 9, 2]; // کد نهایی 7392
+const CODE_DIGITS = [7, 3, 9, 2];
 let codeCollected = 0;
 let codeEntered = false;
 let codeDoor = null, codeDoorLight = null, codePanel = null;
-const codeDoorPos = { x: 40, z: 0 }; // در سمت راست زیرزمین
+const codeDoorPos = { x: 40, z: 0 };
 let mysteriousNPC = null;
 let npcSpawned = false;
 
@@ -1197,7 +1195,6 @@ function buildZombieBasement() {
     zombieColliders.push({ x: bp.x, z: bp.z, w: 1.2, d: 1.2 });
   }
 
-  // ۱۰ غذا
   const foodPositions = [
     { x: -45, z: -45 }, { x: 45, z: -45 }, { x: -45, z: 45 }, { x: 45, z: 45 },
     { x: -42, z: 5 }, { x: 42, z: -5 }, { x: 0, z: -42 }, { x: 0, z: 42 },
@@ -1221,7 +1218,6 @@ function buildZombieBasement() {
     zombieFoods.push(fg);
   }
 
-  // ۵ آب
   const waterPositions = [
     { x: -42, z: -42 }, { x: 42, z: 42 }, { x: -42, z: 42 }, { x: 42, z: -42 }, { x: -10, z: -45 },
   ];
@@ -1243,7 +1239,6 @@ function buildZombieBasement() {
     zombieWaters.push(wg);
   }
 
-  // ۴ تیکه‌ی کد (نمایش عدد)
   const codePositions = [
     { x: -46, z: 46, digit: CODE_DIGITS[0] },
     { x: 46, z: 46, digit: CODE_DIGITS[1] },
@@ -1253,7 +1248,6 @@ function buildZombieBasement() {
   for (let i = 0; i < codePositions.length; i++) {
     const cp = codePositions[i];
     const cg = new THREE.Group();
-    // صفحه‌ی نورانی با عدد
     const canvas = document.createElement('canvas');
     canvas.width = 128; canvas.height = 128;
     const ctx = canvas.getContext('2d');
@@ -1271,13 +1265,11 @@ function buildZombieBasement() {
     );
     plane.position.y = 1.2;
     cg.add(plane);
-    // پایه
     const base = new THREE.Mesh(
       new THREE.CylinderGeometry(0.5, 0.7, 0.4, 8),
       new THREE.MeshLambertMaterial({ color:0x333333 })
     );
     base.position.y = 0.2; cg.add(base);
-    // هاله
     const halo = new THREE.Mesh(
       new THREE.SphereGeometry(1.0, 8, 6),
       new THREE.MeshBasicMaterial({ color:0x8ecae6, transparent:true, opacity:0.2 })
@@ -1289,7 +1281,6 @@ function buildZombieBasement() {
     zombieCodePieces.push(cg);
   }
 
-  // در کددار
   const dx = codeDoorPos.x, dz = codeDoorPos.z;
   const doorFrameM = new THREE.MeshLambertMaterial({ color:0x333333, metalness:0.6, roughness:0.4 });
   const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5, 4), doorFrameM);
@@ -1304,7 +1295,6 @@ function buildZombieBasement() {
     new THREE.MeshBasicMaterial({ color:0xff3333 })
   );
   codeDoorLight.position.set(dx - 0.6, 4.8, dz); zombieGroup.add(codeDoorLight);
-  // پنل کد
   codePanel = new THREE.Mesh(
     new THREE.BoxGeometry(0.15, 0.8, 1.2),
     new THREE.MeshLambertMaterial({ color:0x222222 })
@@ -1312,7 +1302,6 @@ function buildZombieBasement() {
   codePanel.position.set(dx - 0.6, 2.5, dz + 2.5); zombieGroup.add(codePanel);
   zombieColliders.push({ x: dx, z: dz, w: 0.6, d: 4 });
 
-  // ۶ زامبی
   function makeZombie(x, z) {
     const g = new THREE.Group();
     const skinM = new THREE.MeshLambertMaterial({ color:0x5a7a4a });
@@ -1354,34 +1343,28 @@ function buildZombieBasement() {
   flickerLight.intensity = 0.8;
 }
 
-/* ================== شخصیت مرموز (فصل ۵) ================== */
+/* ================== شخصیت مرموز ================== */
 function makeMysteriousNPC() {
   const g = new THREE.Group();
-  // بدن با لباس تاکتیکال مشکی
   const suitM = new THREE.MeshLambertMaterial({ color:0x1a1a2a, metalness:0.3, roughness:0.5 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.4, 0.5), suitM);
   body.position.y = 1.6; g.add(body);
-  // شانه‌ها (پد)
   for (const sx of [-1, 1]) {
     const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.25, 0.55), suitM);
     shoulder.position.set(sx*0.55, 2.2, 0); g.add(shoulder);
   }
-  // سر با ماسک
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), suitM);
   head.position.y = 2.65; g.add(head);
-  // ماسک صورت (فلزی)
   const mask = new THREE.Mesh(
     new THREE.BoxGeometry(0.45, 0.35, 0.15),
     new THREE.MeshLambertMaterial({ color:0x333344, metalness:0.8, roughness:0.2 })
   );
   mask.position.set(0, 2.6, 0.32); g.add(mask);
-  // چشم‌های آبی درخشان
   const eyeM = new THREE.MeshBasicMaterial({ color:0x55ccff });
   for (const sx of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), eyeM);
     eye.position.set(sx*0.12, 2.65, 0.42); g.add(eye);
   }
-  // دست‌ها (تاکتیکال)
   for (const sx of [-1, 1]) {
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1.3, 8), suitM);
     arm.position.set(sx*0.55, 1.6, 0);
@@ -1389,12 +1372,10 @@ function makeMysteriousNPC() {
     const hand = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), suitM);
     hand.position.set(sx*0.65, 0.95, 0); g.add(hand);
   }
-  // پاها
   for (const sx of [-1, 1]) {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 1.5, 8), suitM);
     leg.position.set(sx*0.22, 0.75, 0); g.add(leg);
   }
-  // کمربند با چراغ
   const belt = new THREE.Mesh(
     new THREE.TorusGeometry(0.5, 0.06, 6, 12),
     new THREE.MeshLambertMaterial({ color:0x111111, metalness:0.8, roughness:0.3 })
@@ -1402,11 +1383,9 @@ function makeMysteriousNPC() {
   belt.position.y = 1.1;
   belt.rotation.x = Math.PI/2;
   g.add(belt);
-  // چراغ کوچک روی شانه
   const lampM = new THREE.MeshBasicMaterial({ color:0x55ccff });
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), lampM);
   lamp.position.set(0.6, 2.35, 0.1); g.add(lamp);
-
   return g;
 }
 
@@ -1435,7 +1414,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => keys[e.code] = false);
 renderer.domElement.addEventListener('click', () => {
-  if (!isTouch && !pointerLocked && !dialogActive && gameStarted) renderer.domElement.requestPointerLock?.();
+  if (!isTouch && !pointerLocked && !dialogActive && gameStarted && !codePanelOpen) renderer.domElement.requestPointerLock?.();
 });
 document.addEventListener('pointerlockchange', () => {
   pointerLocked = document.pointerLockElement === renderer.domElement;
@@ -2235,7 +2214,7 @@ function getCompassTarget() {
     return { x: 0, z: -DREAM.half + 2 };
   }
   if (inZombieBasement) {
-    if (storyStage === 'zombieFindFood' || storyStage === 'zombieDayClear') {
+    if (storyStage === 'zombieFindFood' || storyStage === 'zombieFindWater' || storyStage === 'zombieDayClear') {
       if (zombieFoodCollected < zombieFoodTotal) {
         const f = getNearestFood();
         if (f) return { x: f.position.x, z: f.position.z };
@@ -2252,7 +2231,7 @@ function getCompassTarget() {
       }
       return { x: codeDoorPos.x, z: codeDoorPos.z };
     }
-    if (storyStage === 'zombieUseCode' || storyStage === 'zombieDoorOpen' || storyStage === 'zombieTalkNPC') {
+    if (storyStage === 'zombieUseCode' || storyStage === 'zombieDoorOpen') {
       return { x: codeDoorPos.x, z: codeDoorPos.z };
     }
     return { x: 0, z: 0 };
@@ -2322,7 +2301,6 @@ function handleCorrectCode() {
   task12El.classList.add('done');
   if (codeDoorLight) codeDoorLight.material.color.setHex(0x33ff55);
   playDoorOpenSound();
-  // باز کردن در
   if (codeDoor) {
     let t0 = performance.now();
     const anim = () => {
@@ -2332,7 +2310,6 @@ function handleCorrectCode() {
     };
     anim();
   }
-  // ظاهر شدن NPC
   if (!npcSpawned) {
     npcSpawned = true;
     mysteriousNPC = makeMysteriousNPC();
@@ -2446,7 +2423,6 @@ function animate(now) {
     mysteriousNPC.position.y = Math.sin(grandmaBob * 1.5) * 0.08;
   }
 
-  // زامبی‌ها
   if (inZombieBasement) {
     for (const z of zombies) {
       const dx = player.pos.x - z.position.x;
@@ -2783,8 +2759,8 @@ function animate(now) {
     });
   }
 
-  // روز اول: غذا و آب
-  if (gameStarted && inZombieBasement && (storyStage === 'zombieFindFood' || storyStage === 'zombieDayClear')) {
+  // روزهای ۱ تا ۴: هم غذا هم آب
+  if (gameStarted && inZombieBasement && (storyStage === 'zombieFindFood' || storyStage === 'zombieFindWater' || storyStage === 'zombieDayClear')) {
     for (const f of zombieFoods) {
       if (f.userData.collected) continue;
       const dx = player.pos.x - f.position.x;
@@ -2800,7 +2776,11 @@ function animate(now) {
         saveProgress();
         if (zombieFoodCollected >= zombieFoodTotal) {
           task9El.classList.add('done');
-          storyStage = 'zombieFindWater';
+          if (zombieWaterCollected >= zombieWaterTotal) {
+            storyStage = 'zombieDayClear';
+          } else {
+            storyStage = 'zombieFindWater';
+          }
         }
       }
     }
@@ -2819,42 +2799,72 @@ function animate(now) {
         saveProgress();
         if (zombieWaterCollected >= zombieWaterTotal) {
           task10El.classList.add('done');
-          storyStage = 'zombieDayClear';
-          if (zombieDay < zombieDayMax) {
-            zombieDay++;
-            showChapterBanner(`روز ${zombieDay}`, `روز ${zombieDay} از ۵`, zombieDay === 5 ? '🌟 آخرین روز! 🌟' : `⏳ ${zombieDayMax - zombieDay} روز دیگه مونده... ⏳`);
-            setTimeout(() => {
-              zombieFoodCollected = 0;
-              zombieWaterCollected = 0;
-              for (const f of zombieFoods) { f.userData.collected = false; f.visible = true; }
-              for (const w of zombieWaters) { w.userData.collected = false; w.visible = true; }
-              task9El.classList.remove('done');
-              task10El.classList.remove('done');
-              task9Label.textContent = `۱۰ غذا پیدا کن (0/10)`;
-              task10Label.textContent = `۵ آب پیدا کن (0/5)`;
-              storyStage = 'zombieFindFood';
-              saveProgress();
-              showDialog([
-                { who:'راوی', text:`روز ${zombieDay}... باید دوباره غذا و آب پیدا کنم.` },
-                { who:'راوی', text:'زامبی‌ها هنوز اینجان... صبر کن...' },
-              ]);
-            }, 4600);
+          if (zombieFoodCollected >= zombieFoodTotal) {
+            storyStage = 'zombieDayClear';
           } else {
-            storyStage = 'zombieAllDone';
-            showChapterBanner('روز ۵', 'زامبی‌ها منقرض شدن!', '🎉 همه‌ش تموم شد! 🎉');
-            setTimeout(() => {
-              showDialog([
-                { who:'راوی', text:'۵ روز دووم آوردم! زامبی‌ها دیگه ناله نمی‌کنن...' },
-                { who:'راوی', text:'انگار منقرض شدن... بالاخره تموم شد...' },
-              ], () => { storyStage = 'zombieEnd'; saveProgress(); });
-            }, 4600);
+            storyStage = 'zombieFindWater';
           }
         }
       }
     }
   }
 
-  // روز دوم: جمع‌آوری کد
+  // پایان روز و رفتن به روز بعد
+  if (gameStarted && inZombieBasement && storyStage === 'zombieDayClear') {
+    // چک کنیم هر دو کامل باشن
+    if (zombieFoodCollected < zombieFoodTotal || zombieWaterCollected < zombieWaterTotal) {
+      storyStage = 'zombieFindFood';
+    } else if (zombieDay < zombieDayMax) {
+      zombieDay++;
+      if (zombieDay === 5) {
+        // روز ۵: کد
+        showChapterBanner('روز ۵', 'آخرین روز', '🔑 کد رو پیدا کن! 🔑');
+        setTimeout(() => {
+          zombieFoodCollected = 0;
+          zombieWaterCollected = 0;
+          for (const f of zombieFoods) { f.userData.collected = true; f.visible = false; }
+          for (const w of zombieWaters) { w.userData.collected = true; w.visible = false; }
+          task9El.classList.add('hidden');
+          task10El.classList.add('hidden');
+          task11El.classList.remove('hidden');
+          task11Label.textContent = `۴ تیکه‌ی کد را پیدا کن (0/4)`;
+          codeCollected = 0;
+          for (const c of zombieCodePieces) { c.userData.collected = false; c.visible = true; }
+          storyStage = 'zombieFindCode';
+          saveProgress();
+          showDialog([
+            { who:'راوی', text:'روز ۵... آخرین روز! زامبی‌ها هنوز اینجان ولی...' },
+            { who:'راوی', text:'یه در فلزی با پنل کد هست. باید ۴ تیکه‌ی کد رو پیدا کنم و در رو باز کنم.' },
+            { who:'راوی', text:'کامپس به نزدیک‌ترین تیکه‌ی کد راهنمایی می‌کنه.' },
+          ]);
+        }, 4600);
+      } else {
+        showChapterBanner(`روز ${zombieDay}`, `روز ${zombieDay} از ۵`, `⏳ ${zombieDayMax - zombieDay} روز دیگه مونده... ⏳`);
+        setTimeout(() => {
+          zombieFoodCollected = 0;
+          zombieWaterCollected = 0;
+          for (const f of zombieFoods) { f.userData.collected = false; f.visible = true; }
+          for (const w of zombieWaters) { w.userData.collected = false; w.visible = true; }
+          task9El.classList.remove('done');
+          task10El.classList.remove('done');
+          task9Label.textContent = `۱۰ غذا پیدا کن (0/10)`;
+          task10Label.textContent = `۵ آب پیدا کن (0/5)`;
+          storyStage = 'zombieFindFood';
+          saveProgress();
+          showDialog([
+            { who:'راوی', text:`روز ${zombieDay}... باید دوباره غذا و آب پیدا کنم.` },
+            { who:'راوی', text:'زامبی‌ها هنوز اینجان... صبر کن...' },
+          ]);
+        }, 4600);
+      }
+    } else {
+      // روز ۵ تموم شد (این حالت نباید برسه چون روز ۵ کد داره)
+      storyStage = 'zombieEnd';
+      saveProgress();
+    }
+  }
+
+  // روز ۵: جمع‌آوری کد
   if (gameStarted && inZombieBasement && storyStage === 'zombieFindCode') {
     for (const c of zombieCodePieces) {
       if (c.userData.collected) continue;
