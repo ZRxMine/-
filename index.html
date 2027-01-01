@@ -66,7 +66,7 @@
 
 <div id="menu">
   <h1>شهر گمشده</h1>
-  <p class="sub">راز درِ بزرگ را کشف کن</p>
+  <p class="sub">راز شهر را کشف کن</p>
   <button class="btn primary" id="btnStart" type="button">شروع بازی</button>
   <button class="btn" id="btnSettings" type="button">تنظیمات</button>
   <button class="btn" id="btnAbout" type="button">درباره</button>
@@ -249,7 +249,6 @@ const PARKS = [
   { x: 70, z: 70, r: 22 },
   { x: -70, z: -70, r: 22 },
 ];
-const DOOR = { x: 90, z: -100 };
 
 /* ================== بافت پنجره ================== */
 function makeWindowTexture() {
@@ -316,7 +315,6 @@ function nearSpecial(x, z) {
   for (const p of PARKS) {
     if (Math.hypot(x - p.x, z - p.z) < p.r + 6) return true;
   }
-  if (Math.hypot(x - DOOR.x, z - DOOR.z) < 12) return true;
   for (const c of closedHouses) {
     if (Math.hypot(x - c.x, z - c.z) < 10) return true;
   }
@@ -475,15 +473,6 @@ for (const [gx, gy, gz, gr] of [[-0.5,0.9,0,0.4],[0.5,0.85,0.2,0.35],[0,1.0,-0.3
 treasureGroup.position.set(TREASURE.x, 0, TREASURE.z);
 scene.add(treasureGroup);
 
-/* ================== در بزرگ ================== */
-const bigDoor = new THREE.Group();
-const bdFrame = new THREE.Mesh(new THREE.BoxGeometry(10, 12, 1.2), new THREE.MeshLambertMaterial({ color:0x3a2a1a }));
-bdFrame.position.y = 6; bigDoor.add(bdFrame);
-const bdPanel = new THREE.Mesh(new THREE.BoxGeometry(7, 10, 0.4), new THREE.MeshLambertMaterial({ color:0x8b5a2b }));
-bdPanel.position.set(0, 5, 0.8); bigDoor.add(bdPanel);
-bigDoor.position.set(DOOR.x, 0, DOOR.z);
-scene.add(bigDoor);
-
 /* ================== درخت‌ها ================== */
 const treeTrunkM = new THREE.MeshLambertMaterial({ color:0x4a2f1a });
 const treeLeafM = new THREE.MeshLambertMaterial({ color:0x2f6b3a, flatShading:true });
@@ -517,32 +506,93 @@ function makeBush(x, z) {
   bush.position.set(x, 0.5, z); scene.add(bush);
 }
 
-/* ================== پارک‌ها (بدون آب) ================== */
+/* ================== نیمکت خفن با جزئیات ================== */
+function makeBench(x, z, rotY) {
+  const g = new THREE.Group();
+  const woodMat = new THREE.MeshLambertMaterial({ color:0x8b5a2b });
+  const woodDarkMat = new THREE.MeshLambertMaterial({ color:0x6b3a1a });
+  const metalMat = new THREE.MeshLambertMaterial({ color:0x2a2a2a, metalness:0.6, roughness:0.4 });
+  const boltMat = new THREE.MeshLambertMaterial({ color:0x888888, metalness:0.9, roughness:0.2 });
+
+  // ۵ لت چوبی نشیمن
+  for (let k = 0; k < 5; k++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.16), woodMat);
+    slat.position.set(0, 0.5, -0.32 + k * 0.16);
+    slat.castShadow = !isMobile;
+    g.add(slat);
+  }
+  // ۴ لت پشتی
+  for (let k = 0; k < 4; k++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 0.06), woodMat);
+    slat.position.set(0, 0.75 + k * 0.18, -0.44 - k * 0.04);
+    slat.castShadow = !isMobile;
+    g.add(slat);
+  }
+  // ۲ پایه فلزی (هر کدوم با پایه‌های مورب)
+  for (const sx of [-1, 1]) {
+    const px = sx * 1.1;
+    // پایه اصلی
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.4, 0.1), metalMat);
+    leg.position.set(px, 0.7, 0); g.add(leg);
+    // پای زیر نشیمن
+    const footL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.7), metalMat);
+    footL.position.set(px, 0.05, 0); g.add(footL);
+    // دسته بغل (مورب)
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.75), metalMat);
+    arm.position.set(px, 0.95, -0.15); g.add(arm);
+    // اتصال پشتی به پایه
+    const backPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.1, 0.08), metalMat);
+    backPost.position.set(px, 0.85, -0.5); g.add(backPost);
+    // پیچ‌ها (توپ فلزی کوچک)
+    for (const by of [0.45, 0.75, 1.05]) {
+      const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), boltMat);
+      bolt.position.set(px + sx*0.06, by, -0.15); g.add(bolt);
+    }
+  }
+  // نوار تزئینی چوبی زیر نشیمن (قاب)
+  const underFrame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.08, 0.7), woodDarkMat);
+  underFrame.position.set(0, 0.44, 0); g.add(underFrame);
+
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY || 0;
+  scene.add(g);
+}
+
+/* ================== پارک‌ها (فقط روی فضای غیرجاده) ================== */
 function makePark(p) {
+  // بررسی اینکه هیچ نقطه‌ای از پارک روی جاده نیفته
+  // با نمونه‌برداری از مرکز و ۸ جهت
+  let safe = true;
+  if (isOnRoad(p.x, p.z)) safe = false;
+  if (safe) {
+    for (let k = 0; k < 8; k++) {
+      const a = (k/8) * Math.PI * 2;
+      if (isOnRoad(p.x + Math.cos(a)*p.r, p.z + Math.sin(a)*p.r)) { safe = false; break; }
+      if (isOnRoad(p.x + Math.cos(a)*p.r*0.5, p.z + Math.sin(a)*p.r*0.5)) { safe = false; break; }
+    }
+  }
+  if (!safe) return; // اگه روی جاده می‌افته، پارک ساخته نشه
+
   const parkGrass = new THREE.Mesh(new THREE.CircleGeometry(p.r, 24), new THREE.MeshLambertMaterial({ color:0x4a9a3a }));
   parkGrass.rotation.x = -Math.PI/2; parkGrass.position.set(p.x, 0.05, p.z); scene.add(parkGrass);
-  // حوضچه (فقط مش تخت روی چمن، ارتفاع 0.08، زیر لبه)
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(2.3, 16), new THREE.MeshBasicMaterial({ color:0x2a6a9a }));
-  pool.rotation.x = -Math.PI/2; pool.position.set(p.x, 0.06, p.z); scene.add(pool);
+  // حوضچه بدون آب
   const poolRim = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.18, 8, 16), new THREE.MeshLambertMaterial({ color:0xc9a66a }));
   poolRim.rotation.x = Math.PI/2; poolRim.position.set(p.x, 0.18, p.z); scene.add(poolRim);
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
-    const r = p.r * 0.75;
-    makeTree(p.x + Math.cos(a)*r, p.z + Math.sin(a)*r, 0.85 + Math.random()*0.3);
+  // ۴ درخت
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + Math.PI/4;
+    const r = p.r * 0.7;
+    const tx = p.x + Math.cos(a)*r, tz = p.z + Math.sin(a)*r;
+    if (!isOnRoad(tx, tz)) makeTree(tx, tz, 0.9 + Math.random()*0.3);
   }
-  const benchM = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
+  // ۴ نیمکت خفن
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * Math.PI * 2 + Math.PI/4;
     const r = p.r * 0.45;
     const bx = p.x + Math.cos(a)*r, bz = p.z + Math.sin(a)*r;
-    const bench = new THREE.Group();
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 0.7), benchM);
-    seat.position.y = 0.5; bench.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(2, 0.7, 0.15), benchM);
-    back.position.set(0, 0.9, -0.3); bench.add(back);
-    bench.position.set(bx, 0, bz); bench.rotation.y = a + Math.PI/2; scene.add(bench);
+    if (!isOnRoad(bx, bz)) makeBench(bx, bz, a + Math.PI/2);
   }
+  // گل‌ها
   const flowerColors = [0xff5e5e, 0xffd166, 0xff8cc4, 0xc48aff, 0xffffff];
   for (let k = 0; k < 20; k++) {
     const a = Math.random() * Math.PI * 2;
@@ -665,7 +715,7 @@ for (let i=-3; i<=3; i++) {
   makeCar(p - 3.0, -65, carColors[(i+3)%5], -Math.PI/2);
 }
 
-/* ================== کاپشن‌ها (فقط بعد از فصل ۱) ================== */
+/* ================== کاپشن‌ها ================== */
 const jacketColors = [0xd94a4a, 0x4a7ad9, 0x4ad97a, 0xd9a64a, 0x9b4ad9];
 const jackets = [];
 let jacketsSpawned = false;
@@ -695,7 +745,7 @@ function spawnJackets() {
   }
 }
 
-/* ================== برف (فقط رندر می‌شه، آبجکت جدید ساخته نمی‌شه) ================== */
+/* ================== برف ================== */
 let snowActive = false;
 let snowPoints = null;
 const snowCount = 700;
@@ -982,26 +1032,8 @@ function playPickupSound() {
     osc2.start(now + 0.05); osc2.stop(now + 0.4);
   } catch(e) {}
 }
-function speakPersian(text) {
-  if (!CONFIG.soundOn || !('speechSynthesis' in window)) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'fa-IR';
-    u.rate = 0.9;
-    u.pitch = 1.05;
-    const voices = speechSynthesis.getVoices();
-    const fa = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fa'));
-    if (fa) u.voice = fa;
-    speechSynthesis.speak(u);
-  } catch(e) {}
-}
-if ('speechSynthesis' in window) {
-  speechSynthesis.onvoiceschanged = () => {};
-  speechSynthesis.getVoices();
-}
 
-/* ================== دیالوگ ================== */
+/* ================== دیالوگ (فقط متن، بدون صدای فارسی) ================== */
 const dialogEl = document.getElementById('dialog');
 const dialogName = dialogEl.querySelector('.name');
 const dialogText = dialogEl.querySelector('.text');
@@ -1021,7 +1053,6 @@ function renderLine() {
   const line = dialogQueue[dialogIndex];
   dialogName.textContent = line.who;
   dialogText.textContent = line.text;
-  if (line.who === 'راوی') speakPersian(line.text);
 }
 function nextLine() {
   dialogIndex++;
@@ -1040,33 +1071,26 @@ function showChapterBanner() {
   chapterBanner.classList.remove('show');
   void chapterBanner.offsetWidth;
   chapterBanner.classList.add('show');
-  speakPersian('فصل یک. سرمای شدید');
   setTimeout(() => chapterBanner.classList.remove('show'), 4600);
 }
 
-/* ================== زمستان (فقط رنگ + برف + صدا، بدون ساخت آبجکت جدید!) ================== */
+/* ================== زمستان ================== */
 let winterActive = false;
 function activateWinter() {
   if (winterActive) return;
   winterActive = true;
-  // آسمان سرد
   skyMat.uniforms.topColor.value.setHex(0x4a5a7a);
   skyMat.uniforms.midColor.value.setHex(0x8a9aaa);
   skyMat.uniforms.bottomColor.value.setHex(0xc8d8e0);
   scene.fog = new THREE.Fog(0xc8d8e0, 30, 130);
-  // زمین سفید (فقط رنگ)
   groundMat.color.setHex(0xe8f0f8);
-  // نور سرد
   sun.color.setHex(0xdde8ff);
   sun.intensity = 0.9;
   ambient.intensity = 0.85;
-  // برف (فقط مش ذرات، بدون ساخت آبجکت جدید)
   snowActive = true;
   createSnow();
-  // صدا
   if (snowNode) snowNode.gain.gain.value = 0.08;
   if (windNode) windNode.gain.gain.value = 0.22;
-  // کاپشن‌ها فقط الان ساخته می‌شن
   spawnJackets();
 }
 
@@ -1127,12 +1151,11 @@ function getNearestJacket() {
 }
 function getCompassTarget() {
   if (storyStage === 'findHouse' || storyStage === 'enterHouse') return GH;
-  if (storyStage === 'findTreasure') return TREASURE;
+  if (storyStage === 'findTreasure' || storyStage === 'findDoor') return TREASURE;
   if (storyStage === 'findJackets') {
     const j = getNearestJacket();
     return j ? { x: j.position.x, z: j.position.z } : GH;
   }
-  if (storyStage === 'findDoor') return DOOR;
   return TREASURE;
 }
 function updateCompass() {
@@ -1275,7 +1298,7 @@ function animate(now) {
           storyStage = 'allJackets';
           showDialog([
             { who:'راوی', text:'هر ۵ کاپشن رو پیدا کردی! حالا گرمی و می‌تونی ادامه بدی.' },
-            { who:'راوی', text:'درِ بزرگ هنوز منتظرته. برو سمت شمال شرق.' },
+            { who:'راوی', text:'راز شهر هنوز باقی مونده...' },
           ], () => { storyStage = 'findDoor'; });
         }
       }
