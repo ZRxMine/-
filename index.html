@@ -16,6 +16,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Tahoma,sans-serif;bac
 .btn.primary{background:linear-gradient(135deg,#ff8c42,#ff5e5e)}
 .btn.continue{background:linear-gradient(135deg,#2ecc71,#1a8a4a);display:none}
 .btn.continue.show{display:block}
+#settings,#about{position:fixed;inset:0;z-index:310;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,10,20,.96);color:#fff;text-align:center;padding:20px}
+#settings.open,#about.open{display:flex}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:50;display:none}
 #hud.active{display:block}
 #crosshair{position:absolute;top:50%;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.7)}
@@ -62,6 +64,20 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Tahoma,sans-serif;bac
   <p style="color:#9fb1cc;margin:0 0 30px;font-size:14px">راز شهر را کشف کن</p>
   <button class="btn primary" id="btnStart" type="button">شروع بازی</button>
   <button class="btn continue" id="btnContinue" type="button">ادامه بازی</button>
+  <button class="btn" id="btnSettings" type="button">تنظیمات</button>
+  <button class="btn" id="btnAbout" type="button">درباره</button>
+</div>
+
+<div id="settings">
+  <h2>تنظیمات</h2>
+  <div style="margin:10px;font-size:16px">حساسیت موس: <input type="range" id="sens" min="0.5" max="3" step="0.1" value="1"></div>
+  <button class="btn" id="btnBack" type="button">بازگشت</button>
+</div>
+
+<div id="about">
+  <h2>درباره بازی</h2>
+  <p style="max-width:500px;line-height:1.9;color:#cfe">«شهر گمشده» یک بازی سه‌بعدی کوتاه است. با WASD یا جوی‌استیک حرکت کن، با موس یا کشیدن صفحه بچرخ، Shift یا دکمه سبز بدو، Space یا دکمه نارنجی بپر.</p>
+  <button class="btn" id="btnAboutBack" type="button">بازگشت</button>
 </div>
 
 <div id="hud">
@@ -106,6 +122,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   const c=document.getElementById('btnContinue');
   c.addEventListener('click',e=>{e.preventDefault();if(window.__cont)window.__cont();});
   c.addEventListener('touchend',e=>{e.preventDefault();if(window.__cont)window.__cont();},{passive:false});
+  document.getElementById('btnSettings').addEventListener('click',e=>{e.preventDefault();document.getElementById('settings').classList.add('open');});
+  document.getElementById('btnBack').addEventListener('click',e=>{e.preventDefault();document.getElementById('settings').classList.remove('open');if(window.__setSens){var v=parseFloat(document.getElementById('sens').value);window.__setSens(v);}});
+  document.getElementById('btnAbout').addEventListener('click',e=>{e.preventDefault();document.getElementById('about').classList.add('open');});
+  document.getElementById('btnAboutBack').addEventListener('click',e=>{e.preventDefault();document.getElementById('about').classList.remove('open');});
   if(localStorage.getItem('sg_save')) c.classList.add('show');
 });
 </script>
@@ -117,6 +137,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script type="module">
 import * as THREE from 'three';
 
+const CONFIG = { sensitivity: 1 };
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const isMobile = isTouch;
 
@@ -173,7 +194,6 @@ const roadRects = [];
 
 for (let i = -3; i <= 3; i++) {
   const p = i * CITY.block;
-  // خیابان عمودی
   const rv = new THREE.Mesh(new THREE.PlaneGeometry(CITY.road, CITY.half*2), roadMat);
   rv.rotation.x = -Math.PI/2; rv.position.set(p, 0.02, 0); scene.add(rv);
   roadRects.push({x1:p-CITY.road/2, x2:p+CITY.road/2, z1:-CITY.half, z2:CITY.half});
@@ -185,7 +205,6 @@ for (let i = -3; i <= 3; i++) {
     const curb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, CITY.half*2), curbMat);
     curb.position.set(p + side*(CITY.road/2), 0.1, 0); scene.add(curb);
   }
-  // خیابان افقی
   const rh = new THREE.Mesh(new THREE.PlaneGeometry(CITY.half*2, CITY.road), roadMat);
   rh.rotation.x = -Math.PI/2; rh.position.set(0, 0.02, p); scene.add(rh);
   roadRects.push({x1:-CITY.half, x2:CITY.half, z1:p-CITY.road/2, z2:p+CITY.road/2});
@@ -278,7 +297,7 @@ function makeJacket(x,z,color){
 }
 for(let i=0;i<jacketSpots.length;i++) jackets.push(makeJacket(jacketSpots[i].x,jacketSpots[i].z,jacketColors[i]));
 
-/* ============ آپارتمان‌ها (دور از جاده و خونه ننه جون) ============ */
+/* ============ آپارتمان‌ها ============ */
 const buildings=[];
 const bldColors=[0x8b6f5a,0x7a8b9c,0x9c8b7a,0x6b7a8b,0x8b7a6b,0x7a6b8b];
 const bldSpots=[];
@@ -298,7 +317,7 @@ for(let i=0;i<14;i++){
   bldSpots.push({x,z});
 }
 
-/* ============ درخت و چراغ (کنار جاده، دور از خونه‌ها) ============ */
+/* ============ درخت و چراغ ============ */
 function farFromAll(x,z){
   if(isOnRoad(x,z)) return false;
   if(Math.abs(x-GH.x)<GH.w/2+3 && Math.abs(z-GH.z)<GH.d/2+3) return false;
@@ -324,7 +343,6 @@ function makeLamp(x,z){
   bulb.position.y=6.2; g.add(bulb);
   g.position.set(x,0,z); scene.add(g);
 }
-// درخت‌ها کنار خیابون‌ها
 for(let i=-3;i<=3;i++){
   for(let j=-3;j<=3;j++){
     if((i+j)%2===0) continue;
@@ -334,7 +352,6 @@ for(let i=-3;i<=3;i++){
     makeTree(tx,tz);
   }
 }
-// چراغ‌ها کنار خیابون‌ها (فاصله بیشتر)
 for(let i=-3;i<=3;i+=2){
   for(let j=-3;j<=3;j+=2){
     const lx = i*CITY.block + CITY.road/2 + 1.5;
@@ -374,7 +391,7 @@ function updateSnow(dt){
   snowPoints.position.z=player.pos.z;
 }
 
-/* ============ زیرزمین ۱ (باتری) ============ */
+/* ============ زیرزمین ۱ ============ */
 const B1_Y=-60;
 const b1Group=new THREE.Group(); b1Group.position.y=B1_Y; scene.add(b1Group);
 const b1Colliders=[]; const batteries=[]; let batteriesCollected=0,batteriesTotal=5;
@@ -552,7 +569,7 @@ function buildB2(){
   [[-6,0],[6,0],[0,10],[0,-10],[-14,10],[14,-10]].forEach(([x,z])=>makeZombie(x,z));
 }
 
-/* ============ فصل ۶: تونل وحشت ============ */
+/* ============ تونل وحشت ============ */
 const TUNNEL_Y=-200;
 const tunnelGroup=new THREE.Group(); tunnelGroup.position.y=TUNNEL_Y; scene.add(tunnelGroup);
 const tunnelLen=200, tunnelW=8, tunnelH=6;
@@ -609,7 +626,7 @@ function buildTunnel(){
   scene.add(monster);
 }
 
-/* ============ بازیکن و وضعیت ============ */
+/* ============ بازیکن ============ */
 const player={pos:new THREE.Vector3(0,1.7,0), vel:new THREE.Vector3(), yaw:Math.PI, pitch:0, onGround:true, height:1.7, radius:0.5};
 camera.position.copy(player.pos);
 let inB1=false, inB2=false, inDream=false, inTunnel=false;
@@ -618,7 +635,6 @@ let stage='findGrandma';
 let houseFound=false, treasureFound=false, talkedToGrandma=false;
 let treasureVisible=true;
 let flashDriveCollected=false;
-let passedOutTriggered=false, dreamScareTriggered=false;
 let snowActive=false;
 
 /* ============ ورودی‌ها ============ */
@@ -636,8 +652,8 @@ document.addEventListener('pointerlockchange',()=>{
 });
 addEventListener('mousemove',e=>{
   if(!pointerLocked) return;
-  player.yaw -= e.movementX*0.002;
-  player.pitch -= e.movementY*0.002;
+  player.yaw -= e.movementX*0.002*CONFIG.sensitivity;
+  player.pitch -= e.movementY*0.002*CONFIG.sensitivity;
   player.pitch = Math.max(-1.3, Math.min(1.3, player.pitch));
 });
 
@@ -702,7 +718,7 @@ lookArea.addEventListener('touchend',e=>{
   }
 },{passive:false});
 
-// دکمه‌ها (فیکس‌شده)
+/* ============ دکمه‌های پرش و دویدن ============ */
 const jumpBtn=document.getElementById('jumpBtn');
 const runBtn=document.getElementById('runBtn');
 function doJump(){
@@ -782,7 +798,8 @@ function collide(pos){
   pos.x = Math.max(-125, Math.min(125, pos.x));
   pos.z = Math.max(-125, Math.min(125, pos.z));
 }
-  /* ============ دیالوگ و بنر ============ */
+
+/* ============ دیالوگ و بنر ============ */
 const dialogEl=document.getElementById('dialog');
 const dialogName=dialogEl.querySelector('.name');
 const dialogText=dialogEl.querySelector('.text');
@@ -983,7 +1000,7 @@ function exitTunnel(){
   player.pos.set(0,1.7,0);
 }
 
-/* ============ حلقه انیمیشن ============ */
+/* ============ انیمیشن ============ */
 let last=performance.now();
 let grandmaBob=0;
 
@@ -992,7 +1009,6 @@ function animate(now){
   const dt=Math.min((now-last)/1000, 0.05);
   last=now;
 
-  // حرکت
   if(gameStarted && !dialogActive){
     const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
     const rgt=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
@@ -1015,7 +1031,6 @@ function animate(now){
     if(keys['Space'] && player.onGround){player.vel.y=8;player.onGround=false;}
   }
 
-  // گرانش
   const gY = inB1 ? (B1_Y+player.height) : inDream ? (D_Y+player.height) : inB2 ? (B2_Y+player.height) : inTunnel ? (TUNNEL_Y+player.height) : player.height;
   player.vel.y -= 25*dt;
   player.pos.y += player.vel.y*dt;
@@ -1030,7 +1045,6 @@ function animate(now){
   camera.rotation.y=player.yaw;
   camera.rotation.x=player.pitch;
 
-  // چراغ قوه
   if(inB1 || inDream || inB2 || inTunnel){
     flashlight.position.copy(camera.position);
     const dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);
@@ -1040,26 +1054,18 @@ function animate(now){
     flashlight.intensity=0;
   }
 
-  // انیمیشن‌ها
   grandmaBob+=dt;
   grandma.position.y = Math.sin(grandmaBob*1.5)*0.06;
-
   for(const j of jackets){
     if(!j.userData.collected){
       j.rotation.y += dt*1.2;
       j.position.y = Math.sin(grandmaBob*2+j.position.x)*0.12+0.08;
     }
   }
-  if(treasureVisible){
-    treasureGroup.rotation.y += dt*0.5;
-  }
-
-  // برف
+  if(treasureVisible) treasureGroup.rotation.y += dt*0.5;
   if(snowActive && !inB1 && !inDream && !inB2 && !inTunnel) updateSnow(dt);
 
-  /* ============ منطق مراحل ============ */
-
-  // مرحله ۱: ننه جون
+  /* ============ مراحل ============ */
   if(gameStarted && stage==='findGrandma'){
     const d=Math.hypot(player.pos.x-GH.x, player.pos.z-GH.z);
     if(d<12 && !houseFound){
@@ -1086,7 +1092,6 @@ function animate(now){
     }
   }
 
-  // مرحله ۲: گنج
   if(gameStarted && stage==='findTreasure' && !inB1 && !inDream && !inB2 && !inTunnel){
     const d=Math.hypot(player.pos.x-TREASURE.x, player.pos.z-TREASURE.z);
     if(d<4 && !treasureFound){
@@ -1117,7 +1122,6 @@ function animate(now){
     }
   }
 
-  // مرحله ۳: کاپشن‌ها
   if(gameStarted && stage==='findJackets' && !inB1 && !inDream && !inB2 && !inTunnel){
     for(const j of jackets){
       if(j.userData.collected) continue;
@@ -1150,7 +1154,6 @@ function animate(now){
     }
   }
 
-  // مرحله ۴: زیرزمین ۱
   if(gameStarted && inB1 && stage==='b1'){
     for(const b of batteries){
       if(b.userData.collected) continue;
@@ -1196,7 +1199,6 @@ function animate(now){
     }
   }
 
-  // مرحله ۵: خواب/لپ‌تاپ
   if(gameStarted && inDream && stage==='dream'){
     if(!flashDriveCollected && dreamFlashDrive && !dreamFlashDrive.userData.collected){
       const px=player.pos.x, pz=player.pos.z-D_Y;
@@ -1275,7 +1277,6 @@ function animate(now){
     }
   }
 
-  // مرحله ۶: زیرزمین ۲ (زامبی)
   if(gameStarted && inB2 && stage==='b2'){
     for(const f of foods){
       if(f.userData.collected) continue;
@@ -1299,7 +1300,6 @@ function animate(now){
         if(watersCollected>=waterTotal){ taskEls[7].classList.add('done'); }
       }
     }
-    // حرکت زامبی‌ها
     for(const z of zombies){
       if(z.userData.dead) continue;
       const px=player.pos.x, pz=player.pos.z-B2_Y;
@@ -1311,7 +1311,6 @@ function animate(now){
         z.rotation.y = Math.atan2(dx,dz);
       }
     }
-    // همه جمع شد → زامبی‌ها دیسپان، در باز، اسانسور ظاهر
     if(foodsCollected>=foodTotal && watersCollected>=waterTotal && !b2DoorOpen){
       b2DoorOpen=true;
       stage='b2Door';
@@ -1350,7 +1349,6 @@ function animate(now){
     }
   }
 
-  // مرحله ۷: تونل وحشت
   if(gameStarted && inTunnel && stage==='tunnel'){
     if(monster){
       const dx = player.pos.x - monster.position.x;
@@ -1361,7 +1359,6 @@ function animate(now){
         monster.position.z += (dz/d)*6*dt;
       }
       if(d<1.5){
-        // ریست
         player.pos.set(0, TUNNEL_Y+1.7, tunnelStartZ);
         player.yaw = Math.PI;
         monster.position.set(0, TUNNEL_Y, 12);
@@ -1400,14 +1397,22 @@ function startGame(){
   if(isTouch) document.getElementById('mobileControls').classList.add('active');
   else renderer.domElement.requestPointerLock?.();
   stage='findGrandma';
+  skyMesh.visible = true;
+  ground.visible = true;
+  scene.background = new THREE.Color(0x87ceeb);
+  sun.intensity = 1.3;
+  ambient.intensity = 0.75;
+  flashlight.intensity = 0;
+  player.pos.set(0, 1.7, 0);
+  player.yaw = Math.PI;
 }
 function continueGame(){
   if(gameStarted) return;
-  if(!localStorage.getItem('sg_save')){ startGame(); return; }
   startGame();
 }
 window.__start=startGame;
 window.__cont=continueGame;
+window.__setSens=(v)=>{CONFIG.sensitivity=v;};
 
 addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight;
