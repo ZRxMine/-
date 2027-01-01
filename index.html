@@ -136,6 +136,8 @@
     <div class="task hidden" id="task6"><div class="check"></div><div class="label">با آسانسور به شهر برگرد</div></div>
     <div class="task hidden" id="task7"><div class="check"></div><div class="label">فلش پنهان‌شده را پیدا کن</div></div>
     <div class="task hidden" id="task8"><div class="check"></div><div class="label">فلش را به لپ‌تاپ وصل کن</div></div>
+    <div class="task hidden" id="task9"><div class="check"></div><div class="label" id="task9label">۱۰ غذا پیدا کن (0/10)</div></div>
+    <div class="task hidden" id="task10"><div class="check"></div><div class="label" id="task10label">۵ آب پیدا کن (0/5)</div></div>
   </div>
   <div id="hint">موبایل: جوی‌استیک چپ = حرکت • کشیدن راست = دید • سبز = دویدن • نارنجی = پرش</div>
   <div id="dialog"><span class="name"></span><span class="text"></span><span class="next">برای ادامه کلیک کن</span></div>
@@ -162,7 +164,6 @@
   window.__callStartGame = null;
   window.__callContinueGame = null;
   window.__pendingStart = false;
-  window.__hasSave = false;
   document.addEventListener('DOMContentLoaded', function() {
     var startBtn = document.getElementById('btnStart');
     function onStart(e) {
@@ -172,7 +173,6 @@
     }
     startBtn.addEventListener('click', onStart);
     startBtn.addEventListener('touchend', onStart, { passive:false });
-
     var contBtn = document.getElementById('btnContinue');
     function onCont(e) {
       e.preventDefault(); e.stopPropagation();
@@ -180,7 +180,6 @@
     }
     contBtn.addEventListener('click', onCont);
     contBtn.addEventListener('touchend', onCont, { passive:false });
-
     document.getElementById('btnSettings').addEventListener('click', function(e) { e.preventDefault(); document.getElementById('settings').classList.add('open'); });
     document.getElementById('btnBack').addEventListener('click', function(e) {
       e.preventDefault(); document.getElementById('settings').classList.remove('open');
@@ -823,7 +822,7 @@ function updateSnow(dt) {
   snowPoints.position.z = player.pos.z;
 }
 
-/* ================== زیرزمین ================== */
+/* ================== زیرزمین ۱ ================== */
 const BASEMENT_Y = -50;
 const BASEMENT = { half: 28, height: 6 };
 const basementGroup = new THREE.Group();
@@ -968,15 +967,12 @@ function buildDreamRoom() {
   const H = DREAM.height;
   const half = DREAM.half;
 
-  // کف
   const floorM = new THREE.MeshLambertMaterial({ color:0x4a3a2a });
   const floor = new THREE.Mesh(new THREE.BoxGeometry(half*2, 0.3, half*2), floorM);
   floor.position.y = 0; dreamGroup.add(floor);
-  // سقف
   const ceilM = new THREE.MeshLambertMaterial({ color:0x3a2a1a });
   const ceil = new THREE.Mesh(new THREE.BoxGeometry(half*2, 0.3, half*2), ceilM);
   ceil.position.y = H; dreamGroup.add(ceil);
-  // دیوارها
   const wallM = new THREE.MeshLambertMaterial({ color:0x5a4a3a });
   const WT = 0.5;
   const wallBack = new THREE.Mesh(new THREE.BoxGeometry(half*2, H, WT), wallM);
@@ -988,14 +984,12 @@ function buildDreamRoom() {
   const wallRight = new THREE.Mesh(new THREE.BoxGeometry(WT, H, half*2), wallM);
   wallRight.position.set(half, H/2, 0); dreamGroup.add(wallRight);
 
-  // پنجره بزرگ روی دیوار عقب (مش نورانی آبی)
   const windowMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(6, 3),
     new THREE.MeshBasicMaterial({ color:0x1a3a5a })
   );
   windowMesh.position.set(0, 2.5, -half + 0.3); dreamGroup.add(windowMesh);
 
-  // میز (با برخورد)
   const deskM = new THREE.MeshLambertMaterial({ color:0x5a3a1a });
   const deskTop = new THREE.Mesh(new THREE.BoxGeometry(4, 0.2, 2), deskM);
   deskTop.position.set(0, 1.5, -half + 2); dreamGroup.add(deskTop);
@@ -1009,20 +1003,17 @@ function buildDreamRoom() {
   deskLeg4.position.set(1.8, 0.75, -half + 2.9); dreamGroup.add(deskLeg4);
   dreamColliders.push({ x: 0, z: -half + 2, w: 4, d: 2 });
 
-  // لپ‌تاپ (باز)
   const laptopGroup = new THREE.Group();
   const laptopBase = new THREE.Mesh(
     new THREE.BoxGeometry(1.4, 0.08, 0.9),
     new THREE.MeshLambertMaterial({ color:0x333333, metalness:0.5, roughness:0.4 })
   );
   laptopBase.position.y = 0.04; laptopGroup.add(laptopBase);
-  // صفحه نمایش (زاویه‌دار)
   laptopScreenMat = new THREE.MeshBasicMaterial({ color:0x0a0a1a });
   laptopScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.8), laptopScreenMat);
   laptopScreen.position.set(0, 0.4, -0.42);
   laptopScreen.rotation.x = -0.35;
   laptopGroup.add(laptopScreen);
-  // قاب دور صفحه
   const screenFrame = new THREE.Mesh(
     new THREE.BoxGeometry(1.4, 0.9, 0.05),
     new THREE.MeshLambertMaterial({ color:0x222222 })
@@ -1031,13 +1022,8 @@ function buildDreamRoom() {
   screenFrame.rotation.x = -0.35;
   laptopGroup.add(screenFrame);
   laptopGroup.position.set(0, 1.6, -half + 2);
-  laptopGroup.rotation.y = 0;
   dreamGroup.add(laptopGroup);
 
-  // نور لپ‌تاپ (اول خاموش)
-  // ذخیره‌ی موقعیت
-
-  // فلش پنهان (زیر تخت/گوشه)
   dreamFlashDrive = new THREE.Group();
   const fdBody = new THREE.Mesh(
     new THREE.BoxGeometry(0.25, 0.12, 0.6),
@@ -1058,13 +1044,11 @@ function buildDreamRoom() {
   dreamFlashDrive.userData = { collected: false };
   dreamGroup.add(dreamFlashDrive);
 
-  // تخت
   const bedM = new THREE.MeshLambertMaterial({ color:0x6a4a3a });
   const bed = new THREE.Mesh(new THREE.BoxGeometry(3, 0.6, 4), bedM);
   bed.position.set(half - 3, 0.3, half - 3); dreamGroup.add(bed);
   dreamColliders.push({ x: half - 3, z: half - 3, w: 3, d: 4 });
 
-  // سایه/شبح (پشت سر بازیکن، فقط وقتی ظاهر می‌شه)
   dreamShadow = new THREE.Group();
   const shBody = new THREE.Mesh(
     new THREE.ConeGeometry(1.2, 3.5, 16),
@@ -1076,7 +1060,6 @@ function buildDreamRoom() {
     new THREE.MeshBasicMaterial({ color:0x000000 })
   );
   shHead.position.y = 3.8; dreamShadow.add(shHead);
-  // چشمان قرمز درخشان
   const eyeMat = new THREE.MeshBasicMaterial({ color:0xff2222 });
   for (const sx of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), eyeMat);
@@ -1084,6 +1067,215 @@ function buildDreamRoom() {
   }
   dreamShadow.visible = false;
   dreamGroup.add(dreamShadow);
+}
+
+/* ================== زیرزمین ۲: فصل ۴ (حمله زامبی‌ها) ================== */
+const ZOMBIE_Y = -150;
+const ZOMBIE = { half: 50, height: 7 };
+const zombieGroup = new THREE.Group();
+zombieGroup.position.y = ZOMBIE_Y;
+scene.add(zombieGroup);
+const zombieColliders = [];
+const zombieFoods = [];   // ۱۰ غذا
+const zombieWaters = [];  // ۵ آب
+const zombies = [];       // ۵ زامبی
+let zombieBuilt = false;
+
+function buildZombieBasement() {
+  if (zombieBuilt) return;
+  zombieBuilt = true;
+  const H = ZOMBIE.height;
+  const half = ZOMBIE.half;
+
+  // کف بتنی
+  const floorM = new THREE.MeshLambertMaterial({ color:0x2a2a2e });
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(half*2, 0.3, half*2), floorM);
+  floor.position.y = 0; zombieGroup.add(floor);
+  // سقف
+  const ceilM = new THREE.MeshLambertMaterial({ color:0x1a1a1e });
+  const ceil = new THREE.Mesh(new THREE.BoxGeometry(half*2, 0.3, half*2), ceilM);
+  ceil.position.y = H; zombieGroup.add(ceil);
+
+  // دیوارهای بیرونی
+  const wallM = new THREE.MeshLambertMaterial({ color:0x3a3a3e });
+  const WT = 0.6;
+  const wallBack = new THREE.Mesh(new THREE.BoxGeometry(half*2, H, WT), wallM);
+  wallBack.position.set(0, H/2, -half); zombieGroup.add(wallBack);
+  const wallFront = new THREE.Mesh(new THREE.BoxGeometry(half*2, H, WT), wallM);
+  wallFront.position.set(0, H/2, half); zombieGroup.add(wallFront);
+  const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(WT, H, half*2), wallM);
+  wallLeft.position.set(-half, H/2, 0); zombieGroup.add(wallLeft);
+  const wallRight = new THREE.Mesh(new THREE.BoxGeometry(WT, H, half*2), wallM);
+  wallRight.position.set(half, H/2, 0); zombieGroup.add(wallRight);
+
+  // دیوارهای داخلی پیچ‌درپیچ برای سخت کردن جستجو
+  const innerWallM = new THREE.MeshLambertMaterial({ color:0x4a4a4e });
+  const innerWalls = [
+    // دیوار عمودی بلند سمت چپ
+    { x: -30, z: -10, w: 0.6, d: 30 },
+    { x: -30, z: 25, w: 0.6, d: 20 },
+    // دیوار افقی بالا
+    { x: -15, z: -30, w: 30, d: 0.6 },
+    { x: 20, z: -30, w: 20, d: 0.6 },
+    // دیوار عمودی وسط
+    { x: 10, z: -15, w: 0.6, d: 30 },
+    { x: 10, z: 25, w: 0.6, d: 20 },
+    // دیوار افقی وسط
+    { x: -15, z: 10, w: 30, d: 0.6 },
+    { x: 30, z: 10, w: 20, d: 0.6 },
+    // دیوار عمودی سمت راست
+    { x: 30, z: -15, w: 0.6, d: 30 },
+    { x: 30, z: 30, w: 0.6, d: 20 },
+    // دیوار افقی پایین
+    { x: -15, z: 30, w: 30, d: 0.6 },
+    { x: 0, z: -5, w: 20, d: 0.6 },
+  ];
+  for (const w of innerWalls) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w.w, H, w.d), innerWallM);
+    m.position.set(w.x, H/2, w.z); zombieGroup.add(m);
+    zombieColliders.push({ x: w.x, z: w.z, w: w.w, d: w.d });
+  }
+
+  // ستون‌ها
+  const colM = new THREE.MeshLambertMaterial({ color:0x55555a });
+  const cols = [
+    { x: -20, z: -20 }, { x: 20, z: 20 }, { x: -20, z: 20 }, { x: 20, z: -20 },
+    { x: 0, z: -25 }, { x: 0, z: 25 }, { x: 40, z: 0 }, { x: -40, z: 0 },
+  ];
+  for (const c of cols) {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(1.5, H, 1.5), colM);
+    col.position.set(c.x, H/2, c.z); zombieGroup.add(col);
+    zombieColliders.push({ x: c.x, z: c.z, w: 1.5, d: 1.5 });
+  }
+
+  // جعبه‌ها و بشکه‌های پراکنده (فقط تزئینی با برخورد)
+  const boxM = new THREE.MeshLambertMaterial({ color:0x6a4a2a });
+  const barrelM = new THREE.MeshLambertMaterial({ color:0x4a3a2a });
+  const boxPositions = [
+    { x: -40, z: -40, w: 2, d: 2, h: 2 }, { x: 40, z: 40, w: 2.4, d: 2, h: 2.4 },
+    { x: 15, z: -40, w: 2, d: 2.4, h: 2 }, { x: -15, z: 40, w: 2.2, d: 2, h: 1.8 },
+    { x: 40, z: -40, w: 2, d: 2, h: 2 }, { x: -40, z: 40, w: 2.4, d: 2, h: 2.2 },
+    { x: 0, z: 40, w: 2, d: 2, h: 2 }, { x: 0, z: -40, w: 2, d: 2, h: 2 },
+  ];
+  for (const b of boxPositions) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), boxM);
+    box.position.set(b.x, b.h/2, b.z); zombieGroup.add(box);
+    zombieColliders.push({ x: b.x, z: b.z, w: b.w, d: b.d });
+  }
+  const barrelPositions = [
+    { x: -45, z: 0 }, { x: 45, z: 0 }, { x: 0, z: 45 }, { x: 0, z: -45 },
+    { x: -45, z: -45 }, { x: 45, z: 45 }, { x: -45, z: 45 }, { x: 45, z: -45 },
+  ];
+  for (const bp of barrelPositions) {
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.4, 10), barrelM);
+    barrel.position.set(bp.x, 0.7, bp.z); zombieGroup.add(barrel);
+    zombieColliders.push({ x: bp.x, z: bp.z, w: 1.2, d: 1.2 });
+  }
+
+  // ---- ۱۰ غذا (سخت‌پیدا، پشت دیوارها، دور از هم) ----
+  const foodPositions = [
+    { x: -45, z: -45 },  // گوشه‌ی دور
+    { x: 45, z: -45 },   // گوشه‌ی دور
+    { x: -45, z: 45 },   // گوشه‌ی دور
+    { x: 45, z: 45 },    // گوشه‌ی دور
+    { x: -42, z: 5 },    // ته راهرو سمت چپ
+    { x: 42, z: -5 },    // ته راهرو سمت راست
+    { x: 0, z: -42 },    // ته راهرو بالا
+    { x: 0, z: 42 },     // ته راهرو پایین
+    { x: -20, z: 20 },   // پشت دیوار میانی
+    { x: 20, z: -20 },   // پشت دیوار میانی
+  ];
+  const foodM = new THREE.MeshLambertMaterial({ color:0xaa6a2a, emissive:0x3a1a0a, emissiveIntensity:0.4 });
+  const foodCapM = new THREE.MeshBasicMaterial({ color:0xddaa33 });
+  for (let i = 0; i < foodPositions.length; i++) {
+    const fp = foodPositions[i];
+    const fg = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.5), foodM);
+    body.position.y = 0.4; fg.add(body);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.55), foodCapM);
+    cap.position.y = 0.85; fg.add(cap);
+    // هاله‌ی کم‌رنگ نارنجی (خیلی کم برای سختی)
+    const halo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.6, 8, 6),
+      new THREE.MeshBasicMaterial({ color:0xffaa44, transparent:true, opacity:0.15 })
+    );
+    halo.position.y = 0.5; fg.add(halo);
+    fg.position.set(fp.x, 0, fp.z);
+    fg.userData = { collected: false };
+    zombieGroup.add(fg);
+    zombieFoods.push(fg);
+  }
+
+  // ---- ۵ آب ----
+  const waterPositions = [
+    { x: -42, z: -42 }, { x: 42, z: 42 },
+    { x: -42, z: 42 }, { x: 42, z: -42 }, { x: -10, z: -45 },
+  ];
+  const waterM = new THREE.MeshLambertMaterial({ color:0x2a8ad9, emissive:0x0a3a6a, emissiveIntensity:0.5 });
+  const waterCapM = new THREE.MeshBasicMaterial({ color:0x88ddff });
+  for (let i = 0; i < waterPositions.length; i++) {
+    const wp = waterPositions[i];
+    const wg = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.8, 10), waterM);
+    body.position.y = 0.4; wg.add(body);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 8), waterCapM);
+    cap.position.y = 0.86; wg.add(cap);
+    const halo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.6, 8, 6),
+      new THREE.MeshBasicMaterial({ color:0x55aaff, transparent:true, opacity:0.15 })
+    );
+    halo.position.y = 0.5; wg.add(halo);
+    wg.position.set(wp.x, 0, wp.z);
+    wg.userData = { collected: false };
+    zombieGroup.add(wg);
+    zombieWaters.push(wg);
+  }
+
+  // ---- ۶ زامبی ----
+  function makeZombie(x, z) {
+    const g = new THREE.Group();
+    const skinM = new THREE.MeshLambertMaterial({ color:0x5a7a4a });
+    const clothM = new THREE.MeshLambertMaterial({ color:0x4a3a5a });
+    // بدن
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 1.4, 8), clothM);
+    body.position.y = 1.4; g.add(body);
+    // سر
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), skinM);
+    head.position.y = 2.4; g.add(head);
+    // چشم‌های قرمز
+    const eyeM = new THREE.MeshBasicMaterial({ color:0xff2222 });
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), eyeM);
+      eye.position.set(sx*0.15, 2.5, 0.35); g.add(eye);
+    }
+    // دست‌های دراز (جلو)
+    const armM = new THREE.MeshLambertMaterial({ color:0x5a7a4a });
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.2, 6), armM);
+      arm.position.set(sx*0.5, 1.6, 0.5);
+      arm.rotation.x = -1.2; g.add(arm);
+    }
+    // پاها
+    for (const sx of [-1, 1]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1.4, 6), clothM);
+      leg.position.set(sx*0.2, 0.7, 0); g.add(leg);
+    }
+    g.position.set(x, 0, z);
+    g.userData = { wanderX: x, wanderZ: z, state: 'idle', lastMove: 0 };
+    zombieGroup.add(g);
+    zombies.push(g);
+    return g;
+  }
+  const zombiePositions = [
+    { x: -20, z: 0 }, { x: 20, z: 0 }, { x: 0, z: 20 },
+    { x: 0, z: -20 }, { x: -40, z: -20 }, { x: 40, z: 20 },
+  ];
+  for (const zp of zombiePositions) makeZombie(zp.x, zp.z);
+
+  dimLight.position.set(0, ZOMBIE_Y + 5, 0);
+  dimLight.intensity = 0.7;
+  flickerLight.position.set(0, ZOMBIE_Y + 5, 0);
+  flickerLight.intensity = 0.8;
 }
 
 /* ================== بازیکن ================== */
@@ -1098,6 +1290,7 @@ const player = {
 camera.position.copy(player.pos);
 let inBasement = false;
 let inDream = false;
+let inZombieBasement = false;
 
 /* ================== ورودی‌ها ================== */
 const keys = {};
@@ -1298,9 +1491,25 @@ function collideDreamRoom(pos) {
   }
 }
 
+function collideZombieBasement(pos) {
+  const r = player.radius;
+  const half = ZOMBIE.half;
+  pos.x = Math.max(-half + 1.5, Math.min(half - 1.5, pos.x));
+  pos.z = Math.max(-half + 1.5, Math.min(half - 1.5, pos.z));
+  for (const c of zombieColliders) {
+    const dx = Math.abs(pos.x - c.x) - (c.w/2 + r);
+    const dz = Math.abs(pos.z - c.z) - (c.d/2 + r);
+    if (dx < 0 && dz < 0) {
+      if (Math.abs(dx) < Math.abs(dz)) pos.x += dx < 0 ? -dx : dx;
+      else pos.z += dz < 0 ? -dz : dz;
+    }
+  }
+}
+
 function collide(pos) {
   if (inBasement) collideBasement(pos);
   else if (inDream) collideDreamRoom(pos);
+  else if (inZombieBasement) collideZombieBasement(pos);
   else collideCity(pos);
 }
 
@@ -1397,7 +1606,6 @@ function playScareSound() {
   if (!audioCtx || !CONFIG.soundOn) return;
   try {
     const now = audioCtx.currentTime;
-    // صدای غرش ترسناک
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     osc.type = 'sawtooth';
@@ -1408,7 +1616,6 @@ function playScareSound() {
     g.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
     osc.connect(g); g.connect(audioCtx.destination);
     osc.start(now); osc.stop(now + 2);
-    // صدای نویز
     const bufSize = audioCtx.sampleRate * 1.5;
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const d = buf.getChannelData(0);
@@ -1419,6 +1626,22 @@ function playScareSound() {
     ng.gain.value = 0.3;
     noise.connect(ng); ng.connect(audioCtx.destination);
     noise.start(now);
+  } catch(e) {}
+}
+function playZombieGroan() {
+  if (!audioCtx || !CONFIG.soundOn) return;
+  try {
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(120 + Math.random()*40, now);
+    osc.frequency.exponentialRampToValueAtTime(70, now + 0.6);
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.15, now + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.8);
   } catch(e) {}
 }
 
@@ -1506,7 +1729,7 @@ function activateWinter() {
   spawnJackets();
 }
 
-/* ================== ورود/خروج زیرزمین ================== */
+/* ================== ورود/خروج زیرزمین‌ها ================== */
 function enterBasement() {
   inBasement = true;
   buildBasement();
@@ -1544,8 +1767,6 @@ function exitBasement() {
   player.pos.set(0, player.height, 0);
   camera.position.copy(player.pos);
 }
-
-/* ================== ورود/خروج اتاق خواب ================== */
 function enterDreamRoom() {
   inDream = true;
   buildDreamRoom();
@@ -1581,9 +1802,47 @@ function exitDreamRoom() {
   camera.position.copy(player.pos);
   scene.background = new THREE.Color(0x1a2a4a);
 }
+function enterZombieBasement() {
+  inZombieBasement = true;
+  buildZombieBasement();
+  skyMesh.visible = false;
+  ground.visible = false;
+  if (snowPoints) snowPoints.visible = false;
+  if (windNode) windNode.gain.gain.value = 0.05;
+  if (snowNode) snowNode.gain.gain.value = 0;
+  if (fearNode) {
+    fearNode.gain1.gain.value = 0.1;
+    fearNode.gain2.gain.value = 0.08;
+  }
+  sun.intensity = 0;
+  ambient.intensity = 0.3;
+  dimLight.intensity = 0.7;
+  flickerLight.intensity = 0.8;
+  flashlight.intensity = 3.5;
+  player.pos.set(0, ZOMBIE_Y + player.height, 0);
+  camera.position.copy(player.pos);
+  scene.background = new THREE.Color(0x050508);
+}
+function exitZombieBasement() {
+  inZombieBasement = false;
+  skyMesh.visible = true;
+  ground.visible = true;
+  if (snowPoints) snowPoints.visible = true;
+  stopFearSound();
+  if (windNode) windNode.gain.gain.value = winterActive ? 0.22 : 0.12;
+  if (snowNode) snowNode.gain.gain.value = winterActive ? 0.08 : 0;
+  sun.intensity = winterActive ? 0.9 : 1.3;
+  ambient.intensity = winterActive ? 0.85 : 0.75;
+  dimLight.intensity = 0;
+  flickerLight.intensity = 0;
+  flashlight.intensity = 0;
+  player.pos.set(0, player.height, 0);
+  camera.position.copy(player.pos);
+  scene.background = new THREE.Color(0x1a2a4a);
+}
 
 /* ================== ذخیره/بازیابی ================== */
-const SAVE_KEY = 'shahrGomshode_save_v2';
+const SAVE_KEY = 'shahrGomshode_save_v3';
 function saveProgress() {
   try {
     const data = {
@@ -1596,6 +1855,7 @@ function saveProgress() {
       winterActive: winterActive,
       inBasement: inBasement,
       inDream: inDream,
+      inZombieBasement: inZombieBasement,
       passedOutTriggered: passedOutTriggered,
       gameStarted: gameStarted,
     };
@@ -1630,7 +1890,7 @@ function applyLoadedProgress(s) {
     if (jacketsCollected >= 5) task4El.classList.add('done');
     task4Label.textContent = `۵ کاپشن پیدا کن (${jacketsCollected}/5)`;
   }
-  if (winterActive && !inBasement && !inDream) {
+  if (winterActive && !inBasement && !inDream && !inZombieBasement) {
     activateWinter();
     for (let i = 0; i < jackets.length && i < jacketsCollected; i++) {
       jackets[i].userData.collected = true;
@@ -1666,6 +1926,13 @@ function applyLoadedProgress(s) {
       }
     }
   }
+  if (s.inZombieBasement) {
+    enterZombieBasement();
+    task9El.classList.remove('hidden');
+    task10El.classList.remove('hidden');
+    task9Label.textContent = `۱۰ غذا پیدا کن (${zombieFoodCollected}/10)`;
+    task10Label.textContent = `۵ آب پیدا کن (${zombieWaterCollected}/5)`;
+  }
 }
 
 /* ================== وضعیت ================== */
@@ -1683,7 +1950,13 @@ let passedOutTriggered = false;
 let flashDriveCollected = false;
 let laptopProcessing = false;
 let laptopProcessStart = 0;
-let laptopProcessDuration = 4000; // 4 ثانیه
+let laptopProcessDuration = 4000;
+let zombieFoodCollected = 0;
+let zombieFoodTotal = 10;
+let zombieWaterCollected = 0;
+let zombieWaterTotal = 5;
+let zombieDay = 1;
+let zombieDayMax = 5;
 
 const task1El = document.getElementById('task1');
 const task2El = document.getElementById('task2');
@@ -1695,6 +1968,10 @@ const task5Label = document.getElementById('task5label');
 const task6El = document.getElementById('task6');
 const task7El = document.getElementById('task7');
 const task8El = document.getElementById('task8');
+const task9El = document.getElementById('task9');
+const task9Label = document.getElementById('task9label');
+const task10El = document.getElementById('task10');
+const task10Label = document.getElementById('task10label');
 const arrowEl = document.getElementById('arrow');
 const distEl = document.getElementById('dist');
 const welcomeEl = document.getElementById('welcome');
@@ -1755,9 +2032,26 @@ function getNearestBattery() {
   let best = null, bestD = Infinity;
   for (const b of batteries) {
     if (b.userData.collected) continue;
-    const bx = b.position.x, bz = b.position.z;
-    const d = Math.hypot(bx - player.pos.x, bz - player.pos.z);
+    const d = Math.hypot(b.position.x - player.pos.x, b.position.z - player.pos.z);
     if (d < bestD) { bestD = d; best = b; }
+  }
+  return best;
+}
+function getNearestFood() {
+  let best = null, bestD = Infinity;
+  for (const f of zombieFoods) {
+    if (f.userData.collected) continue;
+    const d = Math.hypot(f.position.x - player.pos.x, f.position.z - player.pos.z);
+    if (d < bestD) { bestD = d; best = f; }
+  }
+  return best;
+}
+function getNearestWater() {
+  let best = null, bestD = Infinity;
+  for (const w of zombieWaters) {
+    if (w.userData.collected) continue;
+    const d = Math.hypot(w.position.x - player.pos.x, w.position.z - player.pos.z);
+    if (d < bestD) { bestD = d; best = w; }
   }
   return best;
 }
@@ -1773,10 +2067,18 @@ function getCompassTarget() {
     if (storyStage === 'findFlash') {
       return { x: DREAM.half - 2, z: -DREAM.half + 2 };
     }
-    if (storyStage === 'flashFound' || storyStage === 'laptopProcessing') {
-      return { x: 0, z: -DREAM.half + 2 };
-    }
     return { x: 0, z: -DREAM.half + 2 };
+  }
+  if (inZombieBasement) {
+    if (zombieFoodCollected < zombieFoodTotal) {
+      const f = getNearestFood();
+      if (f) return { x: f.position.x, z: f.position.z };
+    }
+    if (zombieWaterCollected < zombieWaterTotal) {
+      const w = getNearestWater();
+      if (w) return { x: w.position.x, z: w.position.z };
+    }
+    return { x: 0, z: 0 };
   }
   if (storyStage === 'findHouse' || storyStage === 'enterHouse') return GH;
   if (storyStage === 'findTreasure' || storyStage === 'findDoor') return TREASURE;
@@ -1832,6 +2134,7 @@ function animate(now) {
 
   const groundY = inBasement ? (BASEMENT_Y + player.height) :
                   inDream ? (DREAM_Y + player.height) :
+                  inZombieBasement ? (ZOMBIE_Y + player.height) :
                   player.height;
   player.vel.y -= 25 * dt;
   player.pos.y += player.vel.y * dt;
@@ -1844,7 +2147,7 @@ function animate(now) {
   camera.rotation.y = player.yaw;
   camera.rotation.x = player.pitch;
 
-  if (inBasement) {
+  if (inBasement || inZombieBasement) {
     flashlight.position.copy(camera.position);
     const dir = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation);
     flashlightTarget.position.copy(camera.position).add(dir.multiplyScalar(5));
@@ -1873,6 +2176,54 @@ function animate(now) {
   }
   if (dreamFlashDrive && !dreamFlashDrive.userData.collected) {
     dreamFlashDrive.rotation.y += dt * 1.2;
+  }
+  for (const f of zombieFoods) {
+    if (!f.userData.collected) {
+      f.rotation.y += dt * 0.8;
+    }
+  }
+  for (const w of zombieWaters) {
+    if (!w.userData.collected) {
+      w.rotation.y += dt * 0.8;
+    }
+  }
+
+  // حرکت زامبی‌ها
+  if (inZombieBasement) {
+    for (const z of zombies) {
+      const dx = player.pos.x - z.position.x;
+      const dz = player.pos.z - z.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 14 && dist > 0.5) {
+        // دنبال بازیکن
+        const sp = 3.0 * dt; // سرعت زامبی
+        z.position.x += (dx / dist) * sp;
+        z.position.z += (dz / dist) * sp;
+        z.rotation.y = Math.atan2(dx, dz);
+        z.userData.state = 'chase';
+        // صدای ناله گاهی
+        if (Math.random() < 0.005) playZombieGroan();
+        // اگه خیلی نزدیک شد → بیدار شدن (شکست)
+        if (dist < 1.5) {
+          storyStage = 'zombieCaught';
+        }
+      } else {
+        // سرگردان
+        if (!z.userData.lastMove || now - z.userData.lastMove > 2000) {
+          z.userData.wanderX = z.position.x + (Math.random()-0.5) * 6;
+          z.userData.wanderZ = z.position.z + (Math.random()-0.5) * 6;
+          z.userData.lastMove = now;
+        }
+        const wx = z.userData.wanderX - z.position.x;
+        const wz = z.userData.wanderZ - z.position.z;
+        const wd = Math.hypot(wx, wz);
+        if (wd > 0.2) {
+          z.position.x += (wx/wd) * 1.2 * dt;
+          z.position.z += (wz/wd) * 1.2 * dt;
+          z.rotation.y = Math.atan2(wx, wz);
+        }
+      }
+    }
   }
 
   // تسک ۱
@@ -2096,7 +2447,6 @@ function animate(now) {
         task8El.classList.add('done');
         storyStage = 'laptopProcessing';
         saveProgress();
-        // لپ‌تاپ روشن می‌شه
         if (laptopScreenMat) laptopScreenMat.color.setHex(0x1a3a5a);
         showToast('در حال آماده‌سازی...', 4000);
         showDialog([
@@ -2111,12 +2461,9 @@ function animate(now) {
   if (gameStarted && inDream && storyStage === 'laptopProcessing') {
     const elapsed = now - laptopProcessStart;
     if (elapsed > laptopProcessDuration) {
-      // لپ‌تاپ خاموش می‌شه
       if (laptopScreenMat) laptopScreenMat.color.setHex(0x0a0a1a);
-      // سایه ظاهر می‌شه پشت سر بازیکن
       if (dreamShadow && !dreamShadowVisible) {
         dreamShadowVisible = true;
-        // سایه رو پشت بازیکن (نسبت به جهتش) قرار بده
         const back = new THREE.Vector3(Math.sin(player.yaw), 0, Math.cos(player.yaw));
         dreamShadow.position.set(
           player.pos.x + back.x * 2,
@@ -2126,7 +2473,6 @@ function animate(now) {
         dreamShadow.visible = true;
         dreamShadow.lookAt(player.pos.x, DREAM_Y, player.pos.z);
         playScareSound();
-        // لرزش صفحه
         let shakeStart = performance.now();
         const shake = () => {
           if (performance.now() - shakeStart < 1500) {
@@ -2145,7 +2491,6 @@ function animate(now) {
         { who:'راوی', text:'اَخ... یه سایه... نه... نه...!' },
       ], async () => {
         await fadeTo(true, 600);
-        // بیدار شدن در شهر
         exitDreamRoom();
         storyStage = 'wakeUp';
         saveProgress();
@@ -2155,15 +2500,117 @@ function animate(now) {
           { who:'راوی', text:'آخ... عرق سرد روی پیشونیم نشسته...' },
           { who:'راوی', text:'همه‌ش یه خواب بود! ولی چرا اینقدر واقعی بود؟' },
           { who:'راوی', text:'باید ادامه بدم... راز این شهر هنوز تموم نشده.' },
-        ], () => { storyStage = 'done'; saveProgress(); });
+        ], () => { storyStage = 'chapter4Intro'; saveProgress(); });
       });
     }
   }
 
-  if (snowActive && !inBasement && !inDream) updateSnow(dt);
+  // فصل ۴: حمله زامبی‌ها به شهر
+  if (gameStarted && storyStage === 'chapter4Intro') {
+    storyStage = 'chapter4Cutscene';
+    saveProgress();
+    showDialog([
+      { who:'راوی', text:'دوباره یه زیرزمین دیگه... بزرگ‌تر... ترسناک‌تر...' },
+      { who:'راوی', text:'صدای ناله میاد... انگار کسی... یا چیزی... اینجاست...' },
+      { who:'راوی', text:'باید ۵ روز دووم بیارم تا زامبی‌ها منقرض بشن...' },
+    ], async () => {
+      await fadeTo(true, 900);
+      enterZombieBasement();
+      await fadeTo(false, 900);
+      showChapterBanner('فصل ۴', 'حمله زامبی‌ها به شهر', 'روز اول');
+      task9El.classList.remove('hidden');
+      task10El.classList.remove('hidden');
+      task9Label.textContent = `۱۰ غذا پیدا کن (0/10)`;
+      task10Label.textContent = `۵ آب پیدا کن (0/5)`;
+      storyStage = 'zombieFindFood';
+      saveProgress();
+      showDialog([
+        { who:'راوی', text:'این زیرزمین بزرگ‌تره... باید ۱۰ غذا و ۵ آب پیدا کنم.' },
+        { who:'راوی', text:'زامبی‌ها اینجا هستن. باید بی‌صدا حرکت کنم و ازشون دوری کنم.' },
+        { who:'راوی', text:'کامپس به نزدیک‌ترین غذا راهنمایی می‌کنه. اگه زامبی نزدیک شد، بدو!' },
+      ]);
+    });
+  }
+
+  // جمع‌آوری غذا در فصل ۴
+  if (gameStarted && inZombieBasement && (storyStage === 'zombieFindFood' || storyStage === 'zombieFindWater' || storyStage === 'zombieDayClear')) {
+    for (const f of zombieFoods) {
+      if (f.userData.collected) continue;
+      const dx = player.pos.x - f.position.x;
+      const dz = player.pos.z - f.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 3) {
+        f.userData.collected = true;
+        f.visible = false;
+        zombieFoodCollected++;
+        playPickupSound();
+        showToast(`غذا برداشته شد! (${zombieFoodCollected}/10)`);
+        task9Label.textContent = `۱۰ غذا پیدا کن (${zombieFoodCollected}/10)`;
+        saveProgress();
+        if (zombieFoodCollected >= zombieFoodTotal) {
+          task9El.classList.add('done');
+          storyStage = 'zombieFindWater';
+        }
+      }
+    }
+    // جمع‌آوری آب
+    for (const w of zombieWaters) {
+      if (w.userData.collected) continue;
+      const dx = player.pos.x - w.position.x;
+      const dz = player.pos.z - w.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 3) {
+        w.userData.collected = true;
+        w.visible = false;
+        zombieWaterCollected++;
+        playPickupSound();
+        showToast(`آب برداشته شد! (${zombieWaterCollected}/5)`);
+        task10Label.textContent = `۵ آب پیدا کن (${zombieWaterCollected}/5)`;
+        saveProgress();
+        if (zombieWaterCollected >= zombieWaterTotal) {
+          task10El.classList.add('done');
+          storyStage = 'zombieDayClear';
+          // روز بعد
+          if (zombieDay < zombieDayMax) {
+            zombieDay++;
+            showChapterBanner(`روز ${zombieDay}`, `روز ${zombieDay} از ۵`, zombieDay === 5 ? '🌟 آخرین روز! 🌟' : `⏳ ${zombieDayMax - zombieDay} روز دیگه مونده... ⏳`);
+            setTimeout(() => {
+              // ریست غذا و آب برای روز بعد
+              zombieFoodCollected = 0;
+              zombieWaterCollected = 0;
+              for (const f of zombieFoods) { f.userData.collected = false; f.visible = true; }
+              for (const w of zombieWaters) { w.userData.collected = false; w.visible = true; }
+              task9El.classList.remove('done');
+              task10El.classList.remove('done');
+              task9Label.textContent = `۱۰ غذا پیدا کن (0/10)`;
+              task10Label.textContent = `۵ آب پیدا کن (0/5)`;
+              storyStage = 'zombieFindFood';
+              saveProgress();
+              showDialog([
+                { who:'راوی', text:`روز ${zombieDay}... باید دوباره غذا و آب پیدا کنم.` },
+                { who:'راوی', text:'زامبی‌ها هنوز اینجان... صبر کن...' },
+              ]);
+            }, 4600);
+          } else {
+            // روز ۵ تمام شد → زامبی‌ها منقرض شدن
+            storyStage = 'zombieAllDone';
+            showChapterBanner('روز ۵', 'زامبی‌ها منقرض شدن!', '🎉 همه‌ش تموم شد! 🎉');
+            setTimeout(() => {
+              showDialog([
+                { who:'راوی', text:'۵ روز دووم آوردم! زامبی‌ها دیگه ناله نمی‌کنن...' },
+                { who:'راوی', text:'انگار منقرض شدن... بالاخره تموم شد...' },
+              ], () => { storyStage = 'zombieEnd'; saveProgress(); });
+            }, 4600);
+          }
+        }
+      }
+    }
+  }
+
+  if (snowActive && !inBasement && !inDream && !inZombieBasement) updateSnow(dt);
 
   if (windNode && audioCtx && CONFIG.soundOn) {
-    if (!inBasement && !inDream) {
+    if (!inBasement && !inDream && !inZombieBasement) {
       const base = winterActive ? 0.22 : 0.12;
       windNode.gain.gain.value = base + Math.sin(now * 0.0005) * 0.04;
     }
