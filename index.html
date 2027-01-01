@@ -70,11 +70,11 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Tahoma,sans-serif;bac
   <div id="tasks">
     <h3>📋 تسک‌ها</h3>
     <div class="task" id="t0"><div class="check"></div><div class="label">دنبال ننه جون بگرد</div></div>
-    <div class="task hidden" id="t1"><div class="check"></div><div class="label" id="t1l">گنج مخفی را پیدا کن</div></div>
+    <div class="task hidden" id="t1"><div class="check"></div><div class="label">گنج مخفی را پیدا کن</div></div>
     <div class="task hidden" id="t2"><div class="check"></div><div class="label" id="t2l">۵ کاپشن پیدا کن (0/5)</div></div>
     <div class="task hidden" id="t3"><div class="check"></div><div class="label" id="t3l">۵ باتری پیدا کن (0/5)</div></div>
-    <div class="task hidden" id="t4"><div class="check"></div><div class="label" id="t4l">فلش را پیدا کن</div></div>
-    <div class="task hidden" id="t5"><div class="check"></div><div class="label" id="t5l">فلش را به لپ‌تاپ وصل کن</div></div>
+    <div class="task hidden" id="t4"><div class="check"></div><div class="label">فلش را پیدا کن</div></div>
+    <div class="task hidden" id="t5"><div class="check"></div><div class="label">فلش را به لپ‌تاپ وصل کن</div></div>
     <div class="task hidden" id="t6"><div class="check"></div><div class="label" id="t6l">۱۰ غذا پیدا کن (0/10)</div></div>
     <div class="task hidden" id="t7"><div class="check"></div><div class="label" id="t7l">۱۰ آب پیدا کن (0/10)</div></div>
     <div class="task hidden" id="t8"><div class="check"></div><div class="label">برو سمت در و اسانسور</div></div>
@@ -121,16 +121,34 @@ const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in wind
 const isMobile = isTouch;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
 const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 500);
 const renderer = new THREE.WebGLRenderer({antialias:!isMobile, powerPreference:'default'});
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(isMobile?1:Math.min(devicePixelRatio,1.5));
 document.getElementById('game').appendChild(renderer.domElement);
 
-const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+/* ============ آسمان گرادیانی ============ */
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  uniforms: {
+    topColor: {value: new THREE.Color(0x1a4a8a)},
+    midColor: {value: new THREE.Color(0x6aa8e0)},
+    bottomColor: {value: new THREE.Color(0xffc48a)},
+  },
+  vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `varying vec3 vPos; uniform vec3 topColor, midColor, bottomColor;
+    void main(){ float h = normalize(vPos).y;
+      vec3 col = mix(bottomColor, midColor, smoothstep(-0.05, 0.3, h));
+      col = mix(col, topColor, smoothstep(0.3, 0.9, h));
+      gl_FragColor = vec4(col, 1.0); }`
+});
+const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), skyMat);
+scene.add(skyMesh);
+
+/* ============ نور ============ */
+const ambient = new THREE.AmbientLight(0xffffff, 0.75);
 scene.add(ambient);
-const sun = new THREE.DirectionalLight(0xffe0b0, 1.2);
+const sun = new THREE.DirectionalLight(0xffe0b0, 1.3);
 sun.position.set(60, 90, 40);
 scene.add(sun);
 
@@ -139,15 +157,55 @@ const flashlightTarget = new THREE.Object3D();
 scene.add(flashlight, flashlightTarget);
 flashlight.target = flashlightTarget;
 
-// ============ زمین و شهر ============
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(400, 400),
-  new THREE.MeshLambertMaterial({color:0x4a8a3a})
-);
+/* ============ زمین و جاده ============ */
+const groundMat = new THREE.MeshLambertMaterial({color:0x4a8a3a});
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), groundMat);
 ground.rotation.x = -Math.PI/2;
 scene.add(ground);
 
-const buildings = [];
+const CITY = {block: 40, road: 10, half: 130};
+const PLAY_HALF = 128;
+
+const roadMat = new THREE.MeshLambertMaterial({color:0x2a2a2a});
+const lineYellow = new THREE.MeshBasicMaterial({color:0xffd166});
+const curbMat = new THREE.MeshLambertMaterial({color:0x8a8a8a});
+const roadRects = [];
+
+for (let i = -3; i <= 3; i++) {
+  const p = i * CITY.block;
+  // خیابان عمودی
+  const rv = new THREE.Mesh(new THREE.PlaneGeometry(CITY.road, CITY.half*2), roadMat);
+  rv.rotation.x = -Math.PI/2; rv.position.set(p, 0.02, 0); scene.add(rv);
+  roadRects.push({x1:p-CITY.road/2, x2:p+CITY.road/2, z1:-CITY.half, z2:CITY.half});
+  for (let z = -CITY.half; z < CITY.half; z += 6) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 2.5), lineYellow);
+    dash.rotation.x = -Math.PI/2; dash.position.set(p, 0.03, z); scene.add(dash);
+  }
+  for (const side of [-1,1]) {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, CITY.half*2), curbMat);
+    curb.position.set(p + side*(CITY.road/2), 0.1, 0); scene.add(curb);
+  }
+  // خیابان افقی
+  const rh = new THREE.Mesh(new THREE.PlaneGeometry(CITY.half*2, CITY.road), roadMat);
+  rh.rotation.x = -Math.PI/2; rh.position.set(0, 0.02, p); scene.add(rh);
+  roadRects.push({x1:-CITY.half, x2:CITY.half, z1:p-CITY.road/2, z2:p+CITY.road/2});
+  for (let x = -CITY.half; x < CITY.half; x += 6) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.35), lineYellow);
+    dash.rotation.x = -Math.PI/2; dash.position.set(x, 0.03, p); scene.add(dash);
+  }
+  for (const side of [-1,1]) {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(CITY.half*2, 0.2, 0.4), curbMat);
+    curb.position.set(0, 0.1, p + side*(CITY.road/2)); scene.add(curb);
+  }
+}
+function isOnRoad(x,z){
+  for (const r of roadRects){
+    if (x > r.x1-0.7 && x < r.x2+0.7 && z > r.z1-0.7 && z < r.z2+0.7) return true;
+  }
+  return false;
+}
+
+/* ============ خونه ننه جون ============ */
 const GH = {x:-40, z:40, w:14, d:12};
 const houseGroup = new THREE.Group();
 const wallM = new THREE.MeshLambertMaterial({color:0xd9c4a3});
@@ -172,7 +230,7 @@ roof.position.y=10; roof.rotation.y=Math.PI/4; houseGroup.add(roof);
 houseGroup.position.set(GH.x,0,GH.z);
 scene.add(houseGroup);
 
-// ننه جون
+/* ============ ننه جون ============ */
 function makeGrandma(){
   const g=new THREE.Group();
   const dress=new THREE.Mesh(new THREE.ConeGeometry(1.2,3,12),new THREE.MeshLambertMaterial({color:0x6a4a8a}));
@@ -189,19 +247,7 @@ const grandma=makeGrandma();
 grandma.position.set(GH.x,0,GH.z-1);
 scene.add(grandma);
 
-// آپارتمان‌ها
-const bldColors=[0x8b6f5a,0x7a8b9c,0x9c8b7a,0x6b7a8b];
-for(let i=0;i<12;i++){
-  const x=(Math.random()-0.5)*160, z=(Math.random()-0.5)*160;
-  if(Math.hypot(x-GH.x,z-GH.z)<15) continue;
-  if(Math.hypot(x,z)<10) continue;
-  const w=8+Math.random()*4, d=8+Math.random()*4, h=12+Math.random()*20;
-  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:bldColors[i%4]}));
-  b.position.set(x,h/2,z); scene.add(b);
-  buildings.push({x,z,w,d,h});
-}
-
-// گنج
+/* ============ گنج ============ */
 const TREASURE={x:70, z:-70};
 const treasureGroup=new THREE.Group();
 const chestBase=new THREE.Mesh(new THREE.BoxGeometry(2,1,1.4),new THREE.MeshLambertMaterial({color:0x6b3a1a}));
@@ -211,12 +257,10 @@ for(const [gx,gy,gz,gr] of [[-0.4,0.8,0,0.35],[0.4,0.75,0.2,0.3],[0,0.9,-0.2,0.2
   const g=new THREE.Mesh(new THREE.SphereGeometry(gr,8,6),goldMat);
   g.position.set(gx,gy,gz); treasureGroup.add(g);
 }
-const tHalo=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,6),new THREE.MeshBasicMaterial({color:0xffd700,transparent:true,opacity:0.2}));
-tHalo.position.y=0.8; treasureGroup.add(tHalo);
 treasureGroup.position.set(TREASURE.x,0,TREASURE.z);
 scene.add(treasureGroup);
 
-// کاپشن‌ها
+/* ============ کاپشن‌ها ============ */
 const jackets=[];let jacketsCollected=0,jacketsTotal=5;
 const jacketSpots=[{x:50,z:50},{x:-50,z:-50},{x:30,z:-60},{x:60,z:10},{x:-30,z:-30}];
 const jacketColors=[0xd94a4a,0x4a7ad9,0x4ad97a,0xd9a64a,0x9b4ad9];
@@ -234,7 +278,73 @@ function makeJacket(x,z,color){
 }
 for(let i=0;i<jacketSpots.length;i++) jackets.push(makeJacket(jacketSpots[i].x,jacketSpots[i].z,jacketColors[i]));
 
-// برف
+/* ============ آپارتمان‌ها (دور از جاده و خونه ننه جون) ============ */
+const buildings=[];
+const bldColors=[0x8b6f5a,0x7a8b9c,0x9c8b7a,0x6b7a8b,0x8b7a6b,0x7a6b8b];
+const bldSpots=[];
+for(let i=0;i<14;i++){
+  const x=(Math.random()-0.5)*200, z=(Math.random()-0.5)*200;
+  if(isOnRoad(x,z)) continue;
+  if(Math.hypot(x-GH.x,z-GH.z)<18) continue;
+  if(Math.hypot(x,z)<12) continue;
+  if(Math.hypot(x-TREASURE.x,z-TREASURE.z)<10) continue;
+  let ok=true;
+  for(const b of bldSpots){ if(Math.hypot(x-b.x,z-b.z)<12){ok=false;break;} }
+  if(!ok) continue;
+  const w=8+Math.random()*4, d=8+Math.random()*4, h=12+Math.random()*20;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:bldColors[i%6]}));
+  b.position.set(x,h/2,z); scene.add(b);
+  buildings.push({x,z,w,d,h});
+  bldSpots.push({x,z});
+}
+
+/* ============ درخت و چراغ (کنار جاده، دور از خونه‌ها) ============ */
+function farFromAll(x,z){
+  if(isOnRoad(x,z)) return false;
+  if(Math.abs(x-GH.x)<GH.w/2+3 && Math.abs(z-GH.z)<GH.d/2+3) return false;
+  for(const b of buildings){ if(Math.hypot(x-b.x,z-b.z)<Math.max(b.w,b.d)/2+2) return false; }
+  if(Math.hypot(x-TREASURE.x,z-TREASURE.z)<6) return false;
+  return true;
+}
+function makeTree(x,z){
+  const g=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.35,3,6),new THREE.MeshLambertMaterial({color:0x4a2f1a}));
+  trunk.position.y=1.5; g.add(trunk);
+  const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(1.4,0),new THREE.MeshLambertMaterial({color:0x2f6b3a,flatShading:true}));
+  leaf.position.y=3.5; g.add(leaf);
+  const leaf2=new THREE.Mesh(new THREE.IcosahedronGeometry(1.0,0),new THREE.MeshLambertMaterial({color:0x3a8a4a,flatShading:true}));
+  leaf2.position.set(0.5,4.2,0.3); g.add(leaf2);
+  g.position.set(x,0,z); scene.add(g);
+}
+function makeLamp(x,z){
+  const g=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.13,6,6),new THREE.MeshLambertMaterial({color:0x333}));
+  pole.position.y=3; g.add(pole);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.35,8,8),new THREE.MeshBasicMaterial({color:0xfff2c0}));
+  bulb.position.y=6.2; g.add(bulb);
+  g.position.set(x,0,z); scene.add(g);
+}
+// درخت‌ها کنار خیابون‌ها
+for(let i=-3;i<=3;i++){
+  for(let j=-3;j<=3;j++){
+    if((i+j)%2===0) continue;
+    const tx = i*CITY.block + CITY.road/2 + 2;
+    const tz = j*CITY.block + CITY.road/2 + 2;
+    if(!farFromAll(tx,tz)) continue;
+    makeTree(tx,tz);
+  }
+}
+// چراغ‌ها کنار خیابون‌ها (فاصله بیشتر)
+for(let i=-3;i<=3;i+=2){
+  for(let j=-3;j<=3;j+=2){
+    const lx = i*CITY.block + CITY.road/2 + 1.5;
+    const lz = j*CITY.block + CITY.road/2 + 1.5;
+    if(!farFromAll(lx,lz)) continue;
+    makeLamp(lx,lz);
+  }
+}
+
+/* ============ برف ============ */
 let snowPoints=null;
 function createSnow(){
   if(snowPoints) return;
@@ -264,15 +374,11 @@ function updateSnow(dt){
   snowPoints.position.z=player.pos.z;
 }
 
-// ============ زیرزمین ۱ (باتری) ============
+/* ============ زیرزمین ۱ (باتری) ============ */
 const B1_Y=-60;
-const b1Group=new THREE.Group();
-b1Group.position.y=B1_Y;
-scene.add(b1Group);
-const b1Colliders=[];
-const batteries=[];let batteriesCollected=0,batteriesTotal=5;
-let b1Built=false;
-let b1Elevator=null;
+const b1Group=new THREE.Group(); b1Group.position.y=B1_Y; scene.add(b1Group);
+const b1Colliders=[]; const batteries=[]; let batteriesCollected=0,batteriesTotal=5;
+let b1Built=false; let b1Elevator=null;
 function buildB1(){
   if(b1Built) return; b1Built=true;
   const half=20, H=6;
@@ -305,19 +411,14 @@ function buildB1(){
   b1Colliders.push({x:-18,z:-18,w:3.5,d:0.3});
 }
 
-// ============ اتاق خواب (لپ‌تاپ) ============
+/* ============ خواب/لپ‌تاپ ============ */
 const D_Y=-100;
-const dGroup=new THREE.Group();
-dGroup.position.y=D_Y;
-scene.add(dGroup);
-const dColliders=[];
-let dreamBuilt=false;
+const dGroup=new THREE.Group(); dGroup.position.y=D_Y; scene.add(dGroup);
+const dColliders=[]; let dreamBuilt=false;
 let laptopScreen=null, laptopScreenMat=null;
-let dreamFlashDrive=null, dreamShadow=null;
-let dreamShadowVisible=false;
+let dreamFlashDrive=null, dreamShadow=null, dreamShadowVisible=false;
 let laptopProcessing=false, laptopProcessStart=0;
 const laptopProcessDuration=4000;
-
 function buildDream(){
   if(dreamBuilt) return; dreamBuilt=true;
   const half=10, H=5;
@@ -329,11 +430,9 @@ function buildDream(){
     const w1=new THREE.Mesh(new THREE.BoxGeometry(w,H,d),wm);
     w1.position.set(x,H/2,z); dGroup.add(w1);
   });
-  // میز
   const deskTop=new THREE.Mesh(new THREE.BoxGeometry(4,0.2,2),new THREE.MeshLambertMaterial({color:0x5a3a1a}));
   deskTop.position.set(0,1.5,-half+2); dGroup.add(deskTop);
   dColliders.push({x:0,z:-half+2,w:4,d:2});
-  // لپ‌تاپ
   const lg=new THREE.Group();
   const base=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.08,0.9),new THREE.MeshLambertMaterial({color:0x333,metalness:0.5,roughness:0.4}));
   base.position.y=0.04; lg.add(base);
@@ -343,7 +442,6 @@ function buildDream(){
   const frame=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.9,0.05),new THREE.MeshLambertMaterial({color:0x222}));
   frame.position.set(0,0.4,-0.44); frame.rotation.x=-0.35; lg.add(frame);
   lg.position.set(0,1.6,-half+2); dGroup.add(lg);
-  // فلش
   dreamFlashDrive=new THREE.Group();
   const fdBody=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.12,0.6),new THREE.MeshLambertMaterial({color:0x333,metalness:0.7,roughness:0.3}));
   fdBody.position.y=0.06; dreamFlashDrive.add(fdBody);
@@ -353,11 +451,9 @@ function buildDream(){
   fdHalo.position.y=0.3; dreamFlashDrive.add(fdHalo);
   dreamFlashDrive.position.set(half-2,0,-half+2); dreamFlashDrive.userData={collected:false};
   dGroup.add(dreamFlashDrive);
-  // تخت
   const bed=new THREE.Mesh(new THREE.BoxGeometry(3,0.6,4),new THREE.MeshLambertMaterial({color:0x6a4a3a}));
   bed.position.set(half-3,0.3,half-3); dGroup.add(bed);
   dColliders.push({x:half-3,z:half-3,w:3,d:4});
-  // سایه
   dreamShadow=new THREE.Group();
   const shBody=new THREE.Mesh(new THREE.ConeGeometry(1.2,3.5,16),new THREE.MeshBasicMaterial({color:0x000,transparent:true,opacity:0.9}));
   shBody.position.y=1.75; dreamShadow.add(shBody);
@@ -371,20 +467,15 @@ function buildDream(){
   dreamShadow.visible=false; dGroup.add(dreamShadow);
 }
 
-// ============ زیرزمین ۲ (زامبی) ============
+/* ============ زیرزمین ۲ (زامبی) ============ */
 const B2_Y=-150;
-const b2Group=new THREE.Group();
-b2Group.position.y=B2_Y;
-scene.add(b2Group);
-const b2Colliders=[];
-const foods=[], waters=[], zombies=[];
+const b2Group=new THREE.Group(); b2Group.position.y=B2_Y; scene.add(b2Group);
+const b2Colliders=[]; const foods=[], waters=[], zombies=[];
 let foodsCollected=0, watersCollected=0;
 const foodTotal=10, waterTotal=10;
-let b2Built=false;
-let b2Door=null, b2DoorOpen=false, b2Elevator=null;
+let b2Built=false; let b2Door=null, b2DoorOpen=false, b2Elevator=null;
 const FOOD_SPOTS=[[-18,-18],[18,-18],[-18,18],[18,18],[-16,2],[16,-2],[0,-16],[0,16],[-8,8],[8,-8]];
 const WATER_SPOTS=[[-16,-16],[16,16],[-16,16],[16,-16],[-4,-16],[4,16],[-16,0],[16,0],[10,10],[-10,-10]];
-
 function makeFood(x,z){
   const g=new THREE.Group();
   const b=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.7,0.45),new THREE.MeshLambertMaterial({color:0xaa6a2a,emissive:0x3a1a0a,emissiveIntensity:0.4}));
@@ -426,11 +517,9 @@ function makeZombie(x,z){
     const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,1.2,5),clothM);
     leg.position.set(sx*0.18,0.6,0); g.add(leg);
   });
-  g.position.set(x,0,z);
-  g.userData={dead:false};
+  g.position.set(x,0,z); g.userData={dead:false};
   b2Group.add(g); zombies.push(g); return g;
 }
-
 function buildB2(){
   if(b2Built) return; b2Built=true;
   const half=20, H=7;
@@ -463,18 +552,13 @@ function buildB2(){
   [[-6,0],[6,0],[0,10],[0,-10],[-14,10],[14,-10]].forEach(([x,z])=>makeZombie(x,z));
 }
 
-// ============ فصل ۶: تونل وحشت ============
+/* ============ فصل ۶: تونل وحشت ============ */
 const TUNNEL_Y=-200;
-const tunnelGroup=new THREE.Group();
-tunnelGroup.position.y=TUNNEL_Y;
-scene.add(tunnelGroup);
+const tunnelGroup=new THREE.Group(); tunnelGroup.position.y=TUNNEL_Y; scene.add(tunnelGroup);
 const tunnelLen=200, tunnelW=8, tunnelH=6;
-const tunnelObstacles=[];
-let tunnelBuilt=false;
-let monster=null;
+const tunnelObstacles=[]; let tunnelBuilt=false; let monster=null;
 const tunnelStartZ=0, tunnelEndZ=-tunnelLen;
 const tunnelExitPos={x:0, z:-tunnelLen+5};
-
 function buildTunnel(){
   if(tunnelBuilt) return; tunnelBuilt=true;
   const fl=new THREE.Mesh(new THREE.BoxGeometry(tunnelW,0.3,tunnelLen),new THREE.MeshLambertMaterial({color:0x2a2a2e}));
@@ -525,7 +609,7 @@ function buildTunnel(){
   scene.add(monster);
 }
 
-// ============ بازیکن ============
+/* ============ بازیکن و وضعیت ============ */
 const player={pos:new THREE.Vector3(0,1.7,0), vel:new THREE.Vector3(), yaw:Math.PI, pitch:0, onGround:true, height:1.7, radius:0.5};
 camera.position.copy(player.pos);
 let inB1=false, inB2=false, inDream=false, inTunnel=false;
@@ -535,18 +619,15 @@ let houseFound=false, treasureFound=false, talkedToGrandma=false;
 let treasureVisible=true;
 let flashDriveCollected=false;
 let passedOutTriggered=false, dreamScareTriggered=false;
+let snowActive=false;
 
-// ============ ورودی‌ها ============
+/* ============ ورودی‌ها ============ */
 const keys={};
 const joy={x:0,y:0,active:false,id:null};
 let pointerLocked=false;
 let runOn=false;
-
-addEventListener('keydown',e=>{
-  keys[e.code]=true;
-});
-addEventListener('keyup',e=>keys[e.code]=false);
-
+addEventListener('keydown',e=>{keys[e.code]=true;});
+addEventListener('keyup',e=>{keys[e.code]=false;});
 renderer.domElement.addEventListener('click',()=>{
   if(!isTouch && !pointerLocked && !dialogActive && gameStarted) renderer.domElement.requestPointerLock?.();
 });
@@ -636,7 +717,7 @@ runBtn.addEventListener('pointerdown',e=>{
 });
 runBtn.addEventListener('touchstart',e=>{e.preventDefault();},{passive:false});
 
-// ============ برخورد ============
+/* ============ برخورد ============ */
 function collideBox(pos,cx,cz,w,d){
   const r=player.radius;
   const hw=w/2, hd=d/2;
@@ -698,11 +779,10 @@ function collide(pos){
     if(Math.abs(dx)<1.2){}
     else pos.z = GH.z+GH.d/2 + player.radius + 0.3;
   }
-  pos.x = Math.max(-95, Math.min(95, pos.x));
-  pos.z = Math.max(-95, Math.min(95, pos.z));
+  pos.x = Math.max(-125, Math.min(125, pos.x));
+  pos.z = Math.max(-125, Math.min(125, pos.z));
 }
-
-// ============ دیالوگ و بنر ============
+  /* ============ دیالوگ و بنر ============ */
 const dialogEl=document.getElementById('dialog');
 const dialogName=dialogEl.querySelector('.name');
 const dialogText=dialogEl.querySelector('.text');
@@ -756,9 +836,8 @@ function showToast(t, ms){
   toastTimer=setTimeout(()=>toastEl.classList.remove('show'), ms);
 }
 
-// ============ تسک‌ها ============
+/* ============ تسک‌ها ============ */
 const taskEls={0:document.getElementById('t0'),1:document.getElementById('t1'),2:document.getElementById('t2'),3:document.getElementById('t3'),4:document.getElementById('t4'),5:document.getElementById('t5'),6:document.getElementById('t6'),7:document.getElementById('t7'),8:document.getElementById('t8')};
-const task1L=document.getElementById('t1l');
 const task2L=document.getElementById('t2l');
 const task3L=document.getElementById('t3l');
 const task6L=document.getElementById('t6l');
@@ -781,7 +860,7 @@ function updateCompass(){
   } else if(inDream){
     if(!flashDriveCollected && dreamFlashDrive && !dreamFlashDrive.userData.collected){
       tx=dreamFlashDrive.position.x; tz=dreamFlashDrive.position.z+D_Y;
-    } else { tx=0; tz=-10+D_Y+2; }
+    } else { tx=0; tz=-8+D_Y; }
   } else if(inB2){
     if(foodsCollected<foodTotal){
       let best=null,bd=1e9;
@@ -825,10 +904,88 @@ function updateCompass(){
   arrowEl.style.transform=`rotate(${rel}rad)`;
 }
 
-// ============ انیمیشن ============
+/* ============ ورود/خروج دنیاها ============ */
+function enterB1(){
+  buildB1();
+  skyMesh.visible=false;
+  scene.background=new THREE.Color(0x0a0a0e);
+  ground.visible=false;
+  if(snowPoints) snowPoints.visible=false;
+  sun.intensity=0.3; ambient.intensity=0.4;
+  flashlight.intensity=3.5;
+  player.pos.set(0,B1_Y+1.7,0);
+}
+function exitB1(){
+  skyMesh.visible=true;
+  scene.background=new THREE.Color(0xc8d8e0);
+  ground.visible=true;
+  if(snowPoints) snowPoints.visible=true;
+  sun.intensity=0.9; ambient.intensity=0.85;
+  flashlight.intensity=0;
+  player.pos.set(0,1.7,0);
+}
+function enterDream(){
+  buildDream();
+  skyMesh.visible=false;
+  scene.background=new THREE.Color(0x050508);
+  ground.visible=false;
+  if(snowPoints) snowPoints.visible=false;
+  sun.intensity=0.2; ambient.intensity=0.35;
+  flashlight.intensity=0;
+  player.pos.set(0,D_Y+1.7,0);
+}
+function exitDream(){
+  skyMesh.visible=true;
+  scene.background=new THREE.Color(0xc8d8e0);
+  ground.visible=true;
+  if(snowPoints) snowPoints.visible=true;
+  sun.intensity=0.9; ambient.intensity=0.85;
+  player.pos.set(0,1.7,0);
+}
+function enterB2(){
+  buildB2();
+  skyMesh.visible=false;
+  scene.background=new THREE.Color(0x050508);
+  ground.visible=false;
+  if(snowPoints) snowPoints.visible=false;
+  sun.intensity=0.2; ambient.intensity=0.4;
+  flashlight.intensity=3.5;
+  player.pos.set(0,B2_Y+1.7,0);
+}
+function exitB2(){
+  skyMesh.visible=true;
+  scene.background=new THREE.Color(0xc8d8e0);
+  ground.visible=true;
+  if(snowPoints) snowPoints.visible=true;
+  sun.intensity=0.9; ambient.intensity=0.85;
+  flashlight.intensity=0;
+  player.pos.set(0,1.7,0);
+}
+function enterTunnel(){
+  buildTunnel();
+  skyMesh.visible=false;
+  scene.background=new THREE.Color(0x050505);
+  ground.visible=false;
+  if(snowPoints) snowPoints.visible=false;
+  sun.intensity=0; ambient.intensity=0.2;
+  flashlight.intensity=4;
+  player.pos.set(0, TUNNEL_Y+1.7, tunnelStartZ);
+  player.yaw = Math.PI;
+  if(monster) monster.position.set(0, TUNNEL_Y, 12);
+}
+function exitTunnel(){
+  skyMesh.visible=true;
+  scene.background=new THREE.Color(0xc8d8e0);
+  ground.visible=true;
+  if(snowPoints) snowPoints.visible=true;
+  sun.intensity=0.9; ambient.intensity=0.85;
+  flashlight.intensity=0;
+  player.pos.set(0,1.7,0);
+}
+
+/* ============ حلقه انیمیشن ============ */
 let last=performance.now();
 let grandmaBob=0;
-let snowActive=false;
 
 function animate(now){
   requestAnimationFrame(animate);
@@ -883,6 +1040,7 @@ function animate(now){
     flashlight.intensity=0;
   }
 
+  // انیمیشن‌ها
   grandmaBob+=dt;
   grandma.position.y = Math.sin(grandmaBob*1.5)*0.06;
 
@@ -896,9 +1054,12 @@ function animate(now){
     treasureGroup.rotation.y += dt*0.5;
   }
 
+  // برف
   if(snowActive && !inB1 && !inDream && !inB2 && !inTunnel) updateSnow(dt);
 
-  // ============ مراحل ============
+  /* ============ منطق مراحل ============ */
+
+  // مرحله ۱: ننه جون
   if(gameStarted && stage==='findGrandma'){
     const d=Math.hypot(player.pos.x-GH.x, player.pos.z-GH.z);
     if(d<12 && !houseFound){
@@ -925,6 +1086,7 @@ function animate(now){
     }
   }
 
+  // مرحله ۲: گنج
   if(gameStarted && stage==='findTreasure' && !inB1 && !inDream && !inB2 && !inTunnel){
     const d=Math.hypot(player.pos.x-TREASURE.x, player.pos.z-TREASURE.z);
     if(d<4 && !treasureFound){
@@ -939,7 +1101,7 @@ function animate(now){
         stage='toJackets';
         showBanner('فصل ۱', 'سرمای شدید', '❄ برف شروع شد ❄');
         snowActive=true; createSnow();
-        ground.material.color.setHex(0xe8f0f8);
+        groundMat.color.setHex(0xe8f0f8);
         scene.background = new THREE.Color(0xc8d8e0);
         ambient.intensity=0.85;
         sun.color.setHex(0xdde8ff);
@@ -955,6 +1117,7 @@ function animate(now){
     }
   }
 
+  // مرحله ۳: کاپشن‌ها
   if(gameStarted && stage==='findJackets' && !inB1 && !inDream && !inB2 && !inTunnel){
     for(const j of jackets){
       if(j.userData.collected) continue;
@@ -987,6 +1150,7 @@ function animate(now){
     }
   }
 
+  // مرحله ۴: زیرزمین ۱
   if(gameStarted && inB1 && stage==='b1'){
     for(const b of batteries){
       if(b.userData.collected) continue;
@@ -1032,8 +1196,8 @@ function animate(now){
     }
   }
 
+  // مرحله ۵: خواب/لپ‌تاپ
   if(gameStarted && inDream && stage==='dream'){
-    // فلش
     if(!flashDriveCollected && dreamFlashDrive && !dreamFlashDrive.userData.collected){
       const px=player.pos.x, pz=player.pos.z-D_Y;
       const d=Math.hypot(dreamFlashDrive.position.x-px, dreamFlashDrive.position.z-pz);
@@ -1049,7 +1213,6 @@ function animate(now){
         ]);
       }
     }
-    // وصل کردن
     if(stage==='dreamFlash' && !laptopProcessing){
       const px=player.pos.x, pz=player.pos.z-D_Y;
       const d=Math.hypot(px-0, pz-(-8));
@@ -1065,7 +1228,6 @@ function animate(now){
         ]);
       }
     }
-    // بعد از آماده‌سازی
     if(stage==='dreamProcessing'){
       const el=now-laptopProcessStart;
       if(el>laptopProcessDuration){
@@ -1113,6 +1275,7 @@ function animate(now){
     }
   }
 
+  // مرحله ۶: زیرزمین ۲ (زامبی)
   if(gameStarted && inB2 && stage==='b2'){
     for(const f of foods){
       if(f.userData.collected) continue;
@@ -1136,6 +1299,7 @@ function animate(now){
         if(watersCollected>=waterTotal){ taskEls[7].classList.add('done'); }
       }
     }
+    // حرکت زامبی‌ها
     for(const z of zombies){
       if(z.userData.dead) continue;
       const px=player.pos.x, pz=player.pos.z-B2_Y;
@@ -1147,6 +1311,7 @@ function animate(now){
         z.rotation.y = Math.atan2(dx,dz);
       }
     }
+    // همه جمع شد → زامبی‌ها دیسپان، در باز، اسانسور ظاهر
     if(foodsCollected>=foodTotal && watersCollected>=waterTotal && !b2DoorOpen){
       b2DoorOpen=true;
       stage='b2Door';
@@ -1185,6 +1350,7 @@ function animate(now){
     }
   }
 
+  // مرحله ۷: تونل وحشت
   if(gameStarted && inTunnel && stage==='tunnel'){
     if(monster){
       const dx = player.pos.x - monster.position.x;
@@ -1224,78 +1390,7 @@ function animate(now){
   renderer.render(scene, camera);
 }
 
-// ============ ورود/خروج زیرزمین‌ها ============
-function enterB1(){
-  buildB1();
-  scene.background=new THREE.Color(0x0a0a0e);
-  ground.visible=false;
-  if(snowPoints) snowPoints.visible=false;
-  sun.intensity=0.3; ambient.intensity=0.4;
-  flashlight.intensity=3.5;
-  player.pos.set(0,B1_Y+1.7,0);
-}
-function exitB1(){
-  scene.background=new THREE.Color(0xc8d8e0);
-  ground.visible=true;
-  if(snowPoints) snowPoints.visible=true;
-  sun.intensity=0.9; ambient.intensity=0.85;
-  flashlight.intensity=0;
-  player.pos.set(0,1.7,0);
-}
-function enterDream(){
-  buildDream();
-  scene.background=new THREE.Color(0x050508);
-  ground.visible=false;
-  if(snowPoints) snowPoints.visible=false;
-  sun.intensity=0.2; ambient.intensity=0.35;
-  flashlight.intensity=0;
-  player.pos.set(0,D_Y+1.7,0);
-}
-function exitDream(){
-  scene.background=new THREE.Color(0xc8d8e0);
-  ground.visible=true;
-  if(snowPoints) snowPoints.visible=true;
-  sun.intensity=0.9; ambient.intensity=0.85;
-  player.pos.set(0,1.7,0);
-}
-function enterB2(){
-  buildB2();
-  scene.background=new THREE.Color(0x050508);
-  ground.visible=false;
-  if(snowPoints) snowPoints.visible=false;
-  sun.intensity=0.2; ambient.intensity=0.4;
-  flashlight.intensity=3.5;
-  player.pos.set(0,B2_Y+1.7,0);
-}
-function exitB2(){
-  scene.background=new THREE.Color(0xc8d8e0);
-  ground.visible=true;
-  if(snowPoints) snowPoints.visible=true;
-  sun.intensity=0.9; ambient.intensity=0.85;
-  flashlight.intensity=0;
-  player.pos.set(0,1.7,0);
-}
-function enterTunnel(){
-  buildTunnel();
-  scene.background=new THREE.Color(0x050505);
-  ground.visible=false;
-  if(snowPoints) snowPoints.visible=false;
-  sun.intensity=0; ambient.intensity=0.2;
-  flashlight.intensity=4;
-  player.pos.set(0, TUNNEL_Y+1.7, tunnelStartZ);
-  player.yaw = Math.PI;
-  if(monster) monster.position.set(0, TUNNEL_Y, 12);
-}
-function exitTunnel(){
-  scene.background=new THREE.Color(0xc8d8e0);
-  ground.visible=true;
-  if(snowPoints) snowPoints.visible=true;
-  sun.intensity=0.9; ambient.intensity=0.85;
-  flashlight.intensity=0;
-  player.pos.set(0,1.7,0);
-}
-
-// ============ شروع و ادامه ============
+/* ============ شروع و ادامه ============ */
 function startGame(){
   if(gameStarted) return;
   gameStarted=true;
