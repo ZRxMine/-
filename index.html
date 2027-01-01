@@ -59,6 +59,49 @@
   #jumpBtn:active { background:rgba(255,140,66,.98); transform:scale(.95); }
   #runBtn { bottom:30px; right:130px; width:76px; height:76px; background:rgba(46,204,113,.75); }
   #runBtn.on { background:rgba(46,204,113,.98); }
+
+  /* ================== موبایل ================== */
+  @media (max-width: 600px), (pointer: coarse) {
+    #menu h1 { font-size:38px; }
+    #menu p.sub { font-size:14px; margin-bottom:24px; }
+    .btn { width:210px; padding:12px; font-size:16px; }
+    #compass {
+      top:10px; width:170px; height:34px; font-size:12px; gap:6px;
+    }
+    #compass .arrow { font-size:15px; }
+    #tasks {
+      top:52px; left:8px; width:180px;
+      padding:8px 10px; border-radius:11px;
+    }
+    #tasks h3 { font-size:12px; margin-bottom:5px; }
+    .task { font-size:10.5px; padding:4px 2px; gap:6px; line-height:1.4; }
+    .task .check { width:15px; height:15px; flex:0 0 15px; font-size:9px; border-width:1.5px; }
+    #welcome { top:52px; padding:10px 22px; font-size:16px; }
+    #dialog {
+      bottom:180px; width:88vw;
+      padding:11px 14px; font-size:12.5px; line-height:1.65;
+      border-radius:12px;
+    }
+    #dialog .name { font-size:12.5px; margin-bottom:4px; }
+    #dialog .next { font-size:10px; margin-top:4px; }
+    #hint { font-size:9px; padding:4px 8px; bottom:6px; }
+    #chapterBanner .ch-num { font-size:18px; letter-spacing:5px; }
+    #chapterBanner .ch-title { font-size:36px; letter-spacing:2px; }
+    #chapterBanner .ch-sub { font-size:14px; margin-top:10px; }
+    #joystick { width:110px; height:110px; bottom:18px; left:18px; }
+    #joystickBase { width:48px; height:48px; margin:-24px 0 0 -24px; }
+    #jumpBtn { width:62px; height:62px; bottom:130px; right:22px; font-size:13px; }
+    #runBtn { width:62px; height:62px; bottom:22px; right:104px; font-size:13px; }
+  }
+
+  /* ================== صفحه‌های خیلی کوچیک (لنداسکیپ موبایل) ================== */
+  @media (max-height: 450px) {
+    #tasks { top:46px; padding:6px 8px; }
+    #tasks h3 { font-size:10px; margin-bottom:3px; }
+    .task { font-size:9.5px; padding:3px 2px; }
+    #dialog { bottom:110px; font-size:11.5px; padding:9px 12px; }
+    #compass { top:6px; height:30px; font-size:11px; }
+  }
 </style>
 </head>
 <body>
@@ -305,19 +348,13 @@ makeClosedHouse(30, 50, 9, 8, 0xb85a3a);
 makeClosedHouse(-30, -50, 10, 9, 0xa8483a);
 makeClosedHouse(50, -30, 8, 9, 0xc97a5a);
 
-/* ================== نقاط ممنوعه برای آپارتمان ================== */
+/* ================== نقاط ممنوعه ================== */
 function nearSpecial(x, z) {
   if (Math.abs(x - GH.x) < 22 && Math.abs(z - GH.z) < 22) return true;
   if (Math.hypot(x - TREASURE.x, z - TREASURE.z) < 14) return true;
-  for (const j of JACKET_SPOTS) {
-    if (Math.hypot(x - j.x, z - j.z) < 10) return true;
-  }
-  for (const p of PARKS) {
-    if (Math.hypot(x - p.x, z - p.z) < p.r + 6) return true;
-  }
-  for (const c of closedHouses) {
-    if (Math.hypot(x - c.x, z - c.z) < 10) return true;
-  }
+  for (const j of JACKET_SPOTS) if (Math.hypot(x - j.x, z - j.z) < 10) return true;
+  for (const p of PARKS) if (Math.hypot(x - p.x, z - p.z) < p.r + 6) return true;
+  for (const c of closedHouses) if (Math.hypot(x - c.x, z - c.z) < 10) return true;
   return false;
 }
 
@@ -506,7 +543,7 @@ function makeBush(x, z) {
   bush.position.set(x, 0.5, z); scene.add(bush);
 }
 
-/* ================== نیمکت خفن با جزئیات ================== */
+/* ================== نیمکت خفن ================== */
 function makeBench(x, z, rotY) {
   const g = new THREE.Group();
   const woodMat = new THREE.MeshLambertMaterial({ color:0x8b5a2b });
@@ -514,42 +551,33 @@ function makeBench(x, z, rotY) {
   const metalMat = new THREE.MeshLambertMaterial({ color:0x2a2a2a, metalness:0.6, roughness:0.4 });
   const boltMat = new THREE.MeshLambertMaterial({ color:0x888888, metalness:0.9, roughness:0.2 });
 
-  // ۵ لت چوبی نشیمن
   for (let k = 0; k < 5; k++) {
     const slat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.16), woodMat);
     slat.position.set(0, 0.5, -0.32 + k * 0.16);
     slat.castShadow = !isMobile;
     g.add(slat);
   }
-  // ۴ لت پشتی
   for (let k = 0; k < 4; k++) {
     const slat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 0.06), woodMat);
     slat.position.set(0, 0.75 + k * 0.18, -0.44 - k * 0.04);
     slat.castShadow = !isMobile;
     g.add(slat);
   }
-  // ۲ پایه فلزی (هر کدوم با پایه‌های مورب)
   for (const sx of [-1, 1]) {
     const px = sx * 1.1;
-    // پایه اصلی
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.4, 0.1), metalMat);
     leg.position.set(px, 0.7, 0); g.add(leg);
-    // پای زیر نشیمن
     const footL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.7), metalMat);
     footL.position.set(px, 0.05, 0); g.add(footL);
-    // دسته بغل (مورب)
     const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.75), metalMat);
     arm.position.set(px, 0.95, -0.15); g.add(arm);
-    // اتصال پشتی به پایه
     const backPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.1, 0.08), metalMat);
     backPost.position.set(px, 0.85, -0.5); g.add(backPost);
-    // پیچ‌ها (توپ فلزی کوچک)
     for (const by of [0.45, 0.75, 1.05]) {
       const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), boltMat);
       bolt.position.set(px + sx*0.06, by, -0.15); g.add(bolt);
     }
   }
-  // نوار تزئینی چوبی زیر نشیمن (قاب)
   const underFrame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.08, 0.7), woodDarkMat);
   underFrame.position.set(0, 0.44, 0); g.add(underFrame);
 
@@ -558,10 +586,8 @@ function makeBench(x, z, rotY) {
   scene.add(g);
 }
 
-/* ================== پارک‌ها (فقط روی فضای غیرجاده) ================== */
+/* ================== پارک‌ها ================== */
 function makePark(p) {
-  // بررسی اینکه هیچ نقطه‌ای از پارک روی جاده نیفته
-  // با نمونه‌برداری از مرکز و ۸ جهت
   let safe = true;
   if (isOnRoad(p.x, p.z)) safe = false;
   if (safe) {
@@ -571,28 +597,24 @@ function makePark(p) {
       if (isOnRoad(p.x + Math.cos(a)*p.r*0.5, p.z + Math.sin(a)*p.r*0.5)) { safe = false; break; }
     }
   }
-  if (!safe) return; // اگه روی جاده می‌افته، پارک ساخته نشه
+  if (!safe) return;
 
   const parkGrass = new THREE.Mesh(new THREE.CircleGeometry(p.r, 24), new THREE.MeshLambertMaterial({ color:0x4a9a3a }));
   parkGrass.rotation.x = -Math.PI/2; parkGrass.position.set(p.x, 0.05, p.z); scene.add(parkGrass);
-  // حوضچه بدون آب
   const poolRim = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.18, 8, 16), new THREE.MeshLambertMaterial({ color:0xc9a66a }));
   poolRim.rotation.x = Math.PI/2; poolRim.position.set(p.x, 0.18, p.z); scene.add(poolRim);
-  // ۴ درخت
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * Math.PI * 2 + Math.PI/4;
     const r = p.r * 0.7;
     const tx = p.x + Math.cos(a)*r, tz = p.z + Math.sin(a)*r;
     if (!isOnRoad(tx, tz)) makeTree(tx, tz, 0.9 + Math.random()*0.3);
   }
-  // ۴ نیمکت خفن
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * Math.PI * 2 + Math.PI/4;
     const r = p.r * 0.45;
     const bx = p.x + Math.cos(a)*r, bz = p.z + Math.sin(a)*r;
     if (!isOnRoad(bx, bz)) makeBench(bx, bz, a + Math.PI/2);
   }
-  // گل‌ها
   const flowerColors = [0xff5e5e, 0xffd166, 0xff8cc4, 0xc48aff, 0xffffff];
   for (let k = 0; k < 20; k++) {
     const a = Math.random() * Math.PI * 2;
@@ -606,21 +628,16 @@ function makePark(p) {
 }
 for (const p of PARKS) makePark(p);
 
-// چمن/بوته (نه روی جاده، نه روی پارک، نه نزدیک خونه‌ها)
+/* ================== چمن/بوته پراکنده ================== */
 function isNearAnyHouse(x, z) {
   if (Math.abs(x - GH.x) < 10 && Math.abs(z - GH.z) < 10) return true;
-  for (const c of closedHouses) {
-    if (Math.hypot(x - c.x, z - c.z) < 8) return true;
-  }
-  for (const b of buildings) {
-    if (Math.hypot(x - b.x, z - b.z) < Math.max(b.w, b.d)/2 + 2) return true;
-  }
+  for (const c of closedHouses) if (Math.hypot(x - c.x, z - c.z) < 8) return true;
+  for (const b of buildings) if (Math.hypot(x - b.x, z - b.z) < Math.max(b.w, b.d)/2 + 2) return true;
   return false;
 }
 let grassPlaced = 0;
 for (let k = 0; k < 500 && grassPlaced < 80; k++) {
-  const x = (Math.random()-0.5) * 240;
-  const z = (Math.random()-0.5) * 240;
+  const x = (Math.random()-0.5) * 240, z = (Math.random()-0.5) * 240;
   if (isOnRoad(x, z)) continue;
   if (isNearAnyHouse(x, z)) continue;
   if (PARKS.some(p => Math.hypot(x - p.x, z - p.z) < p.r)) continue;
@@ -629,15 +646,13 @@ for (let k = 0; k < 500 && grassPlaced < 80; k++) {
 }
 let bushPlaced = 0;
 for (let k = 0; k < 300 && bushPlaced < 40; k++) {
-  const x = (Math.random()-0.5) * 240;
-  const z = (Math.random()-0.5) * 240;
+  const x = (Math.random()-0.5) * 240, z = (Math.random()-0.5) * 240;
   if (isOnRoad(x, z)) continue;
   if (isNearAnyHouse(x, z)) continue;
   if (PARKS.some(p => Math.hypot(x - p.x, z - p.z) < p.r)) continue;
   makeBush(x, z);
   bushPlaced++;
 }
-// درخت‌های حاشیه خیابون‌ها
 for (let i = -3; i <= 3; i++) {
   for (let j = -3; j <= 3; j++) {
     if ((i+j) % 2 === 0) continue;
@@ -1033,7 +1048,7 @@ function playPickupSound() {
   } catch(e) {}
 }
 
-/* ================== دیالوگ (فقط متن، بدون صدای فارسی) ================== */
+/* ================== دیالوگ (فقط متن) ================== */
 const dialogEl = document.getElementById('dialog');
 const dialogName = dialogEl.querySelector('.name');
 const dialogText = dialogEl.querySelector('.text');
